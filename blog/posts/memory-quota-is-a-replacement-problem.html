@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换 | 张小猛 - loczb</title>
+    <meta name="description" content="容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换 | 张小猛 - loczb">
+    <meta property="og:description" content="容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换 | 张小猛 - loczb">
+    <meta name="twitter:description" content="容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换",
+      "description": "容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-11-29T17:48:27+08:00",
+      "dateModified": "2026-11-29T17:48:27+08:00",
+      "url": "https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html"
+      },
+      "keywords": "记忆系统, 上下文管理, Agent, 工程判断",
+      "articleSection": "AI",
+      "timeRequired": "PT13M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=c8e170d8f9">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换</h1>
+
+        <div class="post-meta">
+          <span class="meta-item"><span aria-hidden="true">📅</span> 2026-11-29 17:48:27</span>
+          <span class="meta-item"><span aria-hidden="true">⏱️</span> 13 min read</span>
+          <span class="meta-item"><span aria-hidden="true">👤</span> 张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">记忆系统</span>
+          <span class="tag">上下文管理</span>
+          <span class="tag">Agent</span>
+          <span class="tag">工程判断</span>
+        </div>
+
+        
+
+        <h2>长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换</h2>
+<p>前一阵我给一套长期记忆加一条新事实，工具返回的文本平静得像一条日志：超出预算，请把当前全部条目读回去，在同一个批量里移除或压缩旧条目，再连同新条目一起重新提交。</p>
+<p>没有报错栈，没有警告图标。它只是把一张已经写满的纸推回来，让我自己决定擦掉哪一行。</p>
+<p>那一刻我才意识到自己一直在用错的词。我说「记忆快满了」，听起来像硬盘快满了——加块盘就行。可这里的「满」不指向存储，它指向选择。</p>
+<blockquote>
+<p>配额看上去是容量问题，实际是替换问题。95% 不是一个状态，是一个决定点：从这一刻起，你每记住一件新的，就必须先决定忘掉哪一件旧的。</p>
+</blockquote>
+<p>下面是我把这件事拆开之后的几个判断。它们不构成一套记忆系统设计，只回答一个问题：当预算见底，凭什么决定谁走。</p>
+<h2>两种坐标系</h2>
+<p>同一份记忆，可以用两把尺子量。这两把尺子的第一名永远不是同一条。</p>
+<h3>轴 A：还剩多少字符</h3>
+<p>这把尺子可观测。写入接口会把当前用量和上限一起返回，减法一秒就能做完。它回答的是「我还能写多少」。</p>
+<h3>轴 B：还能回答哪些问题</h3>
+<p>这把尺子不可观测。它回答的是「如果明天有人问我这件事，我还答得上来吗」。没有接口返回这个数，也没有办法算——因为问题还没被问出来。</p>
+<h3>同一条记忆，两条轴给出相反的答案</h3>
+<p>举个例子，数字只是为了把形状摆出来。记忆里躺着一条八百字符的项目结论：某个接口的鉴权口径、为什么这么定、什么情况下会变。它很长，长到每次注入都在收费。旁边还有三条共七百字符的操作细节：某次部署用的临时端口、某个已经下线的调试开关、某个只在那台机器上存在的路径。</p>
+<p>按轴 A 算，前者是负债，删掉它省得最多。按轴 B 算，前者是这份记忆里唯一还能回答问题的一条，后三条早就没有对应的事实了。</p>
+<p>麻烦在于文件里这两组长得一模一样。都是一行一行的文本，都是当年写得挺认真的句子，都不报错，都不会自己标红。字符数不会告诉你哪条还活着。</p>
+<pre><code class="language-text">示意：记忆文件里的两段，形状完全相同
+────────────────────────────────
+[1] 结论类条目：某接口鉴权口径 + 定这条口径的理由 + 变更条件（长）
+[2] 细节类条目：某次部署的临时端口 / 已下线的调试开关 / 某台机器上的路径（短）
+────────────────────────────────
+两段都是合法文本。只有第二段效忠的事实已经不存在了。
+</code></pre>
+<p>轴 A 的毛病不是它错，是它太好算。人会自动优化容易观测的那个指标，然后把「省下了字符」当成「做对了整理」。</p>
+<h2>成本结构：记忆不是存着不花钱，是每轮都在租</h2>
+<p>这类记忆的读取方式很粗暴：每一轮对话开头，把整份记忆原文注射进上下文。不是按需检索，不是相似度召回，是全文。</p>
+<p>于是成本模型变了。存储几乎免费，读取不是——每轮一次，长度固定，跟你这轮问什么无关。你问一句「今天几号」，那份记忆也会完整地走一遍。</p>
+<h3>每轮一次的固定开销</h3>
+<p>这解释了「按字符算账」的真正原因。字符不是磁盘占用的代理指标，是每一轮租金的计价单位。一条记忆写进去，付费不止一次，此后每一轮都付。</p>
+<pre><code class="language-text">示意：一轮对话的成本结构
+────────────────────────────────
+[每轮开头] 注入整份记忆（长度 L）        ← 固定，与提问无关
+[每轮中间] 注入当轮对话与工具结果        ← 变动
+[每轮末尾] 生成回复                      ← 变动
+────────────────────────────────
+L 翻倍，第一行的开销就翻倍，且永不回落。
+</code></pre>
+<h3>容量是常数，替换是函数</h3>
+<p>配额是个配置常数。同一套系统出厂给的默认值是一份固定的字符预算：记忆两千两百字符，用户资料一千三百七十五字符。我把它调到了八千和五千，因为当时的记忆确实在往里长。这是唯一一次我认为值得的调整，但它改变的东西比我想的少。</p>
+<p>扩容只推迟决定点，不改决定质量。预算涨了几倍，等于把「什么时候开始做替换」往后挪了一段时间；挪完之后面对的仍然是同一道题：删哪条。而且推迟有代价——每一次扩容都要在后续每一轮里付利息，长度涨上去就不会自己降下来。</p>
+<p>容量是常数，替换是函数。常数调一次就完事，函数每天都要算一遍。</p>
+<pre><code class="language-yaml"># 示意：预算配置的形状（结构示意，不代表任何真实配置）
+memory:
+  char_budget: 8000        # 记忆的字符上限
+  user_budget: 5000        # 用户资料的另一本账
+write:
+  on_overflow: reject      # 拒绝，并把现有条目回给写入方
+  atomic_batch: true       # 一个批量要么全成，要么全不成
+</code></pre>
+<h2>满了之后到底发生了什么</h2>
+<p>我原以为超预算的写入会被静默截断，或者最旧的条目被自动挤出去。都不是。</p>
+<h3>拒绝，而不是悄悄挤掉</h3>
+<p>单条新增超预算时，写入失败。系统把当前全部条目原样回传，并要求重发一个批量：在同一个批量里完成「移除或压缩旧条目」和「添加新条目」。</p>
+<p>这个设计值得停一下。它没有替你选谁走，也没有假装这件事不需要选。它把决策原封不动地退回到产生决策的那一侧。</p>
+<h3>一个原子批量</h3>
+<p>限额只在批量结果上校验，中间过程不看。批量是全有或全无——任一操作失败，整批回滚。</p>
+<p>我第一次遇到时觉得麻烦：不能先删再加，分两步吗？后来明白这正是要点。分两步意味着存在一个中间态，中间态里记忆是残缺的，而残缺的记忆会在下一轮被完整注入。要么旧的一致，要么新的一致，不要半个。</p>
+<pre><code class="language-json">// 示意：被拒之后要交回去的形状（字段名为示意）
+{
+  &quot;status&quot;: &quot;rejected&quot;,
+  &quot;reason&quot;: &quot;budget_exceeded&quot;,
+  &quot;current_chars&quot;: &quot;&lt;接近上限&gt;&quot;,
+  &quot;entries&quot;: [&quot;&lt;全部现有条目原样回传&gt;&quot;],
+  &quot;retry_as&quot;: &quot;batch&quot;,
+  &quot;batch_semantics&quot;: &quot;all_or_nothing&quot;
+}
+</code></pre>
+<h3>存储层手里没有判据</h3>
+<p>为什么存储层不自己淘汰？因为它判断不了。</p>
+<p>条目对它来说就是一串字符串。没有 TTL，没有引用计数，没有命中次数，没有创建时间。它知道长度，知道顺序，仅此而已。</p>
+<p>而「谁该走」需要的信息全在别处：这条结论是不是已经被新结论取代、这次部署是不是早就结束、这套环境是不是已经不存在、这条到底还有没有人能确认。这些信息只存在于写入方那一刻的上下文里，写进去之后就散了。</p>
+<p>所以淘汰规则不是存储层的功能，它是写入方的纪律。指望存储层替你做，等于指望一个只见过长度的东西理解语义。</p>
+<h2>写入不是事件驱动的</h2>
+<p>还有一层，是我原来完全没注意的。</p>
+<h3>节拍催出来的写入</h3>
+<p>这类系统的记忆写入不是「有事才写」，是被节拍催出来的：每若干轮对话提醒一次「该整理了」。我这套是每十轮提醒一次。提醒到达时，模型回头看这段对话，挑几件看起来值得留下的写进去。</p>
+<p>问题在于「值得留下」和「该被替换」是两个判断，而提醒只问第一个。</p>
+<pre><code class="language-text">示意：写入触发条件（缺了减法那一半）
+────────────────────────────────
+触发：每 N 轮 → 提醒一次 → 从近期对话里提炼条目 → 追加
+缺失：没有任何触发条件会问「哪条已经不作数了」
+────────────────────────────────
+结果：条目数单调不减。增长不需要理由，减少需要。
+</code></pre>
+<h3>单调增长直到撞墙</h3>
+<p>节拍驱动加没有 TTL，记忆只会变长。它不会因为你换了项目而收缩，不会因为某个结论被推翻而自动让位，也不会因为某台机器退役而清掉相关细节。</p>
+<p>这就是为什么「写到 95%」不是异常，它是默认轨迹的必然终点。你没有写太多，你只是从来没有做过减法——加法有节拍器，减法没有。</p>
+<p>写这一篇时的快照可以当个旁证：记忆七千六百四十六字符，八千的上限用掉 95%；同一时刻用户资料两千四百七十九字符，五千的上限只用了 49%。同一个写入方，两份东西，一份快满一份刚过半。差别不在人，在容器：记忆每一轮都被翻出来重读，用户资料很少动。吞吐量大的那本账，永远先满。快照会漂，形状不会。</p>
+<h2>淘汰规则：四种到期日</h2>
+<p>如果淘汰必须由写入方做，那至少要知道自己在判什么。我把到期分成四类。分类的价值不在分类本身，在于每一类的处置动作完全不同，混着做就会做错。</p>
+<h3>被取代</h3>
+<p>判据：有新事实推翻了旧事实。版本号变了，地址变了，结论变了，原来的说法不再成立。</p>
+<p>处置：就地替换，不留旧值。旧值在这里不是「历史」，是「错误答案」——它还在文件里，下一轮就会被注入，就有机会被当成事实使用。</p>
+<p>误判：把两个值都留着并标注时间。看起来严谨，实际是把「现在是哪个」这个问题重新交给了读者，也就是下一轮的你。一条记忆里塞两个互相矛盾的答案，等于没有答案。</p>
+<h3>事件过期</h3>
+<p>判据：它记的是某一次发生的事，不是一条持续的规律。某天修了什么、某次部署用了什么临时参数、某回排查先看了哪里。</p>
+<p>处置：整条删，只留它沉淀出的那条规律。事件的价值已经被提炼走了，剩下的壳每轮都在收费。</p>
+<p>误判：把事件压短留着。「那天是因为缓存没刷」压成「注意缓存」——字符省了，留下的却是一个没有主语的告诫，将来读到它的人既不知道它从哪来，也不知道它还成不成立。</p>
+<h3>语境消失</h3>
+<p>判据：它效忠的环境已经不在了。换了机器，项目结束，依赖被移除，团队解散。</p>
+<p>处置：删。删之前要回答一个问题：将来同名语境回来时，还会需要它吗？会，就把它写进那个语境的文档里，而不是留在全局记忆里。全局记忆是每轮都付租金的地方，不该拿来存放局部知识。</p>
+<p>误判：因为「万一以后还用得上」而留着。这个「万一」没有到期日，所以它永远不到期。</p>
+<h3>无人负责</h3>
+<p>判据：没人说得清它现在还成不成立。写它的人不记得了，验证它的事实查不到了，也没有新的观察能确认或推翻它。</p>
+<p>处置：标记后定期审。留在正文里等于默认它为真，标记出来才承认它是待定状态。</p>
+<p>误判：把「不知道」当成「大概还有用」。这是四类里最隐蔽的一种，因为它不需要任何证据就能通过审核——沉默被当成了同意。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">到期类型</th>
+<th style="text-align: left;">判据</th>
+<th style="text-align: left;">处置</th>
+<th style="text-align: left;">常见误判</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">被取代</td>
+<td style="text-align: left;">新事实推翻旧事实</td>
+<td style="text-align: left;">就地替换，不留旧值</td>
+<td style="text-align: left;">两个都留，标注时间</td>
+</tr>
+<tr>
+<td style="text-align: left;">事件过期</td>
+<td style="text-align: left;">记的是一次性发生的事</td>
+<td style="text-align: left;">整条删，只留规律</td>
+<td style="text-align: left;">把事件压短留着</td>
+</tr>
+<tr>
+<td style="text-align: left;">语境消失</td>
+<td style="text-align: left;">效忠的环境已不存在</td>
+<td style="text-align: left;">删；需要就写进该语境的文档</td>
+<td style="text-align: left;">「万一以后用得上」</td>
+</tr>
+<tr>
+<td style="text-align: left;">无人负责</td>
+<td style="text-align: left;">没人能确认它是否成立</td>
+<td style="text-align: left;">标记，定期审</td>
+<td style="text-align: left;">把「不知道」当「大概有用」</td>
+</tr>
+</tbody>
+</table>
+<h3>默认策略只覆盖第一种</h3>
+<p>不设计的时候，实际行为是「看到冲突顺手改掉」。</p>
+<p>写新版本号的时候，如果旧的就在眼前，人会顺手覆盖——这正好是第一类。剩下三类没有任何机制去碰：事件不会自己消失，语境不会自己通知你它没了，无人负责的条目更不会自己举手。</p>
+<p>所以默认策略的覆盖率不是四分之一，是「碰巧看见的那部分」。撞不上的，就一直留着，一直收费。</p>
+<h2>常见错法：写短不等于淘汰</h2>
+<p>被拒绝的写入方在有限预算下会本能地选最省力的压缩对象。这些动作都能让批量通过，但做的都是同一件事：把「该不该记得」偷换成「能不能写短一点」。</p>
+<h3>压缩措辞</h3>
+<p>把「某接口的鉴权在跨域场景下要额外带上来源校验，否则会被网关拦掉」压成「鉴权注意跨域」。字符省了一半，失效条目一条没删。</p>
+<p>这不叫整理，叫改写。改写之后信息密度看起来更高，实际是把可执行的条件删成了提示词。</p>
+<h3>合并相似条目</h3>
+<p>两条讲同一件事的记忆合成一条，字数确实少了。但两条之所以是两条，往往因为来自不同场景，边界不同。合并时被丢掉的通常正是边界，而边界才是将来判断「这条适不适用」的依据。</p>
+<h3>追加「补充：」层</h3>
+<p>在旧条目后面加一句「补充：现在改成另一种做法了」。一行字解决了预算，却在同一条记忆里存了两个时代的结论。下一轮注入时这两句并列，谁在前谁在后只取决于当时的书写顺序。</p>
+<h3>只删最长的那条</h3>
+<p>长度和有效性无关。最长的条目可能是唯一还准确的那条——它长，正因为把条件和理由都写清楚了；最短的那条可能是某次事故的残渣。</p>
+<p>用长度当淘汰依据，等于用字体大小判断哪句话重要。</p>
+<pre><code class="language-text">示意：四种错法的共同点
+────────────────────────────────
+压缩措辞   → 省字符，保留失效条目
+合并条目   → 省字符，丢掉边界
+追加补充   → 省字符，一条里藏两个结论
+删最长那条 → 省字符，删的可能是唯一有效的那条
+────────────────────────────────
+四个动作都在优化轴 A。没有一个在动轴 B。
+</code></pre>
+<h2>最小可操作的纪律</h2>
+<p>我不打算给一套记忆管理系统，那东西的维护成本会超过它省下的字符。能当场执行的只有几条，都是约束写入动作本身的。</p>
+<h3>一条进，一条出</h3>
+<p>每次写入新条目，同时指定一条要移除的。写不出来，说明这次新增没那么必要，先别写。</p>
+<p>这条纪律的作用不是省字符，是强制你在写入的那一刻就做一次淘汰判断。判断被推迟，就永远不会发生。</p>
+<h3>过期整条删，不要压缩</h3>
+<p>确认某条已经不作数，删掉整条。不要删一半留一半，不要在原位改成更模糊的说法。留下的模糊版本会在下一轮被当成事实读，而它比原文更难被识别为过时。</p>
+<h3>每条写清它效忠的那个事实</h3>
+<p>写条目时多花一句：这条依赖什么还成立。比如「这个结论成立于接口仍然同步返回的前提下」。将来那个前提变了，这条就自动进入「被取代」这一类，不需要重新推理一遍。</p>
+<p>这句话本身也占字符。它值这个钱——它是这条记忆唯一的到期日。</p>
+<h3>说不清的，进待审</h3>
+<p>拿不准还成不成立的，不要留在正文里赌它有用。单独放一个待审区，定期过一遍：能确认的转正，确认不了又没人用的，删。</p>
+<p>待审区的价值在于它承认「不知道」是一种状态，而不是把它伪装成「大概有用」。</p>
+<pre><code class="language-yaml"># 示意：一次写入提交前，自己先过的四问（不是系统校验，是写入方的自检）
+before_write:
+  - &quot;这次新增，对应移除哪一条？&quot;        # 答不出 → 缓一缓
+  - &quot;被移除的那条，是整条删还是替换？&quot;  # 不允许压短
+  - &quot;新条目依赖什么前提？&quot;              # 前提变了就该它走
+  - &quot;这条我现在能确认成立吗？&quot;          # 不能 → 待审区
+</code></pre>
+<h2>95% 是一个刻度，不是一个状态</h2>
+<p>回到那个被推回来的批量。</p>
+<p>它没有告诉我该删哪条，因为它不知道。它只知道长度，而我手里有别的东西：这条结论是哪次讨论定下的、那个环境还在不在、这个前提有没有变。判断依据一直在我这一侧，只是我从来没被逼着用过它。</p>
+<p>配额不是容量上限，是你必须开始做判断的那个刻度。它在 95% 的时候响，但真正该做的工作在写每一条的时候就该做完——写清它效忠什么，等于提前写好了它的到期日。</p>
+<p>写到这里我想起同一天写过的另一件事：配置的生命周期应该挂在它要解决的问题上，问题消失了，配置就该走。记忆是同一条纪律的另一个容器，只不过它的租金更贵——配置错了顶多多读几行，记忆错了会每一轮都被当成事实。</p>
+<p>也跟「不真删」那种做法正好相反。那边的利息付在每一次查询上，这里的利息付在每一次对话上：留着一条不作数的记忆，省下的是一次删除，赔上的是每一轮的注入，还要额外承担它被误读的风险。</p>
+<p>写到 95% 之后，记得更多的幻觉就结束了，剩下的是替换。替换的质量，等于你对「这条记忆效忠的事实还在不在」的回答能力。这个能力没有地方可以外包——存储层没有，节拍器没有，下一轮的你更没有。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="agentic-ai-架构演进从-chatbot-到自主-agent.html">
+            <div class="related-post-card-title">Agentic AI 架构演进：从 Chatbot 到自主 Agent</div>
+            <div class="related-post-card-tags"><span>AI</span><span>Agent</span><span>架构</span></div>
+          </a>
+          <a class="related-post-card" href="ai-编程助手进化论从结对编程到自主编程团队-2026.html">
+            <div class="related-post-card-title">AI 编程助手进化论：从结对编程到自主编程团队 (2026)</div>
+            <div class="related-post-card-tags"><span>AI</span><span>Agent</span><span>AI 工具</span></div>
+          </a>
+          <a class="related-post-card" href="google-io-2026-recap.html">
+            <div class="related-post-card-title">Google I/O 2026 完整回顾：AI 重塑一切</div>
+            <div class="related-post-card-tags"><span>AI</span><span>Android</span><span>Google I/O</span></div>
+          </a>
+          <a class="related-post-card" href="mcp-android-integration.html">
+            <div class="related-post-card-title">MCP 协议在 Android 端的应用：AI 工具调用新范式</div>
+            <div class="related-post-card-tags"><span>Android</span><span>MCP</span><span>AI</span></div>
+          </a>
+          <a class="related-post-card" href="openclaw-guide.html">
+            <div class="related-post-card-title">OpenClaw 深度使用指南：从 0 到 1 构建个人 AI Agent</div>
+            <div class="related-post-card-tags"><span>AI</span><span>OpenClaw</span><span>Agent</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>📜</span>
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html">https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="configs-that-outlived-their-reason.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">换机砍掉的那一半配置，本来就不该存在</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📅</span> 发布日期</span><span class="post-info-stat-value">2026-11-29</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">⏱️</span> 阅读时间</span><span class="post-info-stat-value">13 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">4788 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📊</span> 章节数</span><span class="post-info-stat-value">9 节 · 23 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">💻</span> 代码块</span><span class="post-info-stat-value">7 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F" class="post-info-link"># 记忆系统</a>
+          <a href="../../blog/index.html?tag=%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AE%A1%E7%90%86" class="post-info-link"># 上下文管理</a>
+          <a href="../../blog/index.html?tag=Agent" class="post-info-link"># Agent</a>
+          <a href="../../blog/index.html?tag=%E5%B7%A5%E7%A8%8B%E5%88%A4%E6%96%AD" class="post-info-link"># 工程判断</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=5d8a6a1796" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "memory-quota-is-a-replacement-problem",
+      "title": "长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换",
+      "date": "2026-11-29",
+      "dateTime": "2026-11-29 17:48:27",
+      "category": "AI",
+      "tags": [
+        "记忆系统",
+        "上下文管理",
+        "Agent",
+        "工程判断"
+      ],
+      "readTime": 13,
+      "url": "blog/posts/memory-quota-is-a-replacement-problem.html"
+    },
+    {
       "slug": "configs-that-outlived-their-reason",
       "title": "换机砍掉的那一半配置，本来就不该存在",
       "date": "2026-11-28",
@@ -2366,6 +2381,7 @@
     }
   ],
   "categories": [
+    "AI",
     "DevOps",
     "Android",
     "开发",
@@ -2373,14 +2389,13 @@
     "系统编程",
     "Kotlin",
     "思考",
-    "AI",
     "数据库",
     "安全"
   ],
   "stats": {
-    "totalPosts": 153,
-    "totalTags": 381,
-    "latestDate": "2026-11-28",
+    "totalPosts": 154,
+    "totalTags": 383,
+    "latestDate": "2026-11-29",
     "oldestDate": "2026-02-15"
   }
 }

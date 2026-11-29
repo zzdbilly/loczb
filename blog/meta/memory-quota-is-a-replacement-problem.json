@@ -1,0 +1,15 @@
+{
+  "slug": "memory-quota-is-a-replacement-problem",
+  "title": "长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换",
+  "description": "容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。",
+  "date": "2026-11-29",
+  "dateTime": "2026-11-29 17:48:27",
+  "category": "AI",
+  "tags": [
+    "记忆系统",
+    "上下文管理",
+    "Agent",
+    "工程判断"
+  ],
+  "readTime": 13
+}

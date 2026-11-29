@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换</title>
+      <link>https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html</guid>
+      <description>容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。</description>
+      <category>AI</category>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>换机砍掉的那一半配置，本来就不该存在</title>
       <link>https://709527.xyz/blog/posts/configs-that-outlived-their-reason.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/configs-that-outlived-their-reason.html</guid>
@@ -157,14 +165,6 @@
       <description>技术债的风险不按数量累积，而按到期日聚集——而大部分债的到期日，不归你定。</description>
       <category>思考</category>
       <pubDate>Mon, 09 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>慢查询排行榜的第一名，往往不是最该动的那条</title>
-      <link>https://709527.xyz/blog/posts/slow-query-ranking-hides-the-real-cost.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/slow-query-ranking-hides-the-real-cost.html</guid>
-      <description>慢查询日志按单次耗时过滤，看不见又快又频繁的查询。单次耗时是单价，调用次数是次数，乘积才是要从预算里扣掉的总支出。</description>
-      <category>数据库</category>
-      <pubDate>Sun, 08 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>
