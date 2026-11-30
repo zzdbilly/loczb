@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>154 篇的分类分布，是比简历更诚实的能力审计</title>
+      <link>https://709527.xyz/blog/posts/publishing-data-is-an-honest-audit.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/publishing-data-is-an-honest-audit.html</guid>
+      <description>篇数度量的是阻力，不是能力；把频次和单位成本乘起来，缺口才显形——审计的产出不是分数，是下一批选题的配额。</description>
+      <category>思考</category>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换</title>
       <link>https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html</guid>
@@ -157,14 +165,6 @@
       <description>存量到一定规模，「我写过这个吗」就不再是记性问题，而是检索问题。标题拦不住主张，记性也拦不住自己。</description>
       <category>思考</category>
       <pubDate>Tue, 10 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>技术债不按数量累积，按到期日聚集</title>
-      <link>https://709527.xyz/blog/posts/tech-debt-matures-on-a-date.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/tech-debt-matures-on-a-date.html</guid>
-      <description>技术债的风险不按数量累积，而按到期日聚集——而大部分债的到期日，不归你定。</description>
-      <category>思考</category>
-      <pubDate>Mon, 09 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

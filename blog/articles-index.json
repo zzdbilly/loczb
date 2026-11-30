@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "publishing-data-is-an-honest-audit",
+      "title": "154 篇的分类分布，是比简历更诚实的能力审计",
+      "date": "2026-11-30",
+      "dateTime": "2026-11-30 15:58:20",
+      "category": "思考",
+      "tags": [
+        "能力审计",
+        "数据分析",
+        "写作习惯",
+        "职业判断"
+      ],
+      "readTime": 13,
+      "url": "blog/posts/publishing-data-is-an-honest-audit.html"
+    },
+    {
       "slug": "memory-quota-is-a-replacement-problem",
       "title": "长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换",
       "date": "2026-11-29",
@@ -2381,6 +2396,7 @@
     }
   ],
   "categories": [
+    "思考",
     "AI",
     "DevOps",
     "Android",
@@ -2388,14 +2404,13 @@
     "前端",
     "系统编程",
     "Kotlin",
-    "思考",
     "数据库",
     "安全"
   ],
   "stats": {
-    "totalPosts": 154,
-    "totalTags": 383,
-    "latestDate": "2026-11-29",
+    "totalPosts": 155,
+    "totalTags": 387,
+    "latestDate": "2026-11-30",
     "oldestDate": "2026-02-15"
   }
 }
