@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>WAL 把磁盘撑满时，checkpoint 一直在报 busy=0</title>
+      <link>https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html</guid>
+      <description>PRAGMA wal_checkpoint(PASSIVE) 返回 busy=0，却一帧都没搬回主库。读者不挡写，只挡写回：三个数里真正该看的是第三个。</description>
+      <category>数据库</category>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>154 篇的分类分布，是比简历更诚实的能力审计</title>
       <link>https://709527.xyz/blog/posts/publishing-data-is-an-honest-audit.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/publishing-data-is-an-honest-audit.html</guid>
@@ -157,14 +165,6 @@
       <description>exit 0、文件在、体积对，证明的只是写进去了。备份该用 RPO、RTO 和一次真的恢复演练来验收。</description>
       <category>安全</category>
       <pubDate>Wed, 11 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>写到一百多篇，瓶颈不是没得写，是认不出自己写过什么</title>
-      <link>https://709527.xyz/blog/posts/archive-becomes-the-enemy-of-new-ideas.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/archive-becomes-the-enemy-of-new-ideas.html</guid>
-      <description>存量到一定规模，「我写过这个吗」就不再是记性问题，而是检索问题。标题拦不住主张，记性也拦不住自己。</description>
-      <category>思考</category>
-      <pubDate>Tue, 10 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

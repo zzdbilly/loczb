@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>WAL 把磁盘撑满时，checkpoint 一直在报 busy=0 | 张小猛 - loczb</title>
+    <meta name="description" content="PRAGMA wal_checkpoint(PASSIVE) 返回 busy=0，却一帧都没搬回主库。读者不挡写，只挡写回：三个数里真正该看的是第三个。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="WAL 把磁盘撑满时，checkpoint 一直在报 busy=0 | 张小猛 - loczb">
+    <meta property="og:description" content="PRAGMA wal_checkpoint(PASSIVE) 返回 busy=0，却一帧都没搬回主库。读者不挡写，只挡写回：三个数里真正该看的是第三个。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WAL 把磁盘撑满时，checkpoint 一直在报 busy=0 | 张小猛 - loczb">
+    <meta name="twitter:description" content="PRAGMA wal_checkpoint(PASSIVE) 返回 busy=0，却一帧都没搬回主库。读者不挡写，只挡写回：三个数里真正该看的是第三个。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "WAL 把磁盘撑满时，checkpoint 一直在报 busy=0",
+      "description": "PRAGMA wal_checkpoint(PASSIVE) 返回 busy=0，却一帧都没搬回主库。读者不挡写，只挡写回：三个数里真正该看的是第三个。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-14T16:07:30+08:00",
+      "dateModified": "2026-12-14T16:07:30+08:00",
+      "url": "https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html"
+      },
+      "keywords": "SQLite, WAL, 数据库, 并发",
+      "articleSection": "数据库",
+      "timeRequired": "PT12M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=c8e170d8f9">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>WAL 把磁盘撑满时，checkpoint 一直在报 busy=0</h1>
+
+        <div class="post-meta">
+          <span class="meta-item"><span aria-hidden="true">📅</span> 2026-12-14 16:07:30</span>
+          <span class="meta-item"><span aria-hidden="true">⏱️</span> 12 min read</span>
+          <span class="meta-item"><span aria-hidden="true">👤</span> 张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">SQLite</span>
+          <span class="tag">WAL</span>
+          <span class="tag">数据库</span>
+          <span class="tag">并发</span>
+        </div>
+
+        
+
+        <h2>先认一遍这三个数</h2>
+<p>读这篇需要两件东西：知道 <code>BEGIN</code> / <code>COMMIT</code> 划出的读事务意味着什么，知道 WAL 模式下库文件旁边会多出 <code>-wal</code> 与 <code>-shm</code> 两个文件。不用读 VFS 源码，也不用装什么扩展。下面所有数字来自本机一段四十来行的 Python 脚本，Python 3.14.9 自带的 sqlite 库是 3.53.1，同一台机器上的 <code>sqlite3</code> 命令行是 3.45.1；你照抄会拿到同一量级的输出，字节数可能因页内行布局略有出入。</p>
+<p><code>PRAGMA wal_checkpoint</code> 返回三个整数。官方文档对它们的定义是：第一个「通常是 0」，只有在 RESTART / FULL / TRUNCATE 被挡住、没能完成时才为 1；第二个是 WAL 里有多少个改过的页，也就是帧数；第三个是这次调用结束时真正搬回主库的页数。</p>
+<p>「通常是 0」这五个字是整件事的入口。它等于承认：第一个数为 0 的时候，你没法区分「全都搬完了」和「一帧都没搬」。</p>
+<p>WAL 是什么、busy_timeout 怎么设、索引怎么建，<a href="/blog/posts/sqlite-wal-performance.html">《SQLite 进阶：WAL 模式与性能优化》</a> 里都写过。这篇不重复那些，只跟着一次写事务产生的那批帧走一圈：写入、落到 WAL、试着搬回去、被谁挡住、读者关掉后归零。每一站只回答两件事——帧此刻在哪，谁掌握它。</p>
+<h3>一帧在 WAL 里占多少字节</h3>
+<p>页大小 4096 时，WAL 里一帧 = 24 字节帧头 + 4096 字节页正文 = 4120 字节，文件开头另有 32 字节的 WAL 头。所以一帧的代价是 4120 字节，不是 4096。</p>
+<pre><code class="language-python">wal = 2191872
+print((wal - 32) // 4120)   # 532
+</code></pre>
+<p>这个反算是后面所有判读的基础：返回值的第二个、第三个数字单位是帧，<code>ls -l</code> 给你的单位是字节，两者差 4120 倍。</p>
+<h2>第一站：提交返回，帧停在 -wal 尾部</h2>
+<p>开一个 WAL 库，插一万行、每行 200 字节的 blob，然后看两个文件的字节数。</p>
+<pre><code class="language-python">import sqlite3, os
+p = 'w.db'
+def sz(x): return os.path.getsize(x) if os.path.exists(x) else 0
+
+c = sqlite3.connect(p, isolation_level=None)   # 自己管事务，不隐式 BEGIN
+c.execute('PRAGMA journal_mode=WAL')
+c.execute('CREATE TABLE t(id INTEGER PRIMARY KEY, v BLOB)')
+c.execute('BEGIN')
+c.executemany('INSERT INTO t(v) VALUES(?)', [(b'x'*200,) for _ in range(10000)])
+c.execute('COMMIT')
+print(sz(p), sz(p+'-wal'))
+</code></pre>
+<p>我这一轮拿到的是 <code>4096 2195992</code>。主库 4096 字节，整整一页，里面只有表结构。一万行数据一个字节都没进主库。</p>
+<h3>主库可以停在 4096 字节</h3>
+<p>这是 WAL 的正常形态，不是异常。提交返回时，改动已经以帧的形式追加到 <code>-wal</code> 尾部并且落盘，主库不需要知道这批行存在。读路径会先查 WAL 索引（<code>-shm</code> 里的哈希表）看某一页有没有更新版本，有就从 WAL 读，没有才去主库读。所以「主库很小」本身不说明任何问题。</p>
+<h3>533 帧是怎么数出来的</h3>
+<p><code>2195992 - 32 = 2195960</code>，<code>2195960 / 4120 = 533</code>。一万行 200 字节的 blob 有效载荷是 2,000,000 字节，摊进 WAL 变成 533 帧、2,195,992 字节，多出来的是页内槽位、行头与帧头。谁掌握这批帧：写连接。提交完成即意味着它不再需要为这批帧负责——写者已经把球踢给了下一个 checkpoint。</p>
+<h2>第二站：第一次 TRUNCATE 把 533 帧搬回主库</h2>
+<p>接着让写连接要一次最强的 checkpoint：</p>
+<pre><code class="language-python">print('checkpoint', c.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone())
+print(sz(p), sz(p+'-wal'))
+</code></pre>
+<p>输出 <code>checkpoint (0, 0, 0)</code>，然后 <code>2174976 0</code>。</p>
+<h3>搬完的现场</h3>
+<p>主库从 4096 变成 2,174,976 字节，<code>2174976 / 4096 = 531</code> 页；<code>-wal</code> 归零。这一轮里 533 帧被逐页写进主库，WAL 文件被截成 0 字节。三个数全 0，因为 WAL 已经不存在了，第二、三个数在 WAL 被清空后就归 0。</p>
+<p>这里藏着后面所有混乱的源头：(0, 0, 0) 既可以表示「全部搬完并把 WAL 截断」，也可以表示「什么都没搬」——只要 WAL 里本来就没有帧。返回值本身不带这个信息，得配着 <code>-wal</code> 的字节数一起看。</p>
+<h2>第三站：一个 BEGIN 把帧钉在原地</h2>
+<p>现在加一个读者，只读，只做一件在业务代码里到处都是的事：开一个事务，读完，然后迟迟不提交。</p>
+<pre><code class="language-python">r = sqlite3.connect(p, isolation_level=None)
+r.execute('BEGIN')
+print(r.execute('SELECT count(*) FROM t').fetchone())   # (10000,)
+print(r.execute('SELECT count(*) FROM t').fetchone())    # (10000,)
+</code></pre>
+<h3>读标记停在 mxFrame</h3>
+<p>读者第一次真正读表时，从 <code>-shm</code> 里取一份当前 WAL 索引的快照，记下一个值（WAL 索引里的 <code>mxFrame</code>），含义是「我看到的 WAL 到此为止」。此后它能读到的页版本，全部由这个位置决定。只要读事务不结束，这个位置不动。</p>
+<h3>同一个文件，两个行数</h3>
+<p>这条读事务挂着的时候，让写连接再插一万行（第二批），然后另开一个连接读一次行数：</p>
+<pre><code class="language-python">c.execute('BEGIN'); c.executemany('INSERT INTO t(v) VALUES(?)', [(b'y'*200,) for _ in range(10000)]); c.execute('COMMIT')
+print('pinned', r.execute('SELECT count(*) FROM t').fetchone())          # (10000,)
+print('fresh ', sqlite3.connect(p).execute('SELECT count(*) FROM t').fetchone())  # (20000,)
+</code></pre>
+<p><code>(10000,)</code> 和 <code>(20000,)</code> 出现在同一个文件、同一秒。读者没被阻塞，也没报错，它只是待在自己那份快照里。WAL 的隔离性在这里体现得非常干净：读者与写者互不等待。</p>
+<h2>第四站：第二批帧落进来，PASSIVE 报 0</h2>
+<p>第二批落盘之后，两个文件是 <code>2174976 2191872</code>：主库跟上一站一模一样，<code>-wal</code> 又长到 532 帧（<code>(2191872-32)/4120 = 532</code>）。</p>
+<pre><code class="language-python">print(sz(p), sz(p+'-wal'))
+print('PASSIVE', c.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone())
+print('RESTART', c.execute('PRAGMA wal_checkpoint(RESTART)').fetchone())
+</code></pre>
+<p>我拿到的是 <code>PASSIVE (0, 532, 0)</code> 和 <code>RESTART (1, 532, 0)</code>。</p>
+<h3>三个数同时为真</h3>
+<p>第一句：WAL 里有 532 帧待搬。第二句：这次调用搬了 0 帧。第三句：它没被挡住。</p>
+<p>三句都是真的。PASSIVE 确实拿到了 checkpoint 锁、确实执行了、确实搬不动——挡它的不是锁，是一个不持锁的东西。</p>
+<h3>可搬区间是空的</h3>
+<p>checkpoint 只能把帧搬到「最老读者的读标记」之前。原因在帧的语义上：WAL 里每一帧是某个页的完整副本，同一个页在一段 WAL 里会出现多个历史版本，主库只能保留一份。要把第 N 帧写回主库，就必须保证没有任何读者还需要第 N 帧之前那个版本的同一页；否则那个读者下一次读这一页，会去主库拿到一份比它的快照更新的内容。</p>
+<p>读者的读标记停在第一批 533 帧被搬走之后、这 532 帧之前。可搬区间的上界就是那个标记，下界已经搬完，区间长度 0。所以 0 帧，且不阻塞。</p>
+<h2>第五站：busy 位实际在报什么</h2>
+<p>PASSIVE 的定义是「能搬多少搬多少，不等待，不要求任何人让路」。目标定得这么低，就没有失败的余地：只要它能拿到 checkpoint 锁并跑完一轮，它就算成功。所以它的第一个数几乎总是 0，而那一位恰恰是很多监控脚本唯一在看的东西。</p>
+<h3>PASSIVE 的目标定得太低</h3>
+<p>对照 RESTART：它要求在搬完之后把 WAL 重置回文件开头，供后续写入复用空间。这个目标会和还挂在 WAL 上的读者正面冲突，于是同一时刻它回 <code>(1, 532, 0)</code>——busy=1，一帧没搬。同一个读者、同一个数据库，换个模式，第一位数就变了。变的不是状态，是它给自己定的目标。</p>
+<h3>三秒的等待换来一个 1</h3>
+<p><code>busy_timeout</code> 也改变不了结论，只改变你等多久才知道结论：</p>
+<pre><code class="language-python">c.execute('PRAGMA busy_timeout=3000')
+import time; t0 = time.time()
+print(c.execute('PRAGMA wal_checkpoint(RESTART)').fetchone(), '%.2fs' % (time.time()-t0))
+</code></pre>
+<p>实测输出 <code>(1, 1599, 0)</code> 与 <code>3.00s</code>——这一轮脚本在读者挂着时插了三批，WAL 里 1599 帧。RESTART 老老实实等满了三秒，然后回 busy=1。把 <code>busy_timeout</code> 调到 30 秒，就是等 30 秒再回 1。</p>
+<h3>写者持锁时的两个回答</h3>
+<p>反过来做一个对照：让一个连接开着未提交的写事务（持有写锁），再让第三个连接去 checkpoint。</p>
+<pre><code class="language-python">w = sqlite3.connect(p, isolation_level=None, timeout=0)
+w.execute('BEGIN IMMEDIATE'); w.execute(&quot;INSERT INTO t(v) VALUES(randomblob(200))&quot;)
+m = sqlite3.connect(p, isolation_level=None, timeout=0)
+print('PASSIVE', m.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone())   # (0, 533, 533)
+print('RESTART', m.execute('PRAGMA wal_checkpoint(RESTART)').fetchone())   # (1, 533, 533)
+</code></pre>
+<p>PASSIVE 回了 <code>(0, 533, 533)</code>：搬了全部 533 帧，busy 还是 0。同一时刻 RESTART 回 <code>(1, 533, 533)</code>：busy=1，而它明明搬完了 533 帧，只是没能把 WAL 重置回开头。</p>
+<p>把两组结果摆在一起，busy 位的含义就清楚了：它报的是「你要求的那个目标有没有达成」，不报「搬了多少」。PASSIVE 的目标只是「尽力而为」，所以它没有失败的条件；RESTART 的目标是「清空并重置」，所以它经常达不成。任何拿 busy=0 当平安信号的判断，都是在读一个恒真的位。</p>
+<h2>第六站：代价记在谁账上</h2>
+<p>帧被钉住不会让谁立刻报错，所以成本是摊开的、安静的。</p>
+<h3>钉住快照的读者自己</h3>
+<p>那个读者看到的世界停在 10000 行，而库里已经有 20000 行。如果它顺手在这个事务里写一笔：</p>
+<pre><code class="language-python">try:
+    r.execute('UPDATE t SET v=? WHERE id=1', (b'z',))
+except sqlite3.OperationalError as e:
+    print(type(e).__name__, e, getattr(e, 'sqlite_errorname', None))
+</code></pre>
+<p>输出是 <code>OperationalError database is locked SQLITE_BUSY_SNAPSHOT</code>。注意异常的类型名：报的是「database is locked」，真正的原因是 <code>SQLITE_BUSY_SNAPSHOT</code>——读事务要升级成写事务，必须基于最新的 WAL 状态，而它的快照已经过期，写下去会基于一个不存在的过去。所以「只读连接不参与并发」这个印象是错的：它不抢写锁，但它占着 WAL 的一段历史，而且自己也可能被写路径拒绝。</p>
+<h3>自动 checkpoint 的静默空转</h3>
+<p><code>PRAGMA wal_autocheckpoint</code> 默认是 1000 帧，文档写明「所有自动 checkpoint 都是 PASSIVE」。读者钉着的时候，WAL 每超过 1000 帧就触发一次自动 checkpoint，每次都在可搬区间为 0 的情况下跑完，然后什么都不说——没有返回值可看，没有日志可查。你只能从 <code>-wal</code> 文件一直在长这一件事上推断它在空转。</p>
+<h3>只看 busy 位的监控</h3>
+<p>监控脚本里那句 <code>PRAGMA wal_checkpoint(PASSIVE)</code>，在没有写者争锁的情况下回回都是 0。它测到的是「我能不能拿到 checkpoint 锁」，不是「有没有东西被搬回去」。这两个问题的答案在磁盘快满的时候正好相反。</p>
+<h2>第七站：二十秒里 WAL 长到 637 MB</h2>
+<p>把「钉住读者」和「持续写」放在一起，看磁盘上多出来的是什么。测试条件是读者挂在事务里不提交，写连接每轮插 2000 行、每行 200 字节，跑 20 秒。</p>
+<pre><code class="language-python">import time
+t0 = time.time(); n = 0
+while time.time() - t0 &lt; 20:
+    c.execute('BEGIN')
+    c.executemany('INSERT INTO t(v) VALUES(?)', [(b'z'*200,) for _ in range(2000)])
+    c.execute('COMMIT'); n += 2000
+    c.execute('PRAGMA wal_checkpoint(PASSIVE)')
+print('rows', n, 'wal', sz(p+'-wal'), 'db', sz(p))
+print('PASSIVE', c.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone())
+</code></pre>
+<p>实测：20.02 秒写入 2,904,000 行，<code>-wal</code> 变成 668,198,112 字节，主库还是 2,174,976 字节，最后一次 PASSIVE 回 <code>(0, 162184, 0)</code>。</p>
+<h3>主库数字一动不动</h3>
+<p><code>668198112 = 32 + 162184 × 4120</code>，帧数对得上。主库在这一整段时间里一个字节没写——不是慢，是根本没轮到它。</p>
+<h3>每行摊到 230 字节</h3>
+<p>这六百多 MB 的写入量里没有一行是「新数据」，WAL 里装的是同一批页的多个历史版本：每轮插入都会重写索引页和若干数据页，落成一帧一帧的副本，读者不放手，这些副本就一帧都不能丢。</p>
+<p>按实测数字算：668,198,112 字节 / 20.02 秒 ≈ 31.8 MiB/s 的纯增长；每行摊到 230 字节左右（668198112 / 2904000）。这个速率不是 SQLite 的写吞吐上限，是这台机器上 fdatasync 与页写入的速度，换台机器会变，但形态不变：只要读者不放手，增长就不停。</p>
+<h2>第八站：读者关闭，队列一次清空</h2>
+<p>让读者提交并关闭，然后要一次 TRUNCATE：</p>
+<pre><code class="language-python">r.execute('COMMIT'); r.close()
+t0 = time.time()
+print(c.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone(), '%.3fs' % (time.time()-t0))
+print(sz(p), sz(p+'-wal'))
+</code></pre>
+<p>实测 <code>(0, 0, 0) 13.923s</code>，然后 <code>636321792 0</code>。</p>
+<h3>13.9 秒的写回</h3>
+<p>主库从 2,174,976 变成 636,321,792 字节，<code>636321792 / 4096 = 155352</code> 页；搬回 634,146,816 字节，约 605 MiB，13.9 秒，折合 43.6 MiB/s。前七站攒下来的所有帧，在这一次调用里全部落地。</p>
+<p>代价没有消失，只是延迟了。它从「每轮几毫秒的 checkpoint」变成「一次 13.9 秒的写回」，而且发生在一个随机的、没人在看的时刻。如果这次 TRUNCATE 是由某个请求路径触发的，那个请求就在原地卡了近十四秒；如果是被进程退出时的清理触发的，退出就会超时。</p>
+<h3>(0,0,0) 的两种意思</h3>
+<p>注意这次成功也是 <code>(0, 0, 0)</code>——和第一站之后那次成功一样，和「什么都没搬」也长得一样。所以单看返回值无法判断这一轮到底做了多少事，必须同时看 <code>-wal</code> 的字节数，或者在调用前先读一次 <code>(busy, log, checkpointed)</code>：<code>log</code> 是这次搬运规模的上界。</p>
+<h2>三个条件凑齐才吃磁盘</h2>
+<p>以上是一条完整的链路，但它需要三个条件同时成立，缺一个就不会把磁盘吃掉。</p>
+<h3>长事务</h3>
+<p>「长」指的是读事务跨越了多次提交。一个自动提交模式下读完的查询不钉快照——语句结束，读事务就结束了：</p>
+<pre><code class="language-python">r1 = sqlite3.connect(p, isolation_level=None)
+rows = r1.execute('SELECT * FROM t').fetchall()      # 读完
+print('PASSIVE', c.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone())   # (0, 532, 532)
+</code></pre>
+<p>同样在自动提交模式下，一个没读完的游标就钉住了：</p>
+<pre><code class="language-python">r2 = sqlite3.connect(p, isolation_level=None)
+cur = r2.execute('SELECT * FROM t'); one = cur.fetchone()   # 只取一行，剩下的没读完
+print('PASSIVE', c.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone())   # (0, 533, 0)
+cur.close()
+print('PASSIVE', c.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone())   # (0, 533, 533)
+</code></pre>
+<p>两次调用都是 busy=0、log 都是五百多，只有第三个数字从 0 变成 533。这就是「有没有人钉着快照」在现场唯一可靠的读数。业务代码里最容易出现的形态不是显式的 <code>BEGIN</code>，而是「边遍历游标边写同一张表」，或者在 ORM 里拿到一个迭代器之后去做别的写入。</p>
+<h3>高频写</h3>
+<p>写得多，WAL 才长得快。低频写配上长事务，<code>-wal</code> 也只是慢慢涨，磁盘水位有足够时间被别的机制发现。第七站的 31.8 MiB/s 来自每轮 2000 行、几乎不留间隔的写入；把间隔拉到每十秒一批，同样的读者挂一天，WAL 也就几百 MB。</p>
+<h3>磁盘水位</h3>
+<p>WAL 的增长没有上限，唯一的边界是文件系统还剩多少空间。当写入因为磁盘满而失败时，SQLite 返回 <code>SQLITE_FULL</code>（<code>database or disk is full</code>），而此时的处境比平时更难收拾：WAL 里的帧还在，读者还钉着，主库还没更新，你想搬回去需要空间，而空间正是没有的东西。这一段是机制推断，我没有在真机上跑到磁盘写满——跑那个测试要一块能随时丢弃的盘。</p>
+<h3>三个条件是乘法</h3>
+<p>长事务单独存在，只浪费一点快照内存；高频写单独存在，checkpoint 追得上，<code>-wal</code> 稳定在一个小尺寸；磁盘水位单独存在，清一清就好。三者相乘才是事故：读者把可搬区间按成 0，写入让 WAL 一直变大，磁盘变满后连搬回去的空间都没有。</p>
+<p>判断顺序也应该按乘法来：先看 <code>-wal</code> 的字节数，再看 <code>PRAGMA wal_checkpoint(PASSIVE)</code> 的第三个数是不是长期为 0，最后才去看是谁的读事务还开着。</p>
+<h2>怎么自己复现这套判断</h2>
+<h3>完整脚本</h3>
+<p>把前面的片段按顺序拼起来，就是这个实验的全部。脚本放在一个空目录里跑，<code>w.db*</code> 跑完删掉即可。前面每一节的输出都能在这份脚本里找到对应行。</p>
+<pre><code class="language-python">import sqlite3, os, time
+p = 'w.db'
+def sz(x): return os.path.getsize(x) if os.path.exists(x) else 0
+
+c = sqlite3.connect(p, isolation_level=None)
+c.execute('PRAGMA journal_mode=WAL')
+c.execute('CREATE TABLE t(id INTEGER PRIMARY KEY, v BLOB)')
+print('page_size', c.execute('PRAGMA page_size').fetchone(),
+      'autocheckpoint', c.execute('PRAGMA wal_autocheckpoint').fetchone())
+
+c.execute('BEGIN'); c.executemany('INSERT INTO t(v) VALUES(?)', [(b'x'*200,) for _ in range(10000)]); c.execute('COMMIT')
+print('第一批  db/wal', sz(p), sz(p+'-wal'))
+print('TRUNCATE', c.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone(), sz(p), sz(p+'-wal'))
+
+r = sqlite3.connect(p, isolation_level=None)
+r.execute('BEGIN'); print('读者首读', r.execute('SELECT count(*) FROM t').fetchone())
+
+for i in range(1, 5):
+    c.execute('BEGIN'); c.executemany('INSERT INTO t(v) VALUES(?)', [(b'y'*200,) for _ in range(10000)]); c.execute('COMMIT')
+    print('第%d批' % i, 'db', sz(p), 'wal', sz(p+'-wal'),
+          'PASSIVE', c.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone())
+
+print('读者仍在快照里', r.execute('SELECT count(*) FROM t').fetchone())
+print('新连接看到    ', sqlite3.connect(p).execute('SELECT count(*) FROM t').fetchone())
+
+try:
+    r.execute('UPDATE t SET v=? WHERE id=1', (b'z',))
+except sqlite3.OperationalError as e:
+    print('读者自写', type(e).__name__, e, getattr(e, 'sqlite_errorname', None))
+
+r.execute('COMMIT'); r.close()
+t0 = time.time()
+print('TRUNCATE 收尾', c.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone(),
+      '%.3fs' % (time.time()-t0), 'db', sz(p), 'wal', sz(p+'-wal'))
+</code></pre>
+<p>我这次跑出来的关键行，供对照：<code>page_size (4096,) autocheckpoint (1000,)</code>；第一批 <code>4096 2195992</code>；读者首读 <code>(10000,)</code>；四批的 PASSIVE 依次是 <code>(0, 532, 0)</code>、<code>(0, 1065, 0)</code>、<code>(0, 1599, 0)</code>、<code>(0, 2132, 0)</code>，而 <code>db</code> 四次都是 <code>2174976</code>；读者仍在快照里 <code>(10000,)</code>，新连接看到 <code>(50000,)</code>；读者自写 <code>OperationalError database is locked SQLITE_BUSY_SNAPSHOT</code>；收尾 <code>(0, 0, 0) 0.064s</code>、<code>db 10813440 wal 0</code>。</p>
+<h3>按返回值的形状判读</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">返回值</th>
+<th style="text-align: left;">log</th>
+<th style="text-align: left;">checkpointed</th>
+<th style="text-align: left;">现场含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">(0, 532, 0)</td>
+<td style="text-align: left;">532</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">有 532 帧等着，一帧没搬，没有报错</td>
+</tr>
+<tr>
+<td style="text-align: left;">(0, 532, 532)</td>
+<td style="text-align: left;">532</td>
+<td style="text-align: left;">532</td>
+<td style="text-align: left;">全部搬回，但 WAL 文件还在（没重置）</td>
+</tr>
+<tr>
+<td style="text-align: left;">(0, 0, 0)</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">要么刚搬完全部并截断，要么 WAL 本来就是空的</td>
+</tr>
+<tr>
+<td style="text-align: left;">(1, 532, 0)</td>
+<td style="text-align: left;">532</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">目标是 RESTART / FULL / TRUNCATE，被挡住，什么都没动</td>
+</tr>
+<tr>
+<td style="text-align: left;">(1, 533, 533)</td>
+<td style="text-align: left;">533</td>
+<td style="text-align: left;">533</td>
+<td style="text-align: left;">搬完了，但没能重置 WAL，目标只达成一半</td>
+</tr>
+</tbody>
+</table>
+<p>判读规则只有一条：先看第二个数和第三个数的差，那是积压；差为 0 再看 <code>-wal</code> 的字节数，那是这次回答是否可信的依据。</p>
+<h3>挂到监控上的那一条</h3>
+<p>监控侧不要问「busy 是不是 0」，要问「积压有多少、涨得多快」。一段可以直接塞进巡检脚本的代码：</p>
+<pre><code class="language-python">import sqlite3, os
+p = '/var/lib/app/app.db'
+con = sqlite3.connect(p, isolation_level=None, timeout=0)
+busy, log, moved = con.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone()
+wal = p + '-wal'
+wal_bytes = os.path.getsize(wal) if os.path.exists(wal) else 0
+print({'busy': busy, 'frames_in_wal': log, 'frames_moved': moved,
+       'backlog_frames': log - moved, 'wal_bytes': wal_bytes,
+       'wal_mib': round(wal_bytes / 1048576, 1)})
+</code></pre>
+<p>这个连接必须有写权限：checkpoint 要把页写回主库，用 <code>mode=ro</code> 打开再执行同一个 PRAGMA，本机实测直接抛 <code>OperationalError: disk I/O error</code>（<code>SQLITE_IOERR_WRITE</code>），一帧都不会搬。巡检代码如果把异常吞掉、当成「没问题」处理，这条线就是静音的。<code>timeout=0</code> 保证它不会把巡检本身拖住。把 <code>backlog_frames</code> 和 <code>wal_mib</code> 按分钟采样，看的就不是「有没有报错」，而是「队列在以什么速度变长」。</p>
+<h2>把第三个数接进告警</h2>
+<p>告警条件按实测数字定：健康状态下 <code>backlog_frames</code> 是 0 或者个位数，因为自动 checkpoint 追得上；一旦它连续几分钟单调增长，就说明可搬区间被压住了，此时看 <code>frames_in_wal</code> 的增速比看 <code>wal_mib</code> 的绝对值更早发现问题——第七站的 162184 帧对应 637 MiB，两个数字是同一个事实的两种刻度。</p>
+<h3>阈值怎么定</h3>
+<p>我在这台机器上把阈值定成两条：<code>backlog_frames</code> 连续三次采样大于 0 且递增，或者 <code>wal_mib</code> 超过库文件本身的 20%。第一条抓「有人在钉快照」，第二条抓「已经堆了很多」。第二条的参照物必须是主库大小而不是绝对字节数，因为一个 4 KB 的库旁边挂 200 MB 的 WAL 和一个 4 GB 的库旁边挂 200 MB 的 WAL，是完全不同的两件事。</p>
+<p>真出问题时，处理动作按代价从低到高排：先找出持有读事务的连接（业务侧的 <code>BEGIN</code> 没提交、迭代器没关闭、连接池里借出去没还的只读连接），再考虑临时提高 <code>wal_autocheckpoint</code> 让自动 checkpoint 更勤——这一步没用，因为挡它的不是频率；然后是设置 <code>SQLITE_CHECKPOINT_TRUNCATE</code> 的显式调用加超时；最后才是停掉写入、等读者释放。</p>
+<p>回到开头那个判断：<code>busy=0</code> 是一个几乎恒真的位，它说「本次调用没被挡住」，不说「WAL 已经被搬空」。真正能告诉你现场状况的，是第三个数字与第二个数字的差——那个差值就是磁盘上正在堆积的历史版本数量，也是下一次崩溃恢复要处理的工作量。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="sqlite-wal-performance.html">
+            <div class="related-post-card-title">SQLite 进阶：WAL 模式与性能优化</div>
+            <div class="related-post-card-tags"><span>SQLite</span><span>数据库</span><span>WAL</span></div>
+          </a>
+          <a class="related-post-card" href="postgresql-从-17-到-18生产环境升级实战.html">
+            <div class="related-post-card-title">PostgreSQL 从 17 到 18：生产环境升级实战</div>
+            <div class="related-post-card-tags"><span>PostgreSQL</span><span>数据库</span><span>DevOps</span></div>
+          </a>
+          <a class="related-post-card" href="prisma-orm-完全指南从入门到实战.html">
+            <div class="related-post-card-title">Prisma ORM 完全指南：从入门到实战</div>
+            <div class="related-post-card-tags"><span>Prisma</span><span>TypeScript</span><span>PostgreSQL</span></div>
+          </a>
+          <a class="related-post-card" href="mysql-索引优化实战从慢查询到最佳实践.html">
+            <div class="related-post-card-title">MySQL 索引优化实战：从慢查询到最佳实践</div>
+            <div class="related-post-card-tags"><span>MySQL</span><span>数据库</span><span>索引优化</span></div>
+          </a>
+          <a class="related-post-card" href="postgresql-index-optimization.html">
+            <div class="related-post-card-title">PostgreSQL 索引优化实战</div>
+            <div class="related-post-card-tags"><span>PostgreSQL</span><span>索引优化</span><span>B-Tree</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>📜</span>
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>WAL 把磁盘撑满时，checkpoint 一直在报 busy=0</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html">https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="publishing-data-is-an-honest-audit.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">154 篇的分类分布，是比简历更诚实的能力审计</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📅</span> 发布日期</span><span class="post-info-stat-value">2026-12-14</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">⏱️</span> 阅读时间</span><span class="post-info-stat-value">12 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">5028 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📊</span> 章节数</span><span class="post-info-stat-value">12 节 · 26 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">💻</span> 代码块</span><span class="post-info-stat-value">15 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=SQLite" class="post-info-link"># SQLite</a>
+          <a href="../../blog/index.html?tag=WAL" class="post-info-link"># WAL</a>
+          <a href="../../blog/index.html?tag=%E6%95%B0%E6%8D%AE%E5%BA%93" class="post-info-link"># 数据库</a>
+          <a href="../../blog/index.html?tag=%E5%B9%B6%E5%8F%91" class="post-info-link"># 并发</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=5d8a6a1796" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

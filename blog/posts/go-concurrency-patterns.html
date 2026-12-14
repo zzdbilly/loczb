@@ -879,6 +879,10 @@ func TestNoLeak(t *testing.T) {
         <div class="related-posts">
           <div class="related-posts-title">📌 相关文章</div>
           <div class="related-posts-list">
+          <a class="related-post-card" href="sqlite-checkpoint-says-busy-zero.html">
+            <div class="related-post-card-title">WAL 把磁盘撑满时，checkpoint 一直在报 busy=0</div>
+            <div class="related-post-card-tags"><span>SQLite</span><span>WAL</span><span>数据库</span></div>
+          </a>
           <a class="related-post-card" href="a-lock-file-outlives-its-process.html">
             <div class="related-post-card-title">锁文件不跟着进程走：进程崩溃后留下的那把锁，没人会来解开</div>
             <div class="related-post-card-tags"><span>Unix</span><span>并发</span><span>文件锁</span></div>
@@ -894,10 +898,6 @@ func TestNoLeak(t *testing.T) {
           <a class="related-post-card" href="the-weak-path-always-gets-taken.html">
             <div class="related-post-card-title">留着那条更弱的路，它就一定会被走到</div>
             <div class="related-post-card-tags"><span>工程实践</span><span>兼容性</span><span>重构</span></div>
-          </a>
-          <a class="related-post-card" href="idempotent-reproducible-builds.html">
-            <div class="related-post-card-title">幂等与可复现：为什么你的构建总在产生无意义的 diff</div>
-            <div class="related-post-card-tags"><span>构建</span><span>幂等</span><span>可复现</span></div>
           </a>
           </div>
         </div>

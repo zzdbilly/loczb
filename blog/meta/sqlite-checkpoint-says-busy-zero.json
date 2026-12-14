@@ -1,0 +1,15 @@
+{
+  "slug": "sqlite-checkpoint-says-busy-zero",
+  "title": "WAL 把磁盘撑满时，checkpoint 一直在报 busy=0",
+  "description": "PRAGMA wal_checkpoint(PASSIVE) 返回 busy=0，却一帧都没搬回主库。读者不挡写，只挡写回：三个数里真正该看的是第三个。",
+  "date": "2026-12-14",
+  "dateTime": "2026-12-14 16:07:30",
+  "category": "数据库",
+  "tags": [
+    "SQLite",
+    "WAL",
+    "数据库",
+    "并发"
+  ],
+  "readTime": 12
+}
