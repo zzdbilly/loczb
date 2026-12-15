@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "arg-max-two-walls",
+      "title": "2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的",
+      "date": "2026-12-15",
+      "dateTime": "2026-12-15 22:30:00",
+      "category": "系统编程",
+      "tags": [
+        "Linux",
+        "execve",
+        "内核",
+        "命令行"
+      ],
+      "readTime": 15,
+      "url": "blog/posts/arg-max-two-walls.html"
+    },
+    {
       "slug": "sqlite-checkpoint-says-busy-zero",
       "title": "WAL 把磁盘撑满时，checkpoint 一直在报 busy=0",
       "date": "2026-12-14",
@@ -2411,6 +2426,7 @@
     }
   ],
   "categories": [
+    "系统编程",
     "数据库",
     "思考",
     "AI",
@@ -2418,14 +2434,13 @@
     "Android",
     "开发",
     "前端",
-    "系统编程",
     "Kotlin",
     "安全"
   ],
   "stats": {
-    "totalPosts": 156,
-    "totalTags": 387,
-    "latestDate": "2026-12-14",
+    "totalPosts": 157,
+    "totalTags": 390,
+    "latestDate": "2026-12-15",
     "oldestDate": "2026-02-15"
   }
 }

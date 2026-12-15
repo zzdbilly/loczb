@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的</title>
+      <link>https://709527.xyz/blog/posts/arg-max-two-walls.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/arg-max-two-walls.html</guid>
+      <description>getconf ARG_MAX 给的是栈上限的四分之一，可 2MB 基本轮不到。真正先拦住你的是单串 131,072 字节，而它的注释里写着 essentially random。</description>
+      <category>系统编程</category>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>WAL 把磁盘撑满时，checkpoint 一直在报 busy=0</title>
       <link>https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/sqlite-checkpoint-says-busy-zero.html</guid>
@@ -157,14 +165,6 @@
       <description>可交接性不是文档写得漂不漂亮，而是别人在干净环境里不问一句就能从零跑到上线；做不到，可靠性就只存在你的记性里。</description>
       <category>思考</category>
       <pubDate>Thu, 12 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>备份不是副本：没做过恢复演练的那份，只是一堆还在的字节</title>
-      <link>https://709527.xyz/blog/posts/backup-is-not-a-copy-without-a-drill.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/backup-is-not-a-copy-without-a-drill.html</guid>
-      <description>exit 0、文件在、体积对，证明的只是写进去了。备份该用 RPO、RTO 和一次真的恢复演练来验收。</description>
-      <category>安全</category>
-      <pubDate>Wed, 11 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

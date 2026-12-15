@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的 | 张小猛 - loczb</title>
+    <meta name="description" content="getconf ARG_MAX 给的是栈上限的四分之一，可 2MB 基本轮不到。真正先拦住你的是单串 131,072 字节，而它的注释里写着 essentially random。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的 | 张小猛 - loczb">
+    <meta property="og:description" content="getconf ARG_MAX 给的是栈上限的四分之一，可 2MB 基本轮不到。真正先拦住你的是单串 131,072 字节，而它的注释里写着 essentially random。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/arg-max-two-walls.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的 | 张小猛 - loczb">
+    <meta name="twitter:description" content="getconf ARG_MAX 给的是栈上限的四分之一，可 2MB 基本轮不到。真正先拦住你的是单串 131,072 字节，而它的注释里写着 essentially random。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的",
+      "description": "getconf ARG_MAX 给的是栈上限的四分之一，可 2MB 基本轮不到。真正先拦住你的是单串 131,072 字节，而它的注释里写着 essentially random。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-15T22:30:00+08:00",
+      "dateModified": "2026-12-15T22:30:00+08:00",
+      "url": "https://709527.xyz/blog/posts/arg-max-two-walls.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/arg-max-two-walls.html"
+      },
+      "keywords": "Linux, execve, 内核, 命令行",
+      "articleSection": "系统编程",
+      "timeRequired": "PT15M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=c8e170d8f9">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/arg-max-two-walls.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的</h1>
+
+        <div class="post-meta">
+          <span class="meta-item"><span aria-hidden="true">📅</span> 2026-12-15 22:30:00</span>
+          <span class="meta-item"><span aria-hidden="true">⏱️</span> 15 min read</span>
+          <span class="meta-item"><span aria-hidden="true">👤</span> 张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Linux</span>
+          <span class="tag">execve</span>
+          <span class="tag">内核</span>
+          <span class="tag">命令行</span>
+        </div>
+
+        
+
+        <p>读这篇需要两件东西：知道 <code>execve(2)</code> 是进程把自己换成另一个程序的唯一路径，知道父进程 fork 出子进程后要把 argv 与 envp 整块交给内核。不用读 <code>fs/exec.c</code>，也不用改任何内核参数。下面每个数字都在一台 Linux <code>7.0.0-1017-oracle</code>（aarch64、4 KiB 页、GNU findutils 4.9.0）上重跑过，命令与输出都贴着。</p>
+<h2>先把判据立起来：一条命令要必然撞墙，得同时凑齐五件事</h2>
+<p>与其跟着一个数字走，不如反过来问：如果我要让某条命令<strong>必然</strong>拿到 <code>E2BIG</code>，需要同时满足哪些条件？把必要条件列全，再看现实里的做法逐条对照，判据自己就浮出来了。</p>
+<p>条件一，某<strong>单个</strong>字符串（一个参数，或一个环境变量，含 <code>NAME=</code> 前缀）长度达到 131,072 字节。这一条与栈大小无关，只与页大小有关。</p>
+<p>条件二，或者所有字符串<strong>加起来</strong>超过总预算。总预算不是常数，它随 <code>RLIMIT_STACK</code> 变化。</p>
+<p>条件三，总预算的占用是 argv 与 envp <strong>共用</strong>一份。你给命令加参数时，父 shell 导出的环境变量已经在里面占着位置了。</p>
+<p>条件四，调用方式必须是「一次性把整份清单交给 execve」。中间夹一层会分块的工具（<code>xargs</code>、<code>find -exec {} +</code>），这道墙就被绕开了。</p>
+<p>条件五，字符串里不能有 NUL。参数是 C 字符串，内核按 NUL 截断，所以「一个 300 KB 的参数」在字节层面根本不存在——它一定是被拆成数组元素的。这一点连 Python 都拦在更早的地方：</p>
+<pre><code class="language-python">&gt;&gt;&gt; import subprocess
+&gt;&gt;&gt; subprocess.run(['/bin/true', 'a\x00b'])
+ValueError: embedded null byte
+</code></pre>
+<p>C 里没有这层报错，<code>strlen</code> 会在 NUL 处停在 <code>a</code>，后面的 <code>b</code> 被静默丢弃——一个「拼接后传参」的脚本里混进 NUL，现象是参数莫名变短而不是报错。</p>
+<p>这五条里，前两条决定了墙的高度，第三、四条决定了你会不会真的走到墙前面，第五条决定了你能不能靠拼接绕过。下面逐条算。</p>
+<h2>算第一道墙：单串 131,072 字节，来自 PAGE_SIZE × 32</h2>
+<p><code>MAX_ARG_STRLEN</code> 不在 <code>man 2 execve</code> 里，也不在 <code>getconf</code> 的任何一项里。它在内核头文件里，跟着注释一起：</p>
+<pre><code class="language-c">/*
+ * These are the maximum length and maximum number of strings passed to the
+ * execve() system call.  MAX_ARG_STRLEN is essentially random but serves to
+ * prevent the kernel from being unduly impacted by misaddressed pointers.
+ * MAX_ARG_STRINGS is chosen to fit in a signed 32-bit integer.
+ */
+#define MAX_ARG_STRLEN (PAGE_SIZE * 32)
+#define MAX_ARG_STRINGS 0x7FFFFFFF
+</code></pre>
+<p>这段原文来自本机 <code>/usr/include/linux/binfmts.h</code>（第 9 至 16 行）。<code>essentially random</code> 是内核自己写的措辞：这个上限不是从栈、不是从内存、也不是从任何硬件约束推导出来的，是为了挡住「野指针指过来一串离谱长度」而随手定的一个够用的数。</p>
+<p>于是它等于页大小乘 32。本机 <code>getconf PAGE_SIZE</code> 给的是 4096：</p>
+<pre><code class="language-bash">$ getconf PAGE_SIZE
+4096
+$ python3 -c &quot;print(4096*32)&quot;
+131072
+</code></pre>
+<p>131,072 字节 = 128 KiB。这就是那道 128 KB 的墙的来历：它是页大小的函数，与你的机器有多少内存、栈开多大、命令有多重要都无关。</p>
+<h3>边界精确到字节</h3>
+<p>拿 <code>/bin/true</code> 试四个相邻长度，长度指参数本身的字节数：</p>
+<pre><code class="language-python">import subprocess, errno
+for n in (131070, 131071, 131072, 131073):
+    try:
+        subprocess.run(['/bin/true', 'a' * n])
+        print(n, 'OK')
+    except OSError as e:
+        print(n, 'errno=%d %s' % (e.errno, errno.errorcode[e.errno]))
+</code></pre>
+<p>本机输出：</p>
+<pre><code class="language-text">131070 OK
+131071 OK
+131072 errno=7 E2BIG
+131073 errno=7 E2BIG
+</code></pre>
+<p>分界线落在 131,071 与 131,072 之间，而且 131,071 能过。原因在第五条条件：C 字符串要带结尾的 NUL，内核比的是「长度 + 1」与 <code>MAX_ARG_STRLEN</code>。131,071 + 1 = 131,072，正好等于上限，判据是「大于」才拒绝，所以擦着边过；131,072 + 1 = 131,073 就出界了。</p>
+<p>这也解释了为什么很多人第一次遇到它时报的是「Argument list too long」而不是别的：glibc 把内核的 <code>-E2BIG</code> 翻译成 <code>errno 7</code>，Python 抛 <code>OSError</code>，shell 打印那句话，三者指向同一件事。</p>
+<h3>这道墙跟栈没关系</h3>
+<p>值得单独记一笔：把栈从默认的 8 MiB 调到 64 MiB，单串上限一个字节都不会动。本机实测：</p>
+<pre><code class="language-bash">$ bash -c 'ulimit -s 65536; getconf ARG_MAX; python3 -c &quot;
+import subprocess
+for n in (131071, 131072):
+    try:
+        subprocess.run([\&quot;/bin/true\&quot;, \&quot;a\&quot; * n]); print(n, \&quot;OK\&quot;)
+    except OSError as e: print(n, \&quot;errno\&quot;, e.errno)
+&quot;'
+6291456
+131071 OK
+131072 errno 7
+</code></pre>
+<p><code>getconf</code> 从 2,097,152 涨到 6,291,456，总预算翻了三倍；而 131,072 依旧 <code>errno 7</code>。这就是两道墙互相独立的直接证据：调栈只能抬高账本，抬不动单笔上限。</p>
+<p>它只认 <code>PAGE_SIZE</code>。在 64 KiB 页的机器上（<code>PAGE_SIZE * 32</code> 就是 2 MiB），同一个常量会变成 2,097,152——128 KiB 这个数字是 4 KiB 页的产物，不是普适常数。我手上只有 4 KiB 页的机器，这一句是从宏定义推的，没实测。</p>
+<h2>算第二道墙：2 MiB 是栈的四分之一，不是常数</h2>
+<p><code>getconf ARG_MAX</code> 报的那个数才是大家背下来的 2,097,152。它同样是算出来的，输入是栈上限：</p>
+<pre><code class="language-bash">$ for kb in 512 1024 2048 4096 8192 16384 24576 32768; do
+&gt;   printf &quot;%6s KB -&gt; %s\n&quot; &quot;$kb&quot; &quot;$(bash -c &quot;ulimit -s $kb; getconf ARG_MAX&quot;)&quot;
+&gt; done
+</code></pre>
+<p>本机输出：</p>
+<pre><code class="language-text">   512 KB -&gt; 131072
+  1024 KB -&gt; 262144
+  2048 KB -&gt; 524288
+  4096 KB -&gt; 1048576
+  8192 KB -&gt; 2097152
+ 16384 KB -&gt; 4194304
+ 24576 KB -&gt; 6291456
+ 32768 KB -&gt; 6291456
+</code></pre>
+<p>前七行是干净的线性关系，写成式子：</p>
+<pre><code class="language-text">ARG_MAX = RLIMIT_STACK / 4
+</code></pre>
+<p>512 KiB 栈 → 131,072；2048 KiB → 524,288；8192 KiB → 2,097,152。三个数字分别等于 <code>512*1024/4</code>、<code>2048*1024/4</code>、<code>8192*1024/4</code>，误差为零。</p>
+<h3>二十四兆之后不再涨</h3>
+<p>表里最后两行是同一个数：24 MiB 栈和 32 MiB 栈都给 6,291,456。再往上测 64 MiB，还是 6,291,456。于是完整式子是：</p>
+<pre><code class="language-text">ARG_MAX = min(RLIMIT_STACK / 4, 6291456)
+</code></pre>
+<p>6,291,456 = 6 MiB，恰好是默认 8 MiB 栈的四分之三。这个拐点是我实测出来的：24 MiB 时两条分支相交（24/4 = 6），再加大栈只会让 <code>min</code> 一直取右边。所以「总预算 = 栈上限 ÷ 4」这句话只在栈不超过 24 MiB 时成立，超过之后它变成常数 6 MiB。</p>
+<h3>512 KiB 栈时，两道墙撞在一起</h3>
+<p>看表里第一行：512 KiB 栈给 <code>ARG_MAX = 131,072</code>，和 <code>PAGE_SIZE * 32</code> 完全相等。这不是设计，是巧合——<code>512*1024/4</code> 与 <code>4096*32</code> 碰巧都是 2 的 17 次方。它意味着在 512 KiB 栈下你无法区分自己撞的是哪道墙：任何超过 131,072 的总量，都必然先有一个字符串超过 131,072。诊断这类问题时，先把栈改回 8192 再看，两道墙就分开了。</p>
+<h3>第三个常量，永远够不着</h3>
+<p>同一段头文件里还有 <code>MAX_ARG_STRLEN</code> 的邻居：</p>
+<pre><code class="language-c">#define MAX_ARG_STRINGS 0x7FFFFFFF
+</code></pre>
+<p>注释给它的理由是 <code>chosen to fit in a signed 32-bit integer</code>——和 <code>essentially random</code> 形成对照：一个是随手挑的够用值，一个是被 32 位有符号整数的宽度逼出来的。21 亿个参数，在任何真实命令行上都不会出现。</p>
+<p>但它值得算一遍，因为它能验证记账式的另一半。用空参数把「个数」顶满：</p>
+<pre><code class="language-python">import subprocess
+def ok(n):
+    try:
+        subprocess.run(['/bin/true'] + [''] * n, env={}, capture_output=True)
+        return True
+    except OSError:
+        return False
+
+lo, hi = 1, 400000
+while lo &lt; hi:
+    mid = (lo + hi + 1) // 2
+    if ok(mid): lo = mid
+    else: hi = mid - 1
+print(lo)
+</code></pre>
+<p>本机输出 <code>233013</code>。每个空参数占 1 字节 NUL 加 8 字节指针，共 9 字节，<code>2097152 / 9 = 233,016</code>；再扣掉 34 字节固定开销（<code>argv[0]</code> 的 <code>/bin/true</code> 10 字节、它的指针 8 字节、两个 NULL 指针 16 字节），落在 233,013。</p>
+<p>把这个数放到 6 MiB 的上限预算下：<code>6,291,456 / 9 ≈ 699,050</code>。也就是说这台机器上一条命令最多带约 70 万个参数，离 21 亿差三个数量级。要让 <code>MAX_ARG_STRINGS</code> 变成真正的约束，预算得先涨到 <code>2^31 * 9</code> 字节，约 19 GB——而预算被 6 MiB 封死。所以第三个常量在本机是不可达的，参数个数永远不是你的瓶颈。</p>
+<h2>看两道墙谁先到：预算还剩 52 万，却只能再塞 13 万</h2>
+<p>前两节算的是墙高，这一节算的是你走到墙前时，先被哪一道拦下。做一个对照：24 个 65,535 字节的参数，配极小的 envp，先确认能过；然后往里塞一个大环境变量。</p>
+<pre><code class="language-python">import subprocess, errno
+base = {}                                  # 空 envp，排除干扰
+argv = ['/bin/true'] + ['a' * 65535] * 24
+
+def probe(env):
+    try:
+        subprocess.run(argv, env=env, capture_output=True); return 'OK'
+    except OSError as e:
+        return 'E2BIG' if e.errno == 7 else str(e)
+
+print('小 envp        ', probe(base))
+print('+1.0 MB 环境变量', probe({'BIG': 'b' * 1048576}))
+print('+1.5 MB 环境变量', probe({'BIG': 'b' * 1572864}))
+</code></pre>
+<p>本机输出三行：<code>OK</code>、<code>E2BIG</code>、<code>E2BIG</code>。24 个参数本身只占 1,572,864 字节，离 2,097,152 的预算还差 52 万，可加一个 1 MB 的环境变量就死了。</p>
+<h3>把账算到字节</h3>
+<p>总预算的记账方式是「所有字符串的（长度 + 1）之和，加上每个字符串一个 8 字节指针，再加两个数组各自的 NULL 结尾指针」：</p>
+<pre><code class="language-text">sum(len_i + 1) + 8 * 字符串个数 + 16 &lt;= ARG_MAX
+</code></pre>
+<p>那 16 字节是实测对出来的，不是猜的：后面用空参数把个数顶满，<code>9n + 34 &lt;= 2,097,152</code> 解出 233,013，与实测完全一致；漏掉这 16 字节就会算成 233,015。</p>
+<p>24 个参数那组的账单：<code>24 * 65536 = 1,572,864</code>，加 <code>argv[0]</code>（<code>/bin/true</code>，9 字节 + NUL = 10），加 25 个指针 <code>25 * 8 = 200</code>，加两个 NULL 指针 16，合计 1,573,090。预算 2,097,152 减掉它，剩 524,062 字节——这才是你真正还能塞给 envp 的空间。</p>
+<h3>指针为什么也要进预算</h3>
+<p>因为参数不是「一堆字符串」，是「一张指针表指向一堆字符串」，两样东西都得复制进新进程。execve 把 argv 与 envp 放到新进程栈顶那一段，字符串逐页拷过去，指针数组也一并拷过去——所以参数占的是<strong>栈</strong>的一部分，预算自然按栈来定。这也回答了 <code>栈/4</code> 里的除法从哪来：参数区不能把整个栈吃光，内核只允许它用四分之一，剩下的留给被启动程序自己。</p>
+<p>同一个原因解释了为什么 8 字节不能忽略：一个空参数没有内容，却仍要一个指针加一个 NUL，9 字节。参数越短、个数越多，指针占比越高。2 万个 10 字节的参数，字符串本身 22 万字节，指针另占 16 万。</p>
+<p>用二分法把单个环境变量的上限逼出来：</p>
+<pre><code class="language-python">lo, hi = 0, 600000
+while lo &lt; hi:
+    mid = (lo + hi + 1) // 2
+    if probe({'BIG': 'b' * mid}) == 'OK': lo = mid
+    else: hi = mid - 1
+print(lo)
+</code></pre>
+<p>本机输出 <code>131067</code>。注意这个数：<strong>总预算还剩 524,062，可这个环境变量的值最大只能到 131,067</strong>。原因在名字上——<code>BIG=</code> 占 4 字节，加 NUL 是 5，<code>131,067 + 5 = 131,072</code>，正好顶到 <code>MAX_ARG_STRLEN</code>。</p>
+<p>这就是标题里那句话的实测依据：2 MB 的总预算在这条命令上是个幌子，你只用掉 1.5 MB 就被 128 KB 的单串墙拦住了；剩余的 524 KB 预算因为无法装进任何一个字符串而作废。</p>
+<h3>反过来，小字符串能把预算吃干净</h3>
+<p>同样是 24 个大参数，换成 516 个 1,006 字节的小环境变量（<code>K0000=</code> 5 字节 + 值 1,000 字节 + NUL = 1,007）：</p>
+<pre><code class="language-text">24 大参数基础      1,573,090
+516 个 env 字符串   516 * 1007 = 519,612
+516 个指针          516 * 8    = 4,128
+合计                            2,096,830  &lt;= 2,097,152   通过
+再加一个           +1,007 +8 =  2,097,845  &gt;  2,097,152   E2BIG
+</code></pre>
+<p>二分的结果正好停在 516，517 就过不去。两组合起来说明同一件事：预算是<strong>求和</strong>的，与「单个多大」无关；而求和的空间只有在每个元素都足够小时才能用满。</p>
+<h2>找谁最疼：env 堆积，与把清单塞进一个参数的人</h2>
+<p>判据已经齐了，回到现实里找人。</p>
+<h3>量一下现场，再决定改哪</h3>
+<p>诊断时先量两个数：envp 占了多少，最长的一个参数有多长。</p>
+<pre><code class="language-bash">$ env | wc -c
+3858
+$ env | wc -l
+90
+$ printf '%s\n' &quot;$@&quot; | awk '{print length($0)}' | sort -rn | head -1
+</code></pre>
+<p>本机这个 shell 有 90 个变量、3,858 字节（含换行），只占 2,097,152 的 0.2%。看着无害，但其中 <code>PATH</code> 一条就 798 字节；CI 里几百个变量、每条几百字节是常态，逼近的正是第四节那 52 万的真实余量。第三条命令给出最长参数的长度，它一旦超过 131,071，剩下的都不用算了。</p>
+<p>栈这一侧同样要量。容器把 <code>RLIMIT_STACK</code> 设成 1 MiB 时，按上表预算直接落到 262,144——八分之一。命令行一个字没改，昨天能跑今天 <code>E2BIG</code>，根因在镜像的 ulimit，不在代码。这种情况下 <code>ulimit -s</code> 比 <code>getconf ARG_MAX</code> 更接近答案，因为前者是输入、后者是输出。</p>
+<p>第一类是 CI 流水线。构建脚本里的 <code>export</code> 只增不减，前一个 stage 留下的 token、路径、矩阵参数、缓存指纹全在 envp 里，而它们和你的命令行参数抢同一份 2 MB。上面那组 516 个变量的实验就是它的极端形态：命令行一个字没改，加一个 <code>export</code> 就从能跑变成 <code>E2BIG</code>。诊断方法很直白——把 envp 清空再跑一次，如果过了，问题在环境不在参数。</p>
+<p>第二类是把文件清单或大 JSON 拼成单个参数的人。真实例子是 <code>git commit -m</code> 接一段上千行的生成式变更日志：</p>
+<pre><code class="language-python">for n in (131071, 131072):
+    try:
+        subprocess.run(['git', 'commit', '--allow-empty', '-q', '-m', 'm' * n])
+        print(n, 'rc=0')
+    except OSError as e:
+        print(n, 'errno=%d' % e.errno)
+</code></pre>
+<p>本机在一个临时仓库里的输出：131,071 通过，131,072 直接 <code>errno=7</code>。<code>git</code> 本身没有对消息长度设限，是 execve 在它启动之前就把参数拦下了——所以这类报错永远发生在「命令还没开始执行」的时刻，日志里看不到任何 git 的痕迹。</p>
+<p>同一类还有把 <code>grep</code> 的模式写成几十万字节的拼接串：</p>
+<pre><code class="language-bash">$ python3 -c &quot;import subprocess; subprocess.run(['/bin/grep', 'a'*200000, '/etc/hostname'])&quot;
+[Errno 7] Argument list too long: '/bin/grep'
+</code></pre>
+<p>模式串来自 <code>grep -f</code> 的文件内容拼接、或 <code>git ls-files</code> 的输出 join，都是常见来源。引号里永远是被 execve 拒绝的那个可执行文件路径，不是你的参数——这也是判断「是内核拦的还是程序自己判的」最快的线索。</p>
+<p>第三类是反向的：误以为 <code>ARG_MAX 2 MB</code> 是安全边界，于是按 1.9 MB 去拼参数。按第四节的结果，只要清单里出现一个超过 128 KB 的成员，这个预算就一分都用不上。</p>
+<h2>定下什么时候该改走 stdin：先看工具自己怎么分块</h2>
+<p>条件四说「中间夹一层会分块的工具就绕开了」。分块值不该靠记忆，<code>xargs</code> 自己会报：</p>
+<pre><code class="language-bash">$ xargs --version | head -1
+xargs (GNU findutils) 4.9.0
+$ xargs --show-limits &lt;/dev/null
+Your environment variables take up 3770 bytes
+POSIX upper limit on argument length (this system): 2091334
+POSIX smallest allowable upper limit on argument length (all systems): 4096
+Maximum length of command we could actually use: 2087564
+Size of command buffer we are actually using: 131072
+</code></pre>
+<p>五行数字都能对本机的 <code>getconf ARG_MAX = 2,097,152</code>：</p>
+<pre><code class="language-text">2097152 - 3770 - 2048 = 2091334      # 扣掉当前 envp，再留 2048 字节余量
+2091334 - 3770        = 2087564      # 再扣一次 envp，得到「实际可用」
+</code></pre>
+<p>最后一行是关键：<code>Size of command buffer we are actually using: 131072</code>。GNU xargs 默认按 128 KiB 一批往下发，这个默认值与 <code>MAX_ARG_STRLEN</code> 相等纯属巧合，效果是它永远主动停在单串墙以下，用户几乎不可能通过 xargs 触发 <code>E2BIG</code>。</p>
+<p><code>find -exec {} +</code> 的分块不上报，得从被调用方看。造 3,000 个 191 字节的文件名，让被执行的脚本记录每次收到多少参数：</p>
+<pre><code class="language-bash">$ cat probe.sh
+#!/bin/bash
+n=$#; bytes=0
+for a in &quot;$@&quot;; do bytes=$((bytes + ${#a} + 1)); done
+echo &quot;$n $bytes&quot; &gt;&gt; chunks.log
+
+$ find . -name '*.txt' -exec ./probe.sh {} +
+$ cat chunks.log
+682 130944
+682 130944
+682 130944
+682 130944
+272 52224
+</code></pre>
+<p>五次调用，前四次每次 682 个参数、130,944 字节，正好卡在 131,072 以下（再加一个 191 + 1 + 8 字节就超了），第五次收尾。用 <code>xargs -0</code> 走同一批文件，得到完全相同的 <code>682 130944</code> 四行加一行 <code>272 52224</code>——GNU find 与 GNU xargs 用的是同一个 128 KiB 缓冲区常量。</p>
+<h3>判据落到操作上</h3>
+<p>于是决策可以写成四条，按顺序问：</p>
+<p>第一条，单个参数会不会超过 131,072 字节？会，就必须换通道（stdin、临时文件、<code>-f</code> 选项），没有任何 ulimit 能救。</p>
+<p>第二条，所有参数加当前 envp 会不会超过 <code>min(栈/4, 6 MiB)</code>？会，就先清 envp 再看，仍然超就换通道。</p>
+<p>第三条，清单是不是「一批文件路径」？是，用 <code>find -print0 | xargs -0</code> 或 <code>find -exec {} +</code>，让工具替你分块，不要自己 join 成字符串。</p>
+<p>第四条，工具支持从 stdin 读清单（<code>git ls-files -z</code>、<code>grep -f -</code>、<code>tar -T -</code>）？支持就走 stdin，一并省掉 NUL 与转义问题——这也是条件五的落地方式：文件路径里可能有空格，唯一安全的容器是 NUL 分隔的流，而不是空格 join 的字符串。</p>
+<p><code>xargs</code> 在这套判据里是「分块器」，不是「加速器」。它唯一的职责是把一次巨大的 execve 拆成若干次合法的 execve。</p>
+<h2>自己复现这套判断</h2>
+<p>把前面几节的探针收成一个脚本，跑完能同时验证两道墙与它们的先后关系。存为 <code>argwall.py</code>，<code>python3 argwall.py</code> 直接运行。</p>
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;验证 execve 的两道墙：MAX_ARG_STRLEN 与 ARG_MAX。&quot;&quot;&quot;
+import errno, os, subprocess, sys
+
+def run(argv, env=None):
+    try:
+        subprocess.run(argv, env=env, capture_output=True)
+        return 'OK'
+    except OSError as e:
+        return 'E2BIG' if e.errno == errno.E2BIG else 'errno=%d' % e.errno
+
+print('PAGE_SIZE      =', os.sysconf('SC_PAGE_SIZE'))
+print('MAX_ARG_STRLEN =', os.sysconf('SC_PAGE_SIZE') * 32)
+
+# 第一道墙：单串边界三连
+for n in (131071, 131072, 131073):
+    print('单串 %6d -&gt; %s' % (n, run(['/bin/true', 'a' * n])))
+
+# 第二道墙：总预算的记账式（二分最大参数个数）
+L, budget = 1000, 2097152
+def fits(n):
+    return n * (L + 1) + (n + 1) * 8 + len('/bin/true') + 1 + 16 &lt;= budget
+lo, hi = 1, 4000
+while lo &lt; hi:
+    mid = (lo + hi + 1) // 2
+    if run(['/bin/true'] + ['a' * L] * mid, env={}) == 'OK': lo = mid
+    else: hi = mid - 1
+print('L=1000 空 envp 最大个数 =', lo, ' 记账式预测 =', max(n for n in range(1, 4000) if fits(n)))
+
+# 两道墙的先后：预算充足，但单串先超
+argv = ['/bin/true'] + ['a' * 65535] * 24
+print('24x65535 小 envp   -&gt;', run(argv, {}))
+lo, hi = 0, 600000
+while lo &lt; hi:
+    mid = (lo + hi + 1) // 2
+    if run(argv, {'BIG': 'b' * mid}) == 'OK': lo = mid
+    else: hi = mid - 1
+print('单个 env 值上限     =', lo, '（预算余量 524062，却只用到这么多）')
+sys.exit(0 if lo == 131067 else 1)
+</code></pre>
+<p>本机运行结果（Python 3.14.9）：</p>
+<pre><code class="language-text">PAGE_SIZE      = 4096
+MAX_ARG_STRLEN = 131072
+单串 131071 -&gt; OK
+单串 131072 -&gt; E2BIG
+单串 131073 -&gt; E2BIG
+L=1000 空 envp 最大个数 = 2078  记账式预测 = 2078
+24x65535 小 envp   -&gt; OK
+单个 env 值上限     = 131067 （预算余量 524062，却只用到这么多）
+</code></pre>
+<p><code>2078</code> 这个数与记账式逐字节吻合：<code>2078 * 1001 + 2079 * 8 + 10 + 16 = 2,096,736</code>，再加一组就是 <code>2,097,745 &gt; 2,097,152</code>。最后一行 <code>131067</code> 是整篇文章的结论：如果这行输出不是 <code>131067</code>，说明你的页大小不是 4096，<code>PAGE_SIZE * 32</code> 换算出来的墙位会跟着变，前面所有字节数都要按新页大小重算。</p>
+<p>脚本退出码用 <code>lo == 131067</code> 判定，可以塞进 CI 当一次自检：机器换了页大小，它会红。</p>
+<p>想把这套判断搬到线上观测，<code>execve</code> 的每次调用都能用 eBPF 抓参数长度——<a href="/blog/posts/linux-ebpf-getting-started.html">《Linux eBPF 入门：内核可观测性新范式》</a> 里有 tracepoint 的接法，把 <code>sys_enter_execve</code> 的 argv 指针解出来量长度，就能在生产里直接看谁在往 128 KB 上撞。</p>
+<h2>收口</h2>
+<p>三道数字的关系可以压成一句话：<code>ARG_MAX</code> 是 <code>min(栈/4, 6 MiB)</code>，随环境浮动；<code>MAX_ARG_STRLEN</code> 是 <code>PAGE_SIZE * 32</code>，只随架构浮动，而它的注释自己承认是随手定的。前者是账本，后者是每笔账的上限——账本再厚，单笔超过 128 KB 也过不去。</p>
+<p>两个数之间还藏着一个整齐的倍数：131,072 × 16 = 2,097,152，单串上限正好是默认总预算的十六分之一。它纯属巧合（<code>4096 * 32</code> 与 <code>8192 * 1024 / 4</code> 都落在 2 的 17 次与 21 次方），但正好解释了为什么「先撞 128 KB」这件事在默认配置下如此稳定：你只有十六笔账可记，每笔上限是总额的十六分之一。</p>
+<p>所以看到 <code>Argument list too long</code>，先量最长的那一个参数，而不是先看 <code>getconf ARG_MAX</code>。前者几乎总是答案。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="linux-inode-mechanism-deep-dive.html">
+            <div class="related-post-card-title">Linux inode 机制深入理解：从数据结构到实战排查</div>
+            <div class="related-post-card-tags"><span>Linux</span><span>文件系统</span><span>系统编程</span></div>
+          </a>
+          <a class="related-post-card" href="a-lock-file-outlives-its-process.html">
+            <div class="related-post-card-title">锁文件不跟着进程走：进程崩溃后留下的那把锁，没人会来解开</div>
+            <div class="related-post-card-tags"><span>Unix</span><span>并发</span><span>文件锁</span></div>
+          </a>
+          <a class="related-post-card" href="a-check-that-cannot-fail-is-a-comment.html">
+            <div class="related-post-card-title">不会让流水线变红的检查，只是注释</div>
+            <div class="related-post-card-tags"><span>CI</span><span>代码质量</span><span>自动化</span></div>
+          </a>
+          <a class="related-post-card" href="rust-入局2026-年的生态全景.html">
+            <div class="related-post-card-title">Rust 入局：2026 年的生态全景</div>
+            <div class="related-post-card-tags"><span>Rust</span><span>TIOBE</span><span>系统编程</span></div>
+          </a>
+          <a class="related-post-card" href="zig-language-introduction.html">
+            <div class="related-post-card-title">Zig 语言入门：比 C 更安全的系统编程</div>
+            <div class="related-post-card-tags"><span>Zig</span><span>系统编程</span><span>comptime</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>📜</span>
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/arg-max-two-walls.html">https://709527.xyz/blog/posts/arg-max-two-walls.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="sqlite-checkpoint-says-busy-zero.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">WAL 把磁盘撑满时，checkpoint 一直在报 busy=0</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📅</span> 发布日期</span><span class="post-info-stat-value">2026-12-15</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">⏱️</span> 阅读时间</span><span class="post-info-stat-value">15 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">4759 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📊</span> 章节数</span><span class="post-info-stat-value">8 节 · 10 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">💻</span> 代码块</span><span class="post-info-stat-value">24 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Linux" class="post-info-link"># Linux</a>
+          <a href="../../blog/index.html?tag=execve" class="post-info-link"># execve</a>
+          <a href="../../blog/index.html?tag=%E5%86%85%E6%A0%B8" class="post-info-link"># 内核</a>
+          <a href="../../blog/index.html?tag=%E5%91%BD%E4%BB%A4%E8%A1%8C" class="post-info-link"># 命令行</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=5d8a6a1796" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "slug": "arg-max-two-walls",
+  "title": "2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的",
+  "description": "getconf ARG_MAX 给的是栈上限的四分之一，可 2MB 基本轮不到。真正先拦住你的是单串 131,072 字节，而它的注释里写着 essentially random。",
+  "date": "2026-12-15",
+  "dateTime": "2026-12-15 22:30:00",
+  "category": "系统编程",
+  "tags": [
+    "Linux",
+    "execve",
+    "内核",
+    "命令行"
+  ],
+  "readTime": 15
+}
