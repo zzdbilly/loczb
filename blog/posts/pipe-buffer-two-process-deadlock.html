@@ -173,8 +173,8 @@ print(os.sysconf('SC_PAGE_SIZE'))         # 页大小
 </tr>
 </tbody>
 </table>
-<p><code>65536 ÷ 4096 = 16</code>。内核给一条管道分配 16 个页框，每个 4096 字节，加起来是 65536。这个数字不是常量，而是「默认开户余额」：它与页大小绑定，页大小变了，16 页的总量跟着变。</p>
-<p>第二件事要立刻说清：<strong>65536 不是上限。</strong> 同一台机器上 <code>/proc/sys/fs/pipe-max-size</code> 是 1048576，非特权进程可以通过 <code>fcntl(fd, F_SETPIPE_SZ, n)</code> 把容量抬到这个值以内；想再高，就要 <code>CAP_SYS_RESOURCE</code>。所以 65536 属于「默认配置」，不属于「物理定律」。这一条在后面会变成对照实验：同一份代码、同一份输出，只改容量，行为就从互等变成正常退出。</p>
+<p><code>65536 ÷ 4096 = 16</code>。内核给一条管道分配 16 个页框，每个 4096 字节，加起来是 65536。这个数字不是常量，而是「默认开户余额」：它按页记账，16 就是这条管道的页数。</p>
+<p>第二件事要立刻说清：<strong>65536 不是上限。</strong> 同一台机器上 <code>/proc/sys/fs/pipe-max-size</code> 是 1048576，非特权进程可以通过 <code>fcntl(fd, F_SETPIPE_SZ, n)</code> 把容量抬到这个值以内；再高就需要超出普通用户的权限，本机把同一段代码改成请求 2 MiB 时直接被拒（<code>EPERM</code>）。所以 65536 属于「默认配置」，不属于「物理定律」。这一条在后面会变成对照实验：同一份代码、同一份输出，只改容量，行为就从互等变成正常退出。</p>
 <p>（<code>fcntl</code> 的 1032 / 1031 不是猜的：<code>/usr/include/linux/fcntl.h</code> 里写着 <code>F_SETPIPE_SZ = F_LINUX_SPECIFIC_BASE + 7</code>、<code>F_GETPIPE_SZ = F_LINUX_SPECIFIC_BASE + 8</code>，而 <code>/usr/include/asm-generic/fcntl.h</code> 里 <code>F_LINUX_SPECIFIC_BASE</code> 是 1024，1024 + 7 = 1031，1024 + 8 = 1032。Python 没有为这两个命令号提供符号常量，只能用数字。）</p>
 <h2>记第一笔：300 KB 只落进去 65536</h2>
 <p>账户开好了，把子进程请进来。它做的事只有一件：往标准输出写 307200 字节，也就是 300 KiB；父进程做的事也只有一件：先 <code>wait()</code>，读留到后面。</p>
@@ -217,7 +217,8 @@ anon_pipe_write
 <p><code>/proc</code> 里还有一条旁证：<code>ls -l /proc/&lt;子进程 pid&gt;/fd/1</code> 显示的是 <code>pipe:[94526]</code>，一条匿名管道；<code>fdinfo/1</code> 里 <code>flags: 01</code> 即 <code>O_WRONLY</code>、<code>pos: 0</code>。位置停在 0 也说明这段缓冲不靠文件偏移推进，读走的数据直接消失，余额只会被读操作还回来。</p>
 <p>内核不把「余额为 0」当成错误，这是一个语义选择：管道是流，写入方快于读方时，正确的动作是让写入方等，而不是丢数据或者报错。背压在这里是默认行为，也是默认的陷阱——只要读的那一侧不动，等待就没有尽头。</p>
 <h2>把等待图画出来：wait() 等的是退出，不是数据</h2>
-<p>父进程此刻在干什么？同样查 <code>/proc</code>，结果是 <code>state = S</code>、<code>wchan = do_wait</code>。它睡在 <code>do_wait</code> 上，也就是 <code>wait4</code> 那一族系统调用里，等子进程改变状态。</p>
+<p>父进程此刻在干什么？同样查 <code>/proc</code>。不带 <code>timeout</code> 的 <code>p.wait()</code>，结果是 <code>state = S</code>、<code>wchan = do_wait</code>——它睡在 <code>do_wait</code> 上，也就是 <code>wait4</code> 那一族系统调用里，等子进程改变状态。</p>
+<p>带 <code>timeout</code> 的写法，<code>wchan</code> 换成了 <code>hrtimer_nanosleep</code>。这不算矛盾，看一眼源码就明白：CPython 的 <code>subprocess.Popen._wait</code> 在 POSIX 上分成两条路，没有 <code>timeout</code> 时直接阻塞在 <code>waitpid</code>；有 <code>timeout</code> 时进入一个轮询循环，用 <code>time.sleep(delay)</code> 反复 <code>_try_wait(WNOHANG)</code>，<code>delay</code> 从 500 微秒起步、每次翻倍、封顶 50 毫秒。所以那 3.000 秒里，父进程是在一次次小睡和一次次「退了吗」的探问中过去的。两条路的等待对象完全相同：子进程的退出。两条路也都不看管道。</p>
 <p>两边一画就清楚了：</p>
 <pre><code>父进程                                子进程
   p.wait()                              write(2, buf, 307200)
@@ -231,8 +232,8 @@ anon_pipe_write
                     ↑
               没有人读这条管道
 </code></pre>
-<p>这是一个闭合的环：父进程要子进程退出才返回，子进程要父进程读走数据才继续执行。父进程手里握着唯一的解锁动作（读），却把它排在 <code>wait()</code> 之后；子进程握着父进程等待的条件（退出），却永远走不到退出那一步。</p>
-<p>有一点值得单独强调：父进程阻塞在 <code>wait4</code> 上，不在 <code>read</code> 上。这意味着它连「管道已经满了」这个事实都观测不到。它不知道子进程卡在写里，只知道子进程没退出。日志里不会出现「pipe full」，因为内核根本没打算把这件事通知给等待方。</p>
+<p>这是一个闭合的环：父进程要子进程退出才返回，子进程要父进程读走数据才继续执行。父进程手里握着唯一的解锁动作（读），却把它排在 <code>wait()</code> 之后；子进程握着父进程等待的条件（退出），却永远走不到退出那一步。（图按不带 <code>timeout</code> 的 <code>p.wait()</code> 画；带 <code>timeout</code> 时左侧那一格换成上面说的轮询循环，环的两端不变。）</p>
+<p>有一点值得单独强调：父进程阻塞在「等子进程退出」这件事上，不在 <code>read</code> 上。这意味着它连「管道已经满了」这个事实都观测不到。它不知道子进程卡在写里，只知道子进程没退出。日志里不会出现「pipe full」，因为内核根本没打算把这件事通知给等待方。</p>
 <p>环是可以被第三方动作打破的。把读插进来，账立刻继续记：</p>
 <pre><code class="language-python">data = p.stdout.read()      # 先抽干
 print(len(data), p.wait())  # 307200 0
@@ -345,7 +346,7 @@ print(len(p.stdout.read()))                                      # 307200
 <li><strong>父进程在 <code>wait()</code> / <code>join()</code> 期间没有读管道</strong>。</li>
 </ol>
 <p>三条同时成立，环就合上。缺一条就不会死：输出只有 60 KB，条件一不成立；子进程边算边输出、中间有大段间隔且父进程在间隙里读，条件二不成立；父进程用 <code>communicate()</code>，条件三不成立。</p>
-<p><code>stderr</code> 要单独算一笔。<code>stderr=subprocess.PIPE</code> 开的是另一条管道，账户独立，余额同样是 65536。所以「stdout 读得很勤」不能救 stderr：某个库往 stderr 打了 100 KB 警告，父进程只盯着 stdout，照样互等。<code>subprocess</code> 的文档对这件事有明确警告：同时给 <code>stdout</code> 和 <code>stderr</code> 接 <code>PIPE</code> 又调用 <code>wait()</code>，输出超过管道缓冲就会死锁——文档给的建议就是改用 <code>communicate()</code>。</p>
+<p><code>stderr</code> 要单独算一笔。<code>stderr=subprocess.PIPE</code> 开的是另一条管道，账户独立，余额同样是 65536。所以「stdout 读得很勤」不能救 stderr：某个库往 stderr 打了 100 KB 警告，父进程只盯着 stdout，照样互等。<code>Popen.wait()</code> 的文档在 Note 里写得很直白：接 <code>stdout=PIPE</code> 或 <code>stderr=PIPE</code>、子进程输出多到把管道缓冲堵住时，"This will deadlock"，并直接建议改用 <code>Popen.communicate()</code>。</p>
 <p>输出量这一条要按「子进程写到 stdout 的总字节数」来估，而不是按代码里 <code>print</code> 的次数。越线的输出常常不是自己写的：日志库的行数、进度条的刷新、<code>tar -v</code> 的每个文件名、编译器打印的每个 warning、某个 SDK 在启动时吐的 banner。判断时只看一个量：这条管道在实际运行中可能出现的最大字节数。</p>
 <p>还有一种变体值得记：先用 <code>Popen</code> 起进程，然后 <code>p.wait(timeout=N)</code> 加上「超时了就 kill 再读」的兜底。这套写法不会永久挂死，但它在超时那一刻扔掉的是<strong>仍然有效的输出</strong>，并且把「管道满了」误判成「子进程太慢」。诊断方向从这里就歪了。</p>
 <h2>自己复现这套判断</h2>
@@ -565,7 +566,7 @@ communicate: 0.0309 s, 307200 字节
         <div class="post-info-label">文章信息</div>
         <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📅</span> 发布日期</span><span class="post-info-stat-value">2026-12-16</span></div>
         <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">⏱️</span> 阅读时间</span><span class="post-info-stat-value">12 min read</span></div>
-        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">4989 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">5191 字</span></div>
         <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📊</span> 章节数</span><span class="post-info-stat-value">11 节 · 0 子节</span></div>
         <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">💻</span> 代码块</span><span class="post-info-stat-value">13 段</span></div>
       </div>
