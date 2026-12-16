@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "pipe-buffer-two-process-deadlock",
+      "title": "先 wait 后读：64 KiB 之后父子互等",
+      "date": "2026-12-16",
+      "dateTime": "2026-12-16 21:55:00",
+      "category": "系统编程",
+      "tags": [
+        "Linux",
+        "pipe",
+        "subprocess",
+        "进程"
+      ],
+      "readTime": 12,
+      "url": "blog/posts/pipe-buffer-two-process-deadlock.html"
+    },
+    {
       "slug": "arg-max-two-walls",
       "title": "2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的",
       "date": "2026-12-15",
@@ -2438,9 +2453,9 @@
     "安全"
   ],
   "stats": {
-    "totalPosts": 157,
-    "totalTags": 390,
-    "latestDate": "2026-12-15",
+    "totalPosts": 158,
+    "totalTags": 393,
+    "latestDate": "2026-12-16",
     "oldestDate": "2026-02-15"
   }
 }

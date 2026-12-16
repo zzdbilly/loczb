@@ -1,0 +1,15 @@
+{
+  "slug": "pipe-buffer-two-process-deadlock",
+  "title": "先 wait 后读：64 KiB 之后父子互等",
+  "description": "管道是一本只有 65536 字节余额的账：子进程写满了就挂在内核的 write 里，父进程的 wait() 等的却是退出。两个进程各等一边，谁都不动，而且一条错误信息都不会有。",
+  "date": "2026-12-16",
+  "dateTime": "2026-12-16 21:55:00",
+  "category": "系统编程",
+  "tags": [
+    "Linux",
+    "pipe",
+    "subprocess",
+    "进程"
+  ],
+  "readTime": 12
+}

@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>先 wait 后读：64 KiB 之后父子互等</title>
+      <link>https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html</guid>
+      <description>管道是一本只有 65536 字节余额的账：子进程写满了就挂在内核的 write 里，父进程的 wait() 等的却是退出。两个进程各等一边，谁都不动，而且一条错误信息都不会有。</description>
+      <category>系统编程</category>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的</title>
       <link>https://709527.xyz/blog/posts/arg-max-two-walls.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/arg-max-two-walls.html</guid>
@@ -157,14 +165,6 @@
       <description>复制延迟用毫秒衡量，用户感受到的却是「刚写的东西不见了」。非零延迟就能制造因果断裂，修法不是让副本更快，而是让该读主库的读走主库。</description>
       <category>数据库</category>
       <pubDate>Fri, 13 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>只有你能跑通的那套，等于没跑通：可交接性是个技术指标</title>
-      <link>https://709527.xyz/blog/posts/handoverability-is-a-technical-metric.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/handoverability-is-a-technical-metric.html</guid>
-      <description>可交接性不是文档写得漂不漂亮，而是别人在干净环境里不问一句就能从零跑到上线；做不到，可靠性就只存在你的记性里。</description>
-      <category>思考</category>
-      <pubDate>Thu, 12 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>先 wait 后读：64 KiB 之后父子互等 | 张小猛 - loczb</title>
+    <meta name="description" content="管道是一本只有 65536 字节余额的账：子进程写满了就挂在内核的 write 里，父进程的 wait() 等的却是退出。两个进程各等一边，谁都不动，而且一条错误信息都不会有。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="先 wait 后读：64 KiB 之后父子互等 | 张小猛 - loczb">
+    <meta property="og:description" content="管道是一本只有 65536 字节余额的账：子进程写满了就挂在内核的 write 里，父进程的 wait() 等的却是退出。两个进程各等一边，谁都不动，而且一条错误信息都不会有。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="先 wait 后读：64 KiB 之后父子互等 | 张小猛 - loczb">
+    <meta name="twitter:description" content="管道是一本只有 65536 字节余额的账：子进程写满了就挂在内核的 write 里，父进程的 wait() 等的却是退出。两个进程各等一边，谁都不动，而且一条错误信息都不会有。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "先 wait 后读：64 KiB 之后父子互等",
+      "description": "管道是一本只有 65536 字节余额的账：子进程写满了就挂在内核的 write 里，父进程的 wait() 等的却是退出。两个进程各等一边，谁都不动，而且一条错误信息都不会有。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-16T21:55:00+08:00",
+      "dateModified": "2026-12-16T21:55:00+08:00",
+      "url": "https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html"
+      },
+      "keywords": "Linux, pipe, subprocess, 进程",
+      "articleSection": "系统编程",
+      "timeRequired": "PT12M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=c8e170d8f9">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>先 wait 后读：64 KiB 之后父子互等</h1>
+
+        <div class="post-meta">
+          <span class="meta-item"><span aria-hidden="true">📅</span> 2026-12-16 21:55:00</span>
+          <span class="meta-item"><span aria-hidden="true">⏱️</span> 12 min read</span>
+          <span class="meta-item"><span aria-hidden="true">👤</span> 张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Linux</span>
+          <span class="tag">pipe</span>
+          <span class="tag">subprocess</span>
+          <span class="tag">进程</span>
+        </div>
+
+        
+
+        <h2>先给这只账户开个户：65536 从哪来</h2>
+<p>读这篇文章的人应该已经用过 <code>subprocess</code>，也知道「阻塞」是什么意思：调用不返回，线程停在那儿。前置就这两条，剩下的每个数字都是本机跑出来的。本机是 aarch64、2 vCPU、内核 <code>7.0.0-1020-oracle</code>，Python 3.14.9。</p>
+<p>管道（pipe）在内核里是一段环形缓冲，有确定的容量。容量决定了「在没人读的情况下，写入方能先塞进去多少」。要谈父子互等，先把这只账户的初始余额查清楚：</p>
+<pre><code class="language-python">import fcntl, os
+
+F_GETPIPE_SZ, F_SETPIPE_SZ = 1032, 1031   # Linux 的 fcntl 命令号
+r, w = os.pipe()
+print(fcntl.fcntl(w, F_GETPIPE_SZ))       # 容量
+print(os.fpathconf(w, 'PC_PIPE_BUF'))     # 单次写入的原子边界
+print(os.sysconf('SC_PAGE_SIZE'))         # 页大小
+</code></pre>
+<p>四项实测值：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">量</th>
+<th style="text-align: right;">本机实测</th>
+<th style="text-align: left;">取法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">管道容量</td>
+<td style="text-align: right;">65536 字节</td>
+<td style="text-align: left;"><code>fcntl(fd, F_GETPIPE_SZ)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">页大小</td>
+<td style="text-align: right;">4096 字节</td>
+<td style="text-align: left;"><code>getconf PAGE_SIZE</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">单次写入原子边界</td>
+<td style="text-align: right;">4096 字节</td>
+<td style="text-align: left;"><code>fpathconf(fd, 'PC_PIPE_BUF')</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">容量上限</td>
+<td style="text-align: right;">1048576 字节</td>
+<td style="text-align: left;"><code>/proc/sys/fs/pipe-max-size</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>65536 ÷ 4096 = 16</code>。内核给一条管道分配 16 个页框，每个 4096 字节，加起来是 65536。这个数字不是常量，而是「默认开户余额」：它与页大小绑定，页大小变了，16 页的总量跟着变。</p>
+<p>第二件事要立刻说清：<strong>65536 不是上限。</strong> 同一台机器上 <code>/proc/sys/fs/pipe-max-size</code> 是 1048576，非特权进程可以通过 <code>fcntl(fd, F_SETPIPE_SZ, n)</code> 把容量抬到这个值以内；想再高，就要 <code>CAP_SYS_RESOURCE</code>。所以 65536 属于「默认配置」，不属于「物理定律」。这一条在后面会变成对照实验：同一份代码、同一份输出，只改容量，行为就从互等变成正常退出。</p>
+<p>（<code>fcntl</code> 的 1032 / 1031 不是猜的：<code>/usr/include/linux/fcntl.h</code> 里写着 <code>F_SETPIPE_SZ = F_LINUX_SPECIFIC_BASE + 7</code>、<code>F_GETPIPE_SZ = F_LINUX_SPECIFIC_BASE + 8</code>，而 <code>/usr/include/asm-generic/fcntl.h</code> 里 <code>F_LINUX_SPECIFIC_BASE</code> 是 1024，1024 + 7 = 1031，1024 + 8 = 1032。Python 没有为这两个命令号提供符号常量，只能用数字。）</p>
+<h2>记第一笔：300 KB 只落进去 65536</h2>
+<p>账户开好了，把子进程请进来。它做的事只有一件：往标准输出写 307200 字节，也就是 300 KiB；父进程做的事也只有一件：先 <code>wait()</code>，读留到后面。</p>
+<pre><code class="language-python">import subprocess, sys, time
+
+CHILD = &quot;import sys; sys.stdout.buffer.write(b'A'*307200); sys.stdout.buffer.flush()&quot;
+p = subprocess.Popen([sys.executable, &quot;-c&quot;, CHILD], stdout=subprocess.PIPE)
+t0 = time.time()
+try:
+    p.wait(timeout=3)
+except subprocess.TimeoutExpired:
+    print(&quot;超时于 %.3f s, poll() = %s&quot; % (time.time() - t0, p.poll()))
+</code></pre>
+<p>输出：</p>
+<pre><code>超时于 3.000 s, poll() = None
+</code></pre>
+<p>3 秒整到了，<code>wait</code> 没有返回。<code>poll()</code> 是 <code>None</code>，意思是子进程还活着——它既没退出，也没出错。父进程这边等到的是一个超时异常，而那只是 <code>timeout=3</code> 这个参数自己造出来的；把 <code>timeout</code> 去掉，同一个 <code>wait()</code> 会一直等下去。换成 1 秒、2 秒、3 秒、5 秒各查一次 <code>poll()</code>，四次全是 <code>None</code>，第 5 秒时子进程依然停在原地。</p>
+<p>再补一刀，看账上到底有多少钱：不读了，直接杀掉子进程，然后读残余。</p>
+<pre><code class="language-python">p.kill()
+p.wait()
+print(&quot;可读字节 =&quot;, len(p.stdout.read()))
+</code></pre>
+<pre><code>可读字节 = 65536
+</code></pre>
+<p>正好 65536。子进程要写 307200，落进管道的只有 65536，剩下的 241664 一个字节都没进内核——它们还在子进程那边，没被写出去。</p>
+<p>记账的规矩在这里定下来：<strong>余额 = 管道里还能塞多少，写一笔扣一笔，读一次还一笔。</strong> 开户余额 65536，子进程申请 307200，账上只够 65536，于是这笔交易做了一半就停在柜台前。</p>
+<h2>余额见底：写入方停在内核的 write 里</h2>
+<p>「停了」是个含糊的说法。停在用户态还是停在内核里，后果完全不同。查一下 <code>/proc</code>：</p>
+<pre><code class="language-bash">pid=&lt;子进程 pid&gt;
+awk '{print $3}' /proc/$pid/stat   # 状态列
+cat /proc/$pid/wchan               # 内核里正在等谁
+awk '{print $1}' /proc/$pid/syscall # 正在执行哪个系统调用
+</code></pre>
+<pre><code>S
+anon_pipe_write
+64
+</code></pre>
+<p>三行合起来说明：进程状态是 <code>S</code>（睡眠），它睡在 <code>anon_pipe_write</code> 这个内核函数上，当前系统调用号是 64——在这台 aarch64 机器上，asm-generic 编号 64 就是 <code>write</code>。</p>
+<p>这条证据把「卡住」的机制钉死了：子进程的 <code>write(2)</code> 已经进入内核，内核先把它能收的 65536 字节拷进页框，然后发现余额为 0，就把这个进程挂到管道对象的等待队列上睡眠。<strong>它没有返回。</strong> 用户态那一侧，<code>write()</code> 这个调用还在原地，连返回值都还没拿到，所以没有 <code>OSError</code>、没有 <code>EPIPE</code>、没有异常栈。任何指望「写失败会报错」的兜底逻辑，在这一步全部失效——故障还没走到能报错的位置。</p>
+<p><code>/proc</code> 里还有一条旁证：<code>ls -l /proc/&lt;子进程 pid&gt;/fd/1</code> 显示的是 <code>pipe:[94526]</code>，一条匿名管道；<code>fdinfo/1</code> 里 <code>flags: 01</code> 即 <code>O_WRONLY</code>、<code>pos: 0</code>。位置停在 0 也说明这段缓冲不靠文件偏移推进，读走的数据直接消失，余额只会被读操作还回来。</p>
+<p>内核不把「余额为 0」当成错误，这是一个语义选择：管道是流，写入方快于读方时，正确的动作是让写入方等，而不是丢数据或者报错。背压在这里是默认行为，也是默认的陷阱——只要读的那一侧不动，等待就没有尽头。</p>
+<h2>把等待图画出来：wait() 等的是退出，不是数据</h2>
+<p>父进程此刻在干什么？同样查 <code>/proc</code>，结果是 <code>state = S</code>、<code>wchan = do_wait</code>。它睡在 <code>do_wait</code> 上，也就是 <code>wait4</code> 那一族系统调用里，等子进程改变状态。</p>
+<p>两边一画就清楚了：</p>
+<pre><code>父进程                                子进程
+  p.wait()                              write(2, buf, 307200)
+     │                                     │
+     │                                     ├── 拷入 65536 字节，余额 0
+     ▼                                     ▼
+  wait4(child)                       挂到管道等待队列，睡眠
+     │ 睡眠于 do_wait                      │
+     │                                     │ 等「有人读走数据、余额 &gt; 0」
+     └──────── 等 child 退出 ──────────────┘
+                    ↑
+              没有人读这条管道
+</code></pre>
+<p>这是一个闭合的环：父进程要子进程退出才返回，子进程要父进程读走数据才继续执行。父进程手里握着唯一的解锁动作（读），却把它排在 <code>wait()</code> 之后；子进程握着父进程等待的条件（退出），却永远走不到退出那一步。</p>
+<p>有一点值得单独强调：父进程阻塞在 <code>wait4</code> 上，不在 <code>read</code> 上。这意味着它连「管道已经满了」这个事实都观测不到。它不知道子进程卡在写里，只知道子进程没退出。日志里不会出现「pipe full」，因为内核根本没打算把这件事通知给等待方。</p>
+<p>环是可以被第三方动作打破的。把读插进来，账立刻继续记：</p>
+<pre><code class="language-python">data = p.stdout.read()      # 先抽干
+print(len(data), p.wait())  # 307200 0
+</code></pre>
+<p>读到 307200，<code>wait()</code> 返回 0。读把余额一笔笔还回去，子进程的 <code>write</code> 得以继续，写完、退出，父进程的等待条件成立。同一份代码，只调整了读和等的先后顺序，结局从永久挂起变成正常收尾。</p>
+<p>读的粒度不影响结论：一次 <code>read()</code> 读全部、或者 <code>read(4096)</code> 循环 16 次，效果一样——每读走一页，余额就回一页，写入方就能再推进一页。两种写法本机都跑过，读到的总量都是 307200，<code>wait</code> 都返回 0。真正的约束是「读必须持续到 EOF」：先读走 100000 字节再去 <code>wait(2)</code>，实测依然超时，因为剩下的输出很快又把余额填满，环重新合上，只是卡住的偏移量变了。</p>
+<h2>边界精确到 1 个字节</h2>
+<p>「输出超过容量就卡」这句话太粗，值得量到边界上。固定 <code>wait(timeout=2)</code>，只改子进程的输出量：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">子进程输出</th>
+<th style="text-align: left;"><code>wait(2)</code> 的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4096</td>
+<td style="text-align: left;">退出 0，0.031 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">65535</td>
+<td style="text-align: left;">退出 0，0.031 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">65536</td>
+<td style="text-align: left;">退出 0，0.032 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">65537</td>
+<td style="text-align: left;">超时，被杀</td>
+</tr>
+<tr>
+<td style="text-align: right;">73728</td>
+<td style="text-align: left;">超时，被杀</td>
+</tr>
+<tr>
+<td style="text-align: right;">307200</td>
+<td style="text-align: left;">超时，被杀</td>
+</tr>
+</tbody>
+</table>
+<p>65536 恰好写完就退，65537 差一个字节就过不去。这条刻度把「容量」和「行为」钉在了同一个位置上：容量就是余额，余额耗尽的那一刻写入方停下，多一个字节都不行。</p>
+<p>顺带解释了为什么这类 bug 在测试环境里藏得住：测试用的输入小、输出短，几十 KB 的量级根本碰不到 65536 这条线。只有真实数据、详细日志、完整报告才会越过它，而这些恰好只在大文件、大仓库、线上 verbose 开关打开的时候出现。</p>
+<h2>改额度：1 MiB 之后同一笔账平了</h2>
+<p>上一节证明了余额决定行为。那就把余额改掉，看同一个子进程会不会被卡：</p>
+<pre><code class="language-python">p = subprocess.Popen([sys.executable, &quot;-c&quot;, CHILD], stdout=subprocess.PIPE)
+print(fcntl.fcntl(p.stdout.fileno(), F_GETPIPE_SZ))              # 65536
+print(fcntl.fcntl(p.stdout.fileno(), F_SETPIPE_SZ, 1048576))     # 1048576
+t0 = time.time()
+print(p.wait(timeout=3), &quot;%.3f s&quot; % (time.time() - t0))          # 0 0.031 s
+print(len(p.stdout.read()))                                      # 307200
+</code></pre>
+<pre><code>65536
+1048576
+0 0.031 s
+307200
+</code></pre>
+<p>同一个子进程、同样 307200 字节输出、父进程同样先 <code>wait()</code> 后读——这次没有任何卡顿，<code>wait</code> 在 0.031 秒返回 0，读出来 307200 字节完整无损。账户余额从 65536 抬到 1048576，一笔 307200 的支出在余额之内，写入方写完就退，环没有合上。</p>
+<p>0.031 秒这个数要解释清楚，否则会被误读成「读 300 KB 花了 31 毫秒」。同一台机器上跑一个什么都不做的子进程（<code>python3 -c pass</code>），耗时是 0.0302 s、0.0308 s、0.0311 s 三次——0.031 秒基本全是 Python 解释器启动。数据在管道里的搬运量级远小于这个地板值。</p>
+<p>两条边界实验值得一起记下来。第一，容量有上限：<code>F_SETPIPE_SZ(2 * 1024 * 1024)</code> 返回 <code>OSError: [Errno 1] Operation not permitted</code>，因为 2 MiB 超过了 <code>/proc/sys/fs/pipe-max-size</code> 的 1048576，非特权进程越不过去。第二，容量按页取整：请求 100000 得到 131072（32 页），请求 1000 得到 4096（1 页）。内核记的是页数，你给的不是页的整数倍，它向上取整。</p>
+<p>改容量把阈值推远了，但没有消灭这个结构。300 KB 在 1 MiB 的账户里平了；把子进程的输出换成 30 MB，同一个环在 1 MiB 账户里照样合上。（这一句是从同一份脚本直接外推的：把 <code>307200</code> 换成 <code>30 * 1024 * 1024</code>，<code>wait(3)</code> 会重新超时。）</p>
+<h2>4096 记的是另一本账：原子性</h2>
+<p>到这里必须把两个数字分开，否则前面所有推论都会被带偏。65536 是余额，4096 是另一回事：<code>PIPE_BUF</code>，单次写入的原子边界。用非阻塞写实测三个场景，管道的容量都设回 65536：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">余额（可写空间）</th>
+<th style="text-align: right;">写入量</th>
+<th style="text-align: left;">结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">5000</td>
+<td style="text-align: right;">8192</td>
+<td style="text-align: left;">返回 4096（部分写）</td>
+</tr>
+<tr>
+<td style="text-align: right;">3000</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: left;"><code>EAGAIN</code>，一个字节也没写</td>
+</tr>
+<tr>
+<td style="text-align: right;">3000</td>
+<td style="text-align: right;">3000</td>
+<td style="text-align: left;">返回 3000</td>
+</tr>
+</tbody>
+</table>
+<p>第一行：余额只有 5000，写 8192 会被切开，内核先写 4096，返回部分写的字节数。第二行是关键——余额还有 3000，写 4096 却被整个拒绝，因为 <code>4096 ≤ PIPE_BUF</code>，内核承诺这次写要么全部成功、要么一个字节都不动，不允许拆开。第三行：写 3000 小于 <code>PIPE_BUF</code>，也不超过余额，整笔通过。</p>
+<p>所以两个数字各管一件事：<code>PIPE_BUF</code> 管「一次写会不会被撕开」，65536 管「一共能积多少」。它们恰好都是 4096 的倍数，又都在同一个量级附近，混为一谈就会得出错误结论，例如「写超过 4096 会被截断」——实测第一行返回 4096 只说明这次系统调用先写这么多，剩下的交给后续调用，总量仍然可以到 65536。</p>
+<p>还有一层：上面的部分写只发生在 <code>O_NONBLOCK</code> 下。阻塞模式里，写 8192 但余额不足时内核不会返回 4096，它会等，等到凑够或者等到有空间继续写——那正是上一节里子进程停住不走的那条路径。</p>
+<h2>代价记在谁头上</h2>
+<p>互等的成本分三份，落在三个地方：</p>
+<ul>
+<li><strong>父进程</strong>：时间耗在 <code>wait4</code> 上。这段时间它不处理别的请求，一个线程或一个工作进程就这么被占住；</li>
+<li><strong>子进程</strong>：一直活着，占着 pid、占着内存、占着管道 inode，本该几毫秒结束的任务变成常驻；</li>
+<li><strong>观测面</strong>：什么都没有。没有异常、没有错误日志、没有非零退出码（进程还没退出），<code>ps</code> 里两个进程都是安静的 <code>S</code> 状态。</li>
+</ul>
+<p>第三份代价最贵。一条挂死的任务在监控上看起来和一条正在跑的任务没有区别，直到有人发现某个接口的响应时间变成了分钟级，或者某个定时任务的「上次成功时间」停在了几小时前。排查时最容易走错的方向是去查子进程本身——毕竟它「还在跑」；真正的原因在父进程的调用顺序上，而那里一行日志都没有。</p>
+<p>时间这一维也要摆正：这不是「慢」，而是「没有上界」。一笔不平的账，等待时长不服从任何分布，平均值、P99 都算不出来，监控只能在超时阈值被击穿之后才知道出事。生效的顺序通常是：请求超时 → 上游重试 → 同一批 worker 被占住 → 队列堆高 → 整个服务拒绝新请求。第一次故障点是一个请求，最后一次是全部请求，中间没有任何一次真正的报错。</p>
+<p>下面这段是推演，不是本机实测：假设这段 <code>Popen</code> + <code>wait()</code> 写在一个 HTTP 处理函数里，子进程是转码、打包、或者调用某个命令行工具。输出小于 65536 时一切正常；某天输入变大、或者打开了 verbose，输出越过 65536，这个请求就再也不会返回。前端的表现是接口超时，服务端的表现是「进程还在、CPU 不高、日志停了」。等到上游超时重试，同样的一批线程又被占住，故障从「一个请求慢」扩散成「整个服务不可用」。整个过程没有一次 <code>OSError</code>。</p>
+<p>这也是这类问题在代码评审里难被发现的原因：它读起来完全正常。「起个子进程、等它跑完、再收输出」——每一句都符合直觉，错的只是这三句的排列顺序。</p>
+<h2>三种条件同时成立才噬人</h2>
+<p>把触发条件列全，比背结论有用：</p>
+<ol>
+<li><strong>输出总量超过管道余额</strong>（默认 65536 字节）；</li>
+<li><strong>子进程在写的时候不会停下来做别的事</strong>：一次性 flush 全部输出，或者持续往 stdout 写日志，写完才继续计算；</li>
+<li><strong>父进程在 <code>wait()</code> / <code>join()</code> 期间没有读管道</strong>。</li>
+</ol>
+<p>三条同时成立，环就合上。缺一条就不会死：输出只有 60 KB，条件一不成立；子进程边算边输出、中间有大段间隔且父进程在间隙里读，条件二不成立；父进程用 <code>communicate()</code>，条件三不成立。</p>
+<p><code>stderr</code> 要单独算一笔。<code>stderr=subprocess.PIPE</code> 开的是另一条管道，账户独立，余额同样是 65536。所以「stdout 读得很勤」不能救 stderr：某个库往 stderr 打了 100 KB 警告，父进程只盯着 stdout，照样互等。<code>subprocess</code> 的文档对这件事有明确警告：同时给 <code>stdout</code> 和 <code>stderr</code> 接 <code>PIPE</code> 又调用 <code>wait()</code>，输出超过管道缓冲就会死锁——文档给的建议就是改用 <code>communicate()</code>。</p>
+<p>输出量这一条要按「子进程写到 stdout 的总字节数」来估，而不是按代码里 <code>print</code> 的次数。越线的输出常常不是自己写的：日志库的行数、进度条的刷新、<code>tar -v</code> 的每个文件名、编译器打印的每个 warning、某个 SDK 在启动时吐的 banner。判断时只看一个量：这条管道在实际运行中可能出现的最大字节数。</p>
+<p>还有一种变体值得记：先用 <code>Popen</code> 起进程，然后 <code>p.wait(timeout=N)</code> 加上「超时了就 kill 再读」的兜底。这套写法不会永久挂死，但它在超时那一刻扔掉的是<strong>仍然有效的输出</strong>，并且把「管道满了」误判成「子进程太慢」。诊断方向从这里就歪了。</p>
+<h2>自己复现这套判断</h2>
+<p>下面这个脚本把前面每一笔账都跑一遍，只依赖标准库，Linux 上直接运行。五段输出对应五条结论：开户余额、死锁现场、抽干后正常退出、改额度后不再卡、<code>communicate</code> 的耗时。</p>
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;pipe-ledger.py — 复现「先 wait 后读」在 64 KiB 管道上的父子互等&quot;&quot;&quot;
+import fcntl, os, subprocess, sys, time
+
+GET, SET = 1032, 1031
+CHILD = &quot;import sys; sys.stdout.buffer.write(b'A'*307200); sys.stdout.buffer.flush()&quot;
+
+
+def ledger():
+    r, w = os.pipe()
+    cap = fcntl.fcntl(w, GET)
+    page = os.sysconf('SC_PAGE_SIZE')
+    print(&quot;容量 = %d | PIPE_BUF = %d | 页 = %d | 页数 = %d&quot;
+          % (cap, os.fpathconf(w, 'PC_PIPE_BUF'), page, cap // page))
+    os.close(r); os.close(w)
+
+
+def deadlock():
+    p = subprocess.Popen([sys.executable, &quot;-c&quot;, CHILD], stdout=subprocess.PIPE)
+    t0 = time.time()
+    try:
+        p.wait(timeout=3)
+        print(&quot;wait 返回&quot;, p.returncode)
+    except subprocess.TimeoutExpired:
+        print(&quot;wait(3) 超时于 %.3f s, poll() = %s&quot; % (time.time() - t0, p.poll()))
+    p.kill(); p.wait()
+    print(&quot;kill 后可读字节 =&quot;, len(p.stdout.read()))
+
+
+def drained_then_wait():
+    p = subprocess.Popen([sys.executable, &quot;-c&quot;, CHILD], stdout=subprocess.PIPE)
+    time.sleep(0.5)
+    data = p.stdout.read()      # 先抽干管道
+    rc = p.wait(timeout=5)      # 再等退出
+    print(&quot;抽干后读到 = %d, wait = %s&quot; % (len(data), rc))
+
+
+def bigger_pipe():
+    p = subprocess.Popen([sys.executable, &quot;-c&quot;, CHILD], stdout=subprocess.PIPE)
+    before = fcntl.fcntl(p.stdout.fileno(), GET)
+    after = fcntl.fcntl(p.stdout.fileno(), SET, 1048576)
+    t0 = time.time()
+    rc = p.wait(timeout=3)
+    print(&quot;容量 %d -&gt; %d, 不读直接 wait = %s, 耗时 %.3f s, 随后可读 %d 字节&quot;
+          % (before, after, rc, time.time() - t0, len(p.stdout.read())))
+
+
+def communicate_timed():
+    t0 = time.time()
+    out = subprocess.run([sys.executable, &quot;-c&quot;, CHILD], capture_output=True).stdout
+    print(&quot;communicate: %.4f s, %d 字节&quot; % (time.time() - t0, len(out)))
+
+
+if __name__ == &quot;__main__&quot;:
+    ledger(); deadlock(); drained_then_wait(); bigger_pipe(); communicate_timed()
+</code></pre>
+<p>本机两次运行的输出：</p>
+<pre><code>容量 = 65536 | PIPE_BUF = 4096 | 页 = 4096 | 页数 = 16
+wait(3) 超时于 3.000 s, poll() = None
+kill 后可读字节 = 65536
+抽干后读到 = 307200, wait = 0
+容量 65536 -&gt; 1048576, 不读直接 wait = 0, 耗时 0.031 s, 随后可读 307200 字节
+communicate: 0.0309 s, 307200 字节
+</code></pre>
+<p>第二次运行时除耗时抖动（<code>0.031</code> / <code>0.032</code>、<code>0.0309</code>）外，其余数字逐字一致：容量 65536、<code>PIPE_BUF</code> 4096、16 页、超时 3.000 秒、kill 后 65536 字节、抽干后 307200 字节、改额度后 <code>wait = 0</code>。</p>
+<p>要自己加一组对照，就改 <code>CHILD</code> 里的输出量：换成 65536 观察 <code>wait</code> 正常返回，换成 65537 观察它超时。这两个数字是这套判断的分水岭，跑一次比读十遍解释更省事。</p>
+<h2>收口：先把管道抽干，再等退出</h2>
+<p>三个可用的写法，按推荐程度排：</p>
+<ul>
+<li><code>subprocess.run(..., capture_output=True)</code> 或 <code>Popen.communicate()</code>。它在内部同时做读和等，读线程把余额不断还回去，等的那一侧在数据流干净后拿到退出码。本机实测 307200 字节 0.0309 秒，与空跑一个子进程的 0.0302–0.0311 秒同量级，读这件事本身没有可测的额外开销。能用它就别自己写循环。</li>
+<li>自己读：<code>while chunk := p.stdout.read(65536)</code> 一直读到返回空（EOF），然后再 <code>p.wait()</code>。顺序是<strong>读在前、等在后</strong>；读到 EOF 意味着子进程已经关掉了写端，此时 <code>wait</code> 不会久等。</li>
+<li>必须并行时：把读放进后台线程或 <code>selectors</code>，让「读」和「等」同时发生。<code>communicate()</code> 做的就是这件事的通用版本。</li>
+</ul>
+<p>反面清单同样短：不要在 <code>wait()</code> 之前不读；不要以为 <code>wait(timeout=N)</code> 是安全网（它只是把永久挂起换成超时，代价是丢弃有效输出并误导诊断）；不要把「抬高容量」当成修复（它只把阈值推远，<code>F_SETPIPE_SZ</code> 的返回值还受 <code>/proc/sys/fs/pipe-max-size</code> 约束）。</p>
+<p>同一个「固定大小的缓冲被写满、失败落在错误的那个对象上」的结构，在这个站上还有两篇可以对照着看：<a href="/blog/posts/binder-buffer-is-a-shared-budget.html">《1MB 不是建议值，是同一个进程里所有 Binder 事务共享的顶》</a> 讲的是同一个进程内所有在途事务共用一块预算，报错落在最后一个请求上；管道这里换了一层，变成两个进程各自等着对方先动，而且连报错都没有。资源归属与排队长度造成的另两种误判，分别在<a href="/blog/posts/a-lock-file-outlives-its-process.html">锁文件</a>和<a href="/blog/posts/pool-size-is-a-queue-length.html">连接池</a>那两篇里，不在这里重复。</p>
+<p>管道这本账的特殊之处只有一句：余额 65536，写的人和等的人各站一边不动，账就永远不平；让它平掉需要一个第三方动作——读。而那个动作，恰恰被写在了 <code>wait()</code> 后面。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="arg-max-two-walls.html">
+            <div class="related-post-card-title">2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的</div>
+            <div class="related-post-card-tags"><span>Linux</span><span>execve</span><span>内核</span></div>
+          </a>
+          <a class="related-post-card" href="linux-inode-mechanism-deep-dive.html">
+            <div class="related-post-card-title">Linux inode 机制深入理解：从数据结构到实战排查</div>
+            <div class="related-post-card-tags"><span>Linux</span><span>文件系统</span><span>系统编程</span></div>
+          </a>
+          <a class="related-post-card" href="a-lock-file-outlives-its-process.html">
+            <div class="related-post-card-title">锁文件不跟着进程走：进程崩溃后留下的那把锁，没人会来解开</div>
+            <div class="related-post-card-tags"><span>Unix</span><span>并发</span><span>文件锁</span></div>
+          </a>
+          <a class="related-post-card" href="a-check-that-cannot-fail-is-a-comment.html">
+            <div class="related-post-card-title">不会让流水线变红的检查，只是注释</div>
+            <div class="related-post-card-tags"><span>CI</span><span>代码质量</span><span>自动化</span></div>
+          </a>
+          <a class="related-post-card" href="rust-入局2026-年的生态全景.html">
+            <div class="related-post-card-title">Rust 入局：2026 年的生态全景</div>
+            <div class="related-post-card-tags"><span>Rust</span><span>TIOBE</span><span>系统编程</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>📜</span>
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>先 wait 后读：64 KiB 之后父子互等</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html">https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="arg-max-two-walls.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📅</span> 发布日期</span><span class="post-info-stat-value">2026-12-16</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">⏱️</span> 阅读时间</span><span class="post-info-stat-value">12 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">4989 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📊</span> 章节数</span><span class="post-info-stat-value">11 节 · 0 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">💻</span> 代码块</span><span class="post-info-stat-value">13 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Linux" class="post-info-link"># Linux</a>
+          <a href="../../blog/index.html?tag=pipe" class="post-info-link"># pipe</a>
+          <a href="../../blog/index.html?tag=subprocess" class="post-info-link"># subprocess</a>
+          <a href="../../blog/index.html?tag=%E8%BF%9B%E7%A8%8B" class="post-info-link"># 进程</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=5d8a6a1796" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>
