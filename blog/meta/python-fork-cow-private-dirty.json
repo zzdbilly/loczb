@@ -1,0 +1,15 @@
+{
+  "slug": "python-fork-cow-private-dirty",
+  "title": "Python 的读不是读：fork 之后只遍历一遍，88MB 进程多出 37MB 私有页",
+  "description": "父进程 200k 个 dict 约 88MB RSS，fork 出的子进程只跑了一遍 s += d['b']，Private_Dirty 从 0 涨到 37MB，Rss 一直是 83MB。四个流行说法逐个用实测核对：页表共享、遍历只读、GC 作祟、RSS 够用。",
+  "date": "2026-12-17",
+  "dateTime": "2026-12-17 16:38:00",
+  "category": "系统编程",
+  "tags": [
+    "Python",
+    "fork",
+    "Linux",
+    "内存"
+  ],
+  "readTime": 13
+}

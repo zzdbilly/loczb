@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Python 的读不是读：fork 之后只遍历一遍，88MB 进程多出 37MB 私有页</title>
+      <link>https://709527.xyz/blog/posts/python-fork-cow-private-dirty.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/python-fork-cow-private-dirty.html</guid>
+      <description>父进程 200k 个 dict 约 88MB RSS，fork 出的子进程只跑了一遍 s += d[&apos;b&apos;]，Private_Dirty 从 0 涨到 37MB，Rss 一直是 83MB。四个流行说法逐个用实测核对：页表共享、遍历只读、GC 作祟、RSS 够用。</description>
+      <category>系统编程</category>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>先 wait 后读：64 KiB 之后父子互等</title>
       <link>https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/pipe-buffer-two-process-deadlock.html</guid>
@@ -157,14 +165,6 @@
       <description>跑通只证明你走过一条路，不证明你知道路基有多薄；能写出一份「怎么把它弄坏」的说明书，才算摸到了它的边界。</description>
       <category>思考</category>
       <pubDate>Sat, 14 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>读副本的延迟不是毫秒问题，是因果问题</title>
-      <link>https://709527.xyz/blog/posts/replica-lag-is-a-causality-problem.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/replica-lag-is-a-causality-problem.html</guid>
-      <description>复制延迟用毫秒衡量，用户感受到的却是「刚写的东西不见了」。非零延迟就能制造因果断裂，修法不是让副本更快，而是让该读主库的读走主库。</description>
-      <category>数据库</category>
-      <pubDate>Fri, 13 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

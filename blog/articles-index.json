@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "python-fork-cow-private-dirty",
+      "title": "Python 的读不是读：fork 之后只遍历一遍，88MB 进程多出 37MB 私有页",
+      "date": "2026-12-17",
+      "dateTime": "2026-12-17 16:38:00",
+      "category": "系统编程",
+      "tags": [
+        "Python",
+        "fork",
+        "Linux",
+        "内存"
+      ],
+      "readTime": 13,
+      "url": "blog/posts/python-fork-cow-private-dirty.html"
+    },
+    {
       "slug": "pipe-buffer-two-process-deadlock",
       "title": "先 wait 后读：64 KiB 之后父子互等",
       "date": "2026-12-16",
@@ -2453,9 +2468,9 @@
     "安全"
   ],
   "stats": {
-    "totalPosts": 158,
-    "totalTags": 393,
-    "latestDate": "2026-12-16",
+    "totalPosts": 159,
+    "totalTags": 396,
+    "latestDate": "2026-12-17",
     "oldestDate": "2026-02-15"
   }
 }
