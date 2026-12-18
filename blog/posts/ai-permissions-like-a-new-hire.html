@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>给 AI 的权限，按新同事入职第一天发 | 张小猛 - loczb</title>
+    <meta name="description" content="新同事第一天：签字、按岗、试用期、审计、离职回收、责任到人。同一家公司给 AI 接权限，常常只有一把不过期的 key。六件事并排放一遍，差在哪，怎么补。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="给 AI 的权限，按新同事入职第一天发 | 张小猛 - loczb">
+    <meta property="og:description" content="新同事第一天：签字、按岗、试用期、审计、离职回收、责任到人。同一家公司给 AI 接权限，常常只有一把不过期的 key。六件事并排放一遍，差在哪，怎么补。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="给 AI 的权限，按新同事入职第一天发 | 张小猛 - loczb">
+    <meta name="twitter:description" content="新同事第一天：签字、按岗、试用期、审计、离职回收、责任到人。同一家公司给 AI 接权限，常常只有一把不过期的 key。六件事并排放一遍，差在哪，怎么补。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "给 AI 的权限，按新同事入职第一天发",
+      "description": "新同事第一天：签字、按岗、试用期、审计、离职回收、责任到人。同一家公司给 AI 接权限，常常只有一把不过期的 key。六件事并排放一遍，差在哪，怎么补。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-18T18:55:00+08:00",
+      "dateModified": "2026-12-18T18:55:00+08:00",
+      "url": "https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html"
+      },
+      "keywords": "AI, Agent, 权限, 工程实践",
+      "articleSection": "思考",
+      "timeRequired": "PT15M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=c8e170d8f9">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>给 AI 的权限，按新同事入职第一天发</h1>
+
+        <div class="post-meta">
+          <span class="meta-item"><span aria-hidden="true">📅</span> 2026-12-18 18:55:00</span>
+          <span class="meta-item"><span aria-hidden="true">⏱️</span> 15 min read</span>
+          <span class="meta-item"><span aria-hidden="true">👤</span> 张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">AI</span>
+          <span class="tag">Agent</span>
+          <span class="tag">权限</span>
+          <span class="tag">工程实践</span>
+        </div>
+
+        
+
+        <h2>给 AI 的权限，按新同事入职第一天发</h2>
+<p>新同事第一天报到，主管会把流程走一遍：签合同和保密协议，办工牌，开通邮箱，拉进项目群，代码仓库先给只读。没人会把生产数据库的写权限、付款审批权限、公司的公章，在第一天一起交给他。理由很朴素：这个人还没被证明过，而且万一出了事，得找得到他。</p>
+<p>换成 AI，同一家公司常常换了一套发法。为了让 agent「能干活」，把一把带管理权限的 key 写进 <code>.env</code>；它的身份叫 <code>agent</code>，或者干脆是某位同事离职时留下的那个 service account；没有到期日，没有签字人，日志停在聊天窗口里。它能一直用，直到某天有人发现它还在用。</p>
+<p>把这两套发法并排放，会发现差别不在「信不信得过 AI」。信任是虚的，流程才是实的。人这边有一整套围绕身份的流程——谁批、给多少、给多久、谁在看、怎么收回、出了事找谁；工具这边往往只有两个动作：开通，和「不出问题时没人想起来」。</p>
+<p>这篇谈的是权限的发放和回收。模型输出本身该不该信，是另一个问题（<a href="/blog/posts/model-output-is-not-a-data-source.html">《模型说「今天」的时候，它只是在复述上下文》</a>），这里只在必要处提一句。</p>
+<h2>先把六件事并排放</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">维度</th>
+<th style="text-align: left;">新同事入职第一天</th>
+<th style="text-align: left;">给 AI 接权限的常见做法</th>
+<th style="text-align: left;">差在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">身份</td>
+<td style="text-align: left;">人、工号、岗位，签字可追</td>
+<td style="text-align: left;">service account / API key，名字叫 agent</td>
+<td style="text-align: left;">凭据能复制，责任不能</td>
+</tr>
+<tr>
+<td style="text-align: left;">范围</td>
+<td style="text-align: left;">按岗位给最小集合</td>
+<td style="text-align: left;">为了不卡住，先给管理权限</td>
+<td style="text-align: left;">只加不减，逐次发胖</td>
+</tr>
+<tr>
+<td style="text-align: left;">时限</td>
+<td style="text-align: left;">试用期、临时授权带归还日</td>
+<td style="text-align: left;">key 可以永不过期</td>
+<td style="text-align: left;">只有开通事件，没有到期事件</td>
+</tr>
+<tr>
+<td style="text-align: left;">审计</td>
+<td style="text-align: left;">日志归组织，主管能查</td>
+<td style="text-align: left;">日志在会话和开发者手里</td>
+<td style="text-align: left;">不能按身份重放</td>
+</tr>
+<tr>
+<td style="text-align: left;">撤销</td>
+<td style="text-align: left;">离职当天 IT 收回</td>
+<td style="text-align: left;">换 key 要翻好几处才找得全</td>
+<td style="text-align: left;">撤销是救火，不是日常</td>
+</tr>
+<tr>
+<td style="text-align: left;">责任</td>
+<td style="text-align: left;">组织承担，追到岗位</td>
+<td style="text-align: left;">沿着链路蒸发</td>
+<td style="text-align: left;">最后落到唯一有名字的人</td>
+</tr>
+</tbody>
+</table>
+<p>下面六节按这张表的顺序展开。每一节都是同样的三步：人这边怎么做，AI 这边常见怎么做，差在哪。</p>
+<h2>一、身份：人能签字，AI 签什么</h2>
+<h3>人这边：权限挂在名字上</h3>
+<p>入职表上有一栏签字，工牌上有一个工号，权限挂在岗位和人上。这三样东西不解决「这个人可不可靠」，解决的是「出了事找谁」。审批人签字，意味着他愿意为这次授权负责；员工本人签字，意味着他知道自己拿的是什么。制度不一定严，但每条权限背后至少有一个能叫出名字的人。</p>
+<h3>AI 这边：权限挂在 key 上</h3>
+<p>AI 的权限通常挂在一个 service account 或 API key 上。它可能叫 <code>agent</code>、<code>ai-bot</code>、<code>prod-assistant</code>，也可能是当初为了跑通流程顺手建的，建它的人已经换岗。它没有工号，没有签字，没有审批单。真要找一个负责人，只能顺着部署配置、CI secret、云控制台里的创建记录往回翻。翻得到算运气，翻不到也不奇怪。</p>
+<p>更麻烦的是，凭据可以转手。一个 key 复制到另一个仓库，贴进一次聊天，写进一个临时脚本，权限就跟着走了，而「使用它的是谁」这个信息不再跟着走。LLM 说「我是只读的」没有任何约束力——它用的那个身份在目标系统里被授予了什么，才是约束。</p>
+<h3>差在哪：凭据能复制，责任不能</h3>
+<p>OWASP 在 LLM06:2025 Excessive Agency 里，把过度代理的根因列成三条：过度的功能、过度的权限、过度的自主。它给的对策里有一条很硬：</p>
+<blockquote>
+<p>Implement authorization in downstream systems rather than relying on an LLM to decide if an action is allowed or not.</p>
+</blockquote>
+<p>翻成入职的语言：岗位权限写进系统，不写进「你要自觉」。人这边，「负责人」是权限记录里的一个字段；AI 这边，这个字段常常只存在于某个人的记忆里。要补的就是把它写回去：每个 AI 身份登记一个真人 owner，连同用途和关联工单。以后看到这个身份，先知道该找谁。</p>
+<h2>二、权限范围：按岗发，还是全量给</h2>
+<h3>人这边：先给岗位需要的那一份</h3>
+<p>最小权限这条原则，NIST 的术语表里是这样定义的：</p>
+<blockquote>
+<p>A security principle that a system should restrict the access privileges of users (or processes acting on behalf of users) to the minimum necessary to accomplish assigned tasks.</p>
+<p>—— NIST CSRC Glossary，least privilege（引自 CNSSI 4009-2022 / NIST SP 800-12 Rev.1）</p>
+</blockquote>
+<p>注意括号里那几个词：processes acting on behalf of users。这条原则成文的时候，还没有今天的 agent，但它已经把「代表用户行事的进程」算进去了。一个 AI agent 就是这样一个进程，它不该因为「不是人」而拿到比人更多的权限。</p>
+<p>现实里，财务岗不会给发布权限，实习生不会给生产库的删除权限；要跨岗，走申请，加一条有期限的授权。</p>
+<h3>AI 这边：权限只加不减</h3>
+<p>常见路径有三种。一种是从一开始就给最大：把管理 token 交给 agent，理由是「不然它每走一步都要卡一下」。一种是沙箱兜底：反正它在容器里，给什么都行，但容器里的凭据可能是生产凭据。还有一种最隐蔽：先只读，后来任务需要写，就把同一个 key 加上写权限——加的时候每一步都有理由，加完就没人回头减。</p>
+<p>权限像账号的体重，靠一次次「这次特殊」长上去，没有一个环节负责让它降回来。</p>
+<h3>差在哪：每一步都有理由，合起来就是全量</h3>
+<p>OWASP 的对策写得很具体：扩展的功能降到最少、权限降到最少、避免开放式的扩展（比如直接给一个「执行 shell」或「抓任意 URL」的入口），拆成只做一件事的小工具。它举的例子是：一个推荐商品用的 agent 只需要读 products 表，就不该有其它表，也不该有 insert / update / delete；这该由数据库权限去落实，靠身份来强制。</p>
+<p>按「工具」发权限的人容易犯的错，是把一整个系统当成一个工具：给了「GitHub 权限」「数据库权限」「邮件权限」。边界应该是动作加资源：读 orders 表、往某个目录写文件、往某个频道发消息。前一种边界只能回答「它能不能碰这个系统」，后一种才能回答「它能不能删这条记录」。</p>
+<p>还有一道可以顺手做的检查：把这个 agent 的工具清单，和它这个月真正做过的任务对一遍。用不上的工具删掉；用得上的，看权限能不能降到只读。做一次不算完，每次加权限时都顺手对一遍。</p>
+<h2>三、时限：试用期和临时授权，对一把不过期的 key</h2>
+<h3>人这边：权限有到期这件事</h3>
+<p>新人有试用期，试用期内权限小一些，转正再放开；临时授权通常会写归还日期——为某件事临时开的权限，事情做完就该还。这两件事的共同点是：权限有一个到期事件，而且这个事件有人盯着（HR、主管、IT）。</p>
+<h3>AI 这边：只有开通，没有到期</h3>
+<p>AI 的凭据从签出那一刻起，就可以没有到期日。过期时间当然能设，问题是设了要有人去设，而开通时大家想的是「先跑起来」。于是一个为临时脚本建的 key，可能活到那个脚本被删掉之后的很久。它的存在不打扰任何人——不报错、不占资源、不提醒你——直到有一次排查，你才发现它还在。</p>
+<p>还有一个更日常的场景：为了排查一个问题，临时给 agent 加了写权限；问题解决了，写权限留在那里。下次它遇到一个需要写权限才能完成的任务，它会用——它不知道那是临时的。</p>
+<h3>差在哪：缺的是回收触发器</h3>
+<p>人这边的权限有「到期」这个事件，所以回收是流程的一部分；AI 这边的权限只有「开通」这个事件，回收要靠人想起来。靠人想起来的事，在忙的时候不会发生。</p>
+<p>补法并不复杂：在权限单上加一个 <code>expires_at</code>，写清谁能回收；长任务用短 TTL 的凭据滚动续期；连着一个月没被调用过的 scope 进待回收清单，通知 owner 确认。这些都得是机器能读的字段，日历提醒不算——日历提醒不跟着权限走。</p>
+<h2>四、审计：谁能看到它做了啥</h2>
+<h3>人这边：审计归组织</h3>
+<p>一个人这周做了什么，系统里有记录：谁、什么时候、改了哪条数据。主管能看到，审计能调出来，出了问题可以重放。试用期转正评审时，「他做过什么」是有据可查的。审计在这里的功能，一半是追责，一半是让人知道有人在看。</p>
+<h3>AI 这边：日志归当时的会话</h3>
+<p>agent 的日志通常有三份，彼此对不上：模型侧的调用记录（prompt 和回复）、agent 框架的工具调用日志（说它调了某个工具、成功了）、目标系统的访问日志（说一个身份执行了一条语句）。前两份只有开发它的那个人看得到，第三份有身份但通常没人去看。出事时，第一反应是从聊天窗口里翻——翻得到上下文，翻不到它对系统到底改了什么。</p>
+<p>也有反过来的问题：日志记了「工具调用成功」，没记参数。知道它调了写接口，不知道它写了哪一行；知道它发了邮件，不知道发给了谁。</p>
+<h3>差在哪：能不能重放</h3>
+<p>审计的关键在于能不能回答三个问题：哪个身份、对什么资源、做了什么。人这边的日志按人组织，能回答；AI 这边的日志按会话组织，回答不了「这个 agent 上周一共动了哪些资源」。</p>
+<p>OWASP 把「记录并监控 LLM 扩展与下游系统的活动」列在「不能防止、但能限制损害」的对策里。这句话值得如实理解：审计防不住第一次，它缩短的是从出事到发现的时间。没有一页「这个身份做了什么」的团队，往往要等到下一个人排查时才碰见它；有这一页的团队，至少每周有一次机会。</p>
+<h2>五、撤销：离职回收，对换 key 要找几个地方</h2>
+<h3>人这边：离职单是标准动作</h3>
+<p>员工离职，IT 有一张单子：停账号、收工牌、收回权限、交接。这是 HR 触发的标准动作，不依赖谁记得。它的好处在于默认执行：不需要判断这个人可不可信，离职就收回。</p>
+<h3>AI 这边：撤权像一次小事故</h3>
+<p>要给一个 agent 撤权，得先回答它到底有多少落脚点：<code>.env</code>、CI 的 secret、云控制台的 service account、部署平台的变量、它自己注册的 webhook、它在数据库里建的账号、它写进去的定时任务，还有它调用的那把 key 是谁签的、有没有别的服务共用。漏掉一处，撤权就没完成——而漏掉的那一处通常不会马上报错，所以你以为撤干净了。</p>
+<p>于是撤权变成灭火：出事了才翻，翻的时候才发现清单没人维护。换个角度说，一把 key 的撤销成本，在它被签发的那天就定下来了；签发时越省事，撤销时越贵。</p>
+<h3>差在哪：没人知道它留下多少落脚点</h3>
+<p>人这边，离职单不用现场想，是现成的；AI 这边，撤销清单要从零拼。补法是把「离职单」提前写好：在开通时就列出这个身份会落在哪些地方，撤销时按单子逐项核。清单跟着权限单存，不跟某个人的笔记存。</p>
+<h2>六、责任归属：出了事谁负责</h2>
+<h3>人这边：责任不随离职蒸发</h3>
+<p>一个人做了错事，组织先承担对外的责任，再内部追到岗位和个人。这套东西不一定公平，但它有明确的对象：合同、岗位职责、审批记录。人离职了，责任记录还在。</p>
+<h3>AI 这边：责任沿链路蒸发</h3>
+<p>出了事，链路很长：模型、模型供应商、agent 框架、写 prompt 的人、签 key 的人、批权限的人、用它的业务。供应商的条款覆盖不了你的客户损失；写代码的人说「是模型决定的」；调 prompt 的人说「它平时不这样」。每一环都能说出一句真话，合起来就是没有人负责。</p>
+<p>最后通常落到唯一一个有名字的人身上：当初把 key 放进 <code>.env</code> 的那个人。他未必是批准的人，甚至未必是受益的人——他只是那个「顺手」的人。</p>
+<h3>差在哪：权限单上必须有签字人</h3>
+<p>人这边的审批，签字的人知道自己在批什么。AI 这边很多权限没有审批，或者审批只批了「接个 AI」，没批「它能删库」。要补的是：权限单上有一个签字人，签字的人对「这个身份能做什么」负责；到期回收、审计查看也写在他名下。签字人不该是「要这个功能的人」，该是对后果负责的人——这两个角色偶尔重合，但不能默认重合。</p>
+<h2>七、开权限前，先问五句</h2>
+<p>上面六项听着像制度，落到一次具体的授权，其实就是五个问题。把它们写进工单，答案就是权限单的正文。</p>
+<ol>
+<li><strong>这件事非做不可吗？</strong> 这个动作能不能只读完成？能不能拆成一个更窄的小工具，而不是把一个开放入口给它？</li>
+<li><strong>给到哪一层？</strong> 动作加资源：读哪张表、写哪个目录、发到哪个频道。别写「数据库权限」「GitHub 权限」这种系统级的答案。</li>
+<li><strong>什么时候收回？</strong> 一个具体的日期，和一个负责收回的人。临时授权也要有日期，没有日期的授权默认就是永久的。</li>
+<li><strong>做了以后谁看得到？</strong> 审计落在哪个系统、带不带身份和参数、谁每周看一次。答「日志里有」不算，得指出是哪份日志。</li>
+<li><strong>谁签字？</strong> 一个真人，连同上面四个答案记在同一条记录里。</li>
+</ol>
+<p>五句里最难的是第三句和第五句。第一、二句大家愿意答，因为答了就能开工；第三、五句要给出一个日期和一个名字，等于把「以后的事」接到今天。很多权限事故的根子就在这两句没答。</p>
+<p>边界不靠模型的理解力，靠身份在目标系统里的授权。下面这张权限单是示例：它把一个 AI 身份当作新员工来登记，字段对应上面五句。</p>
+<pre><code class="language-yaml"># 示例：一个 AI 身份的权限单
+identity: agent-report-reader          # 对应一个 service account，名字说明它做什么
+owner: ops-oncall                      # 签字人，也是到期回收的责任人
+purpose: &quot;每天 09:00 生成销售日报&quot;       # 第一句：为什么它需要存在
+scopes:                                # 第二句：动作 + 资源
+  - action: read
+    resource: &quot;db.sales.orders&quot;
+  - action: write
+    resource: &quot;s3://reports/daily/&quot;
+expires_at: 2027-03-31                 # 第三句：到期日
+audit: &quot;pg_audit + s3 access log&quot;      # 第四句：去哪看
+revocation: &quot;runbook-42&quot;               # 撤销单编号，见下一节
+</code></pre>
+<p>在这张单子之外，还有一条很实际的约束：能用 OAuth scope 的，别用一把万能的 key；能只读的，别给读写；能用临时凭据的，别签长期密钥。授权放在下游系统里（数据库的角色、对象存储的策略、代码托管平台的分支保护），它才拦得住；写在 prompt 里的「不要删除」，拦不住。</p>
+<h2>八、撤销流程要像离职，别像救火</h2>
+<p>给每条权限单配一张撤销单，写清这个身份会落在哪几处。真正撤的时候按单子走，不走记忆。</p>
+<ol>
+<li>列出这个身份的所有副本：<code>.env</code>、CI secret、云控制台、部署平台、共用它的其它服务。</li>
+<li>逐项作废或轮换；共用凭据要先拆开，别把别人的服务一起停掉。</li>
+<li>观察一段时间（比如一周），看有没有服务因为「凭据没了」报错——报错的那处，就是你上次漏掉的落脚点。</li>
+<li>把漏掉的写回撤销单。下次撤销按更新后的单子走。</li>
+</ol>
+<p>第 3 步是这套流程里最值钱的一步：它用真实流量把「以为撤干净了」变回「确实撤干净了」。平时做一次这种演练，成本只是一个没人用的身份；等出事了再做，成本是一次事故。</p>
+<p>还有一个可以跟踪的数字：换掉一个 AI 身份的凭据，要改几个地方。数字小，说明边界清楚；数字越来越大，通常说明它已经被多个系统共用，撤销成本在无声地上涨。这个数字不用精确到个位，记一个大概的量级就够用。</p>
+<h2>九、为什么这套流程在 AI 上更不能省</h2>
+<p>给新同事发权限，入职流程会拖慢第一天的产出，但几乎没有人提议把它砍掉。因为大家默认：一个没有签字、没有期限、没有审计的权限，迟早会变成一个没人能回收的权限。</p>
+<p>AI 把开通权限的成本降到了很低：注册一个 service account、复制一把 key、改一行配置。开通越快，回收越容易被跳过；迭代越快，临时授权越容易变成长期的。于是出现一种错位：工具侧的开通速度是分钟级，组织侧的回收流程还停留在「等谁想起来」。补的内容说到底只有一件事——把发给人的那套入职手续，给 AI 也走一遍：一个真实的责任人，一份最小权限，一个到期日，一份能重放的审计，一张撤销单。</p>
+<p>按「工具」发权限的人，最后都在替工具擦屁股。把工具当新同事发权限，第一天多花的那点时间，省下的是以后替它收拾的那段。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="ai-agent-实战用子代理并行驱动多项目开发.html">
+            <div class="related-post-card-title">AI Agent 实战：用子代理并行驱动多项目开发</div>
+            <div class="related-post-card-tags"><span>AI</span><span>Agent</span><span>工程实践</span></div>
+          </a>
+          <a class="related-post-card" href="2026-年了ai-编程助手到底能帮你干多少活.html">
+            <div class="related-post-card-title">2026 年了，AI 编程助手到底能帮你干多少活？</div>
+            <div class="related-post-card-tags"><span>AI</span><span>前端</span><span>开发</span></div>
+          </a>
+          <a class="related-post-card" href="agentic-ai-架构演进从-chatbot-到自主-agent.html">
+            <div class="related-post-card-title">Agentic AI 架构演进：从 Chatbot 到自主 Agent</div>
+            <div class="related-post-card-tags"><span>AI</span><span>Agent</span><span>架构</span></div>
+          </a>
+          <a class="related-post-card" href="ai-编码代理实战从-copilot-到-agent.html">
+            <div class="related-post-card-title">AI 编码代理实战：从 Copilot 到 Agent</div>
+            <div class="related-post-card-tags"><span>AI</span><span>AI编程</span><span>Agent</span></div>
+          </a>
+          <a class="related-post-card" href="ai-编程助手进化论从结对编程到自主编程团队-2026.html">
+            <div class="related-post-card-title">AI 编程助手进化论：从结对编程到自主编程团队 (2026)</div>
+            <div class="related-post-card-tags"><span>AI</span><span>Agent</span><span>AI 工具</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>📜</span>
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>给 AI 的权限，按新同事入职第一天发</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html">https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="python-fork-cow-private-dirty.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">Python 的读不是读：fork 之后只遍历一遍，88MB 进程多出 37MB 私有页</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📅</span> 发布日期</span><span class="post-info-stat-value">2026-12-18</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">⏱️</span> 阅读时间</span><span class="post-info-stat-value">15 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">4756 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📊</span> 章节数</span><span class="post-info-stat-value">11 节 · 18 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">💻</span> 代码块</span><span class="post-info-stat-value">1 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=AI" class="post-info-link"># AI</a>
+          <a href="../../blog/index.html?tag=Agent" class="post-info-link"># Agent</a>
+          <a href="../../blog/index.html?tag=%E6%9D%83%E9%99%90" class="post-info-link"># 权限</a>
+          <a href="../../blog/index.html?tag=%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5" class="post-info-link"># 工程实践</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=5d8a6a1796" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

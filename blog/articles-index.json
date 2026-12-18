@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "ai-permissions-like-a-new-hire",
+      "title": "给 AI 的权限，按新同事入职第一天发",
+      "date": "2026-12-18",
+      "dateTime": "2026-12-18 18:55:00",
+      "category": "思考",
+      "tags": [
+        "AI",
+        "Agent",
+        "权限",
+        "工程实践"
+      ],
+      "readTime": 15,
+      "url": "blog/posts/ai-permissions-like-a-new-hire.html"
+    },
+    {
       "slug": "python-fork-cow-private-dirty",
       "title": "Python 的读不是读：fork 之后只遍历一遍，88MB 进程多出 37MB 私有页",
       "date": "2026-12-17",
@@ -2456,9 +2471,9 @@
     }
   ],
   "categories": [
+    "思考",
     "系统编程",
     "数据库",
-    "思考",
     "AI",
     "DevOps",
     "Android",
@@ -2468,9 +2483,9 @@
     "安全"
   ],
   "stats": {
-    "totalPosts": 159,
+    "totalPosts": 160,
     "totalTags": 396,
-    "latestDate": "2026-12-17",
+    "latestDate": "2026-12-18",
     "oldestDate": "2026-02-15"
   }
 }
