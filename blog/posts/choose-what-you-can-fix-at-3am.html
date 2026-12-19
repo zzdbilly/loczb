@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>技术选型选的不是最强的，是半夜被叫醒时你最会修的那个 | 张小猛 - loczb</title>
+    <meta name="description" content="峰值能力在白天比较，可修性在凌晨兑现。给选型一把能问出口的尺子：定位时间 × 止血手段 × 回滚路径，再拿六种常见理由逐个量一遍。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="技术选型选的不是最强的，是半夜被叫醒时你最会修的那个 | 张小猛 - loczb">
+    <meta property="og:description" content="峰值能力在白天比较，可修性在凌晨兑现。给选型一把能问出口的尺子：定位时间 × 止血手段 × 回滚路径，再拿六种常见理由逐个量一遍。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="技术选型选的不是最强的，是半夜被叫醒时你最会修的那个 | 张小猛 - loczb">
+    <meta name="twitter:description" content="峰值能力在白天比较，可修性在凌晨兑现。给选型一把能问出口的尺子：定位时间 × 止血手段 × 回滚路径，再拿六种常见理由逐个量一遍。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "技术选型选的不是最强的，是半夜被叫醒时你最会修的那个",
+      "description": "峰值能力在白天比较，可修性在凌晨兑现。给选型一把能问出口的尺子：定位时间 × 止血手段 × 回滚路径，再拿六种常见理由逐个量一遍。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-19T20:46:26+08:00",
+      "dateModified": "2026-12-19T20:46:26+08:00",
+      "url": "https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html"
+      },
+      "keywords": "技术选型, 可维护性, 运维, 故障恢复",
+      "articleSection": "思考",
+      "timeRequired": "PT14M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=c8e170d8f9">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>技术选型选的不是最强的，是半夜被叫醒时你最会修的那个</h1>
+
+        <div class="post-meta">
+          <span class="meta-item"><span aria-hidden="true">📅</span> 2026-12-19 20:46:26</span>
+          <span class="meta-item"><span aria-hidden="true">⏱️</span> 14 min read</span>
+          <span class="meta-item"><span aria-hidden="true">👤</span> 张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">技术选型</span>
+          <span class="tag">可维护性</span>
+          <span class="tag">运维</span>
+          <span class="tag">故障恢复</span>
+        </div>
+
+        
+
+        <h2>凌晨三点，电话响之后</h2>
+<p>假设你被电话叫醒。屏幕上是条告警：核心接口一半请求在超时。你坐起来，打开电脑，先要确认是不是刚发的那版，再去翻日志——日志入口在一个需要二次验证的页面里，密码在另一台设备的密码管理器里。等你看清楚是哪个组件在报错，已经过去二十分钟；接下来你发现，想先把流量切走，得改代码重新发版。</p>
+<p>这个场景里没有 benchmark，没有 star 数，也没有特性对比表。只有三个很土的问题：<strong>我多久能知道哪里坏了？我能不能先让用户恢复？我退得回去吗？</strong></p>
+<p>选型的时候，我们习惯比较第一类东西：谁吞吐高、谁生态大、谁的 demo 顺滑。那些指标在白天、在会议室、在压测报告里有效。到了凌晨，兑现的是后三个问题。这篇文章不打算说「应该选弱的」，只想给一把能在选型会上问出口的尺子，再拿常见的几种选型理由去量一量。</p>
+<h2>先把尺子造出来</h2>
+<p>我把可修性拆成三个维度，每个维度都能写成一个具体的问句，答案能用分钟和步骤数记下来：</p>
+<p><strong>可修性 = 定位时间 × 止血手段 × 回滚路径</strong></p>
+<h3>定位时间：从「有症状」到「知道哪一层坏了」</h3>
+<p>要问出口的是：<strong>报错信息能不能直接指到出问题的组件？日志在哪个页面、搜什么关键词？有没有一条命令能看到它当前的状态？</strong> 不是「文档全不全」，是「现在、此刻，我能不能在两三条命令之内把范围缩小到一层」。</p>
+<p>可观测性差的技术，报错往往长这样：「连接失败」。至于哪台机器、哪个依赖、哪个配置项，得靠一层层排除。白天排除得起，凌晨排除不起。</p>
+<h3>止血手段：不改代码，能不能先让用户恢复</h3>
+<p>要问出口的是：<strong>有没有一个开关，能关掉出问题的功能、降级到备用路径、或者把流量切到另一边？按这个开关需要几个人、要不要发版？</strong> 止血和修复是两件事：修复可能要几个小时，止血只求让用户先不受影响。一个需要「改代码 + 走发布流程」才能止住的技术，在凌晨等于没有止血手段。</p>
+<h3>回滚路径：退回去要几步，会不会丢数据</h3>
+<p>要问出口的是：<strong>上一个版本还在不在？回滚是改一个配置、跑一条命令，还是重新部署整套？回滚要多久？回滚之后，新版本写进去的数据还读得出来吗？</strong> 回滚最怕的不是慢，是「回不去」：数据迁移只做了向前兼容，旧代码读不懂新表结构，于是每次发布都是单程票。</p>
+<h3>为什么是乘法</h3>
+<p>三个维度用乘法而不是加法，是因为它们之间不能互相抵账。定位时间为零——根本不知道哪里坏了——止血和回滚设计得再漂亮也按不下去；止血手段为零，定位再准也只能干等发版；回滚路径为零，一次普通发布就可能变成不可逆的事故。任何一项接近零，整体就接近零。加法会让你拿「文档写得特别好」去补「回滚要四十分钟」的窟窿，乘法不会。</p>
+<h3>0 到 3 分的记法</h3>
+<p>为了让这把尺子在会上能用，我给每个维度定四档。下面这套分值是我自己用的工作口径，不是行业标准，读者可以按自己的业务改：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">分值</th>
+<th style="text-align: left;">定位时间</th>
+<th style="text-align: left;">止血手段</th>
+<th style="text-align: left;">回滚路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">报错直接指到组件，日志一处可查，5 分钟内定位</td>
+<td style="text-align: left;">不改代码、一个人、拨一个开关即可降级</td>
+<td style="text-align: left;">一条命令回到上一版，10 分钟内，数据兼容</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">要跑两三条命令或看两处日志，5–20 分钟</td>
+<td style="text-align: left;">改配置加重启，一个人能做</td>
+<td style="text-align: left;">重新部署上一版，10–30 分钟，数据兼容</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">要逐层排除，20 分钟以上</td>
+<td style="text-align: left;">要发版，或要多人协作</td>
+<td style="text-align: left;">需改表结构或手工修数据，30 分钟以上</td>
+</tr>
+<tr>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">没有可用的日志与状态，只能猜</td>
+<td style="text-align: left;">没有手段，只能等它自己恢复</td>
+<td style="text-align: left;">回不去</td>
+</tr>
+</tbody>
+</table>
+<p>乘起来是 0 到 27 分。分档粗，但比「这个技术比较成熟」这种话有用：它逼你给出一个能对质的答案。</p>
+<h2>拿六种常见理由逐个量一遍</h2>
+<p>下面这六种理由，几乎每场选型会都会出现。我不说它们错，只说它们在这把尺子上量到了什么。</p>
+<h3>star 数：量到的是别人的样本</h3>
+<p>star 多说明关注的人多、早期采用者多、demo 被转发得多。它和「你凌晨能不能修」之间隔着好几层：那些 star 来自什么规模的公司、什么负载、有没有人真的在故障里用过它，你都不知道。它在这把尺子上唯一的作用，是稍微提高「报错时能搜到同款问题」的概率——但搜到 issue 不等于有人回答了，挂了三年的 issue 也是 issue。</p>
+<p>量法：<strong>接近没量</strong>。它适合当筛掉明显不活跃项目的门槛，不适合进排名。</p>
+<h3>benchmark 吞吐：量的是没有故障的那一天</h3>
+<p>压测报告给的是理想条件下的峰值：数据干净、网络稳定、依赖都活着、没有人在同时发布。凌晨的故障恰恰发生在这些条件都不成立的时候：磁盘满了、下游超时了、证书过期了。benchmark 不会告诉你 p99 开始抖的时候，是哪个组件先扛不住，也不会告诉你它报错时说了什么。</p>
+<p>量法：<strong>几乎为零</strong>。它只在两个候选的可修性打平之后，用来破平局。</p>
+<h3>社区活跃度：量到的是别人的响应速度</h3>
+<p>社区活跃确实有价值：安全补丁出得快、文档更新勤、遇到怪问题可能有人踩过。但它是外部期望，不是你的响应速度。维护者今天提交了十个 commit，不等于你凌晨三点能在 issue 里找到一个能用的答案。</p>
+<p>量法：<strong>间接，需要折算</strong>。折算办法很土：拿你现有系统里最常遇到的五个报错关键词，去候选技术的文档和 issue 里搜一遍，看有没有人写过原因和修法。搜得到才算数，搜不到就只是一项情绪安慰。</p>
+<h3>招人容易：量的是未来的供给</h3>
+<p>「这个栈好招人」衡量的是招聘市场的供给，不是「现在这个团队里有几个人能修」。它在这把尺子上对应的是「第二位能修的人」那一项——这是可修性的重要部分，但它是未来时。眼下你被叫醒的时候，招人容易帮不上忙。</p>
+<p>量法：<strong>对当下的定位时间无效，对长期的接手能力有效</strong>。要问的是「现在团队里除我之外，第二个人是谁、他多久能接手」，而不是招聘网站上挂了多少个岗位。</p>
+<h3>老板喜欢：量的是决策成本</h3>
+<p>老板偏好能换来预算、人手、培训资源，这些会间接改善可修性。但它本身不是技术维度，不该进评分表，应该当约束条件。真正危险的是另一种情况：因为它被喜欢，体检环节被整个跳过——那时代价不在老板身上，在值班的人身上。</p>
+<p>量法：<strong>不进尺子，进约束</strong>。可以写「必须用 X」，那就把 X 放进尺子里量，别让它绕过尺子。</p>
+<h3>demo 跑得漂亮：量的恰好是相反工况</h3>
+<p>demo 的条件是：有人在旁边、数据是准备好的、网络是通的、只走成功路径。它展示的是「一切正常时它有多顺」，而故障排查问的是「一切不正常时它有多好查」。更麻烦的是，demo 越顺滑，越容易让人忘记问失败路径——演示的人不会主动演「数据库挂了会怎样」。</p>
+<p>量法：<strong>零，甚至是负数</strong>。它应该从加分项变成待补项：demo 之后补一次故障演练，再打分。</p>
+<p>把六种理由放到同一张表里，位置就清楚了：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">选型理由</th>
+<th style="text-align: left;">它真正量到的东西</th>
+<th style="text-align: left;">在尺子上的位置</th>
+<th style="text-align: left;">量完怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">star 数</td>
+<td style="text-align: left;">关注度、早期采用者规模</td>
+<td style="text-align: left;">接近 0，略作用于定位</td>
+<td style="text-align: left;">只做活跃度门槛</td>
+</tr>
+<tr>
+<td style="text-align: left;">benchmark 吞吐</td>
+<td style="text-align: left;">无故障、理想负载下的峰值</td>
+<td style="text-align: left;">几乎为 0</td>
+<td style="text-align: left;">可修性打平后破平局</td>
+</tr>
+<tr>
+<td style="text-align: left;">社区活跃度</td>
+<td style="text-align: left;">别人的修复与响应速度</td>
+<td style="text-align: left;">间接作用于定位时间</td>
+<td style="text-align: left;">用真实报错关键词去搜，搜到才算</td>
+</tr>
+<tr>
+<td style="text-align: left;">招人容易</td>
+<td style="text-align: left;">未来的人力供给</td>
+<td style="text-align: left;">作用于「第二位能修的人」</td>
+<td style="text-align: left;">问现有第二人是谁，不问岗位数</td>
+</tr>
+<tr>
+<td style="text-align: left;">老板喜欢</td>
+<td style="text-align: left;">决策成本与资源</td>
+<td style="text-align: left;">尺子外，属约束</td>
+<td style="text-align: left;">写进约束，不绕过体检</td>
+</tr>
+<tr>
+<td style="text-align: left;">demo 跑得漂亮</td>
+<td style="text-align: left;">最优路径上的表现</td>
+<td style="text-align: left;">0，甚至为负</td>
+<td style="text-align: left;">改成待补的故障演练</td>
+</tr>
+</tbody>
+</table>
+<h2>重排之后，座次会怎么变</h2>
+<p>举三个假设的候选，数字是为了说明排序机制，不是任何真实产品的测评：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">候选</th>
+<th style="text-align: left;">峰值表现</th>
+<th style="text-align: center;">定位时间</th>
+<th style="text-align: center;">止血手段</th>
+<th style="text-align: center;">回滚路径</th>
+<th style="text-align: center;">可修性（乘积）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">甲</td>
+<td style="text-align: left;">最高</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">乙</td>
+<td style="text-align: left;">中等</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">12</td>
+</tr>
+<tr>
+<td style="text-align: left;">丙</td>
+<td style="text-align: left;">最低</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">18</td>
+</tr>
+</tbody>
+</table>
+<p>按峰值排，座次是甲、乙、丙；按可修性排，变成丙、乙、甲。甲的问题是三项都只有 1 分：能定位但要逐层排除，能止血但要发版，能回滚但要改表结构。它每一样都「能做」，只是每一样都要花凌晨最缺的时间。丙的峰值最低，但报错直接指到组件、一个人拨个开关就能降级、一条命令能退回上一版——它把三个最贵的动作都做便宜了。</p>
+<p>这个重排不意味着「永远选丙」。如果业务是离线批处理，晚半小时恢复没人受影响，那么峰值可能真的更重要；如果一次故障的代价是分钟级的真金白银，可修性的权重就压倒一切。尺子不是替你决定，是把「你愿意用多少恢复时间换多少峰值」这件事摆到桌面上。</p>
+<h2>为什么峰值在半夜不起作用</h2>
+<h3>压力下，人能调用的只有做过的那几遍</h3>
+<p>凌晨的状态和白天不一样：刚被叫醒，注意力更窄，能同时握住的信息更少，判断更依赖已经形成的手感。白天你会说「我查一下文档」，凌晨你只会做「上次出这个错我是怎么弄的」。这不是能力问题，是条件问题——所以选型时该问的，不是「这个技术最强的时候有多强」，而是「上一次它出问题，修的人走了哪条路，那条路现在还在不在」。</p>
+<h3>文档在故障时是有成本的</h3>
+<p>文档写得全，当然是好事。但「文档在」和「文档在手边」是两回事：要登录、要过二次验证、要在几十页里找到那一节，每一步都在消耗凌晨最稀缺的那点注意力。真正能在故障里用的知识，是告警消息里直接带的那个链接、是终端里一条能跑的诊断命令、是 runbook 第一屏那五行字。</p>
+<h3>故障问的是恢复时间，不是峰值</h3>
+<p>Google SRE 的书里写得很直白：值班工程师收到告警后要做的第一件事是 triage——判断问题出在哪、往哪个方向处理；面向用户的系统，典型的响应时间是 5 分钟量级。这里的时间尺度是分钟，不是季度压测报告里的吞吐曲线。</p>
+<p>DORA 的交付性能指标里也有一项叫 <strong>failed deployment recovery time</strong>，定义是「从一次失败、需要立即介入的部署中恢复所需的时间」。注意它量的是「恢复」，而且起点是「部署失败」——它从一开始就承认：系统会坏，指标该量的是坏了以后多久回来。</p>
+<p>这两个出处说的是同一件事：<strong>可靠性的后半场，靠的是恢复路径，不是峰值能力。</strong></p>
+<h2>代价落在谁身上</h2>
+<h3>值班的人先付</h3>
+<p>选型时省下的那点评估时间，会变成未来每一次故障里多出来的定位步骤。每一步都要值班的人在凌晨的困劲里走一遍：多登一个页面、多试一条命令、多等一次发版。Google SRE 那章里还有一句话：值班期间，分页告警优先于几乎所有其他工作，包括项目工作。换句话说，值班的人的时间是被告警随时征用的，你让他多走两步，他付出的不是两步，是两次被征用。</p>
+<h3>选型的人只付了白天的一小时</h3>
+<p>做决定的人通常在白天、在会议室里、在 demo 演示之后拍板。他付出的成本是那一小时；可修性的账单则寄给另一个人——可能是半年后入职的值班同事，也可能根本不在选型会上。这就是为什么「可修性」在选型时容易被低估：付款人和签字人不是同一个。</p>
+<p>站上写过<a href="/blog/posts/handoverability-is-a-technical-metric.html">可交接性</a>，问的是白天能不能交给别人；这里问的是凌晨能不能交回给自己。两件事的共同点是：都要求你把「只有自己知道」的那部分，提前变成别人也能走的路。备份也是同理——没演练过的备份，只是一堆还在的字节。</p>
+<h3>别把可修性读成「只用最熟的」</h3>
+<p>这是最容易被误读的地方。可修性不等于熟悉度：一个团队可以把一个陌生的新技术变得可修——补上开关、写回滚脚本、把日志接到告警消息里、让第二个人演练一遍。反过来，一个很熟的老技术也可能完全不可修：没有降级开关、回滚要停机、日志散在四台机器上。</p>
+<p>所以「半夜被叫醒时你最会修的那个」不是「你用得最久的那个」，而是「你为它准备过退路的那个」。熟悉只是起点，退路才是可测量、可补上的东西。</p>
+<h2>选型时把可修性量出来</h2>
+<h3>五个问句</h3>
+<p>不用做评分表，先问这五句，每一句都要求对方给出一个具体的答案：</p>
+<ol>
+<li><strong>「把这个组件弄挂，我怎么知道是哪一层？」</strong> 让对方在预发环境里真的弄挂一次，记录从告警到定位用了多久、看了哪几个地方。</li>
+<li><strong>「不改代码，我能不能先让用户恢复？」</strong> 有没有开关、降级路径、限流阀，谁有权按，按了以后影响哪些功能。</li>
+<li><strong>「回滚到上一个版本要几步，谁做，多久？」</strong> 真做一次回滚演练并计时，别听「理论上可以」。</li>
+<li><strong>「除我之外，第二个人是谁？」</strong> 要一个名字，不要「团队里大家都会」；再问这个人有没有亲手回滚过一次。</li>
+<li><strong>「日志贴在哪？出问题时我在哪个页面看？」</strong> 让他在文档第一屏写出来，并把链接放进告警消息模板里。</li>
+</ol>
+<h3>一次三十分钟的预演</h3>
+<p>如果只有半小时做评估，最值的用法不是再跑一轮 benchmark，而是在预发环境里做一次故障预演：把候选组件杀掉、把下游断掉、或者把磁盘填满，然后掐表走完三步——定位用了多久、能不能不修代码先止血、回滚用了几分钟。把三个数字填进那把尺子，比看十页特性表都直接。</p>
+<p>预演里暴露出来的东西，往往就是选型会上没人问的问题：告警会不会发、发出来写没写清楚、日志默认存在哪、回滚脚本有没有人跑过。</p>
+<h3>留三条退路</h3>
+<p>选型定下来之后，把这三样当成上线的前置条件，而不是「以后有空再补」：</p>
+<p><strong>回滚观察窗。</strong> 发布后保留一个观察窗口，窗口内旧版本保持可回，数据改动尽量向前兼容（先加列、不删列，别在同一次发布里做不可逆的迁移）。窗口内不回滚，再继续往下走。这个窗口多长按业务定，但要写进发布清单，不能靠记性。</p>
+<p><strong>第二位能修的人。</strong> 把名字写下来，定期轮换。至少保证有两个人亲手跑过一次回滚演练——不是看过文档，是亲手跑过。一个人会修的系统，可修性等于这个人的在职时间。</p>
+<p><strong>日志放在第一屏。</strong> 出问题先看哪里、搜什么关键词、告警从哪条链接点进去，写进 runbook 的第一屏；告警消息里直接带上这个链接。别把「找日志入口」做成故障排查的第一步。</p>
+<h2>把尺子放在评审桌上</h2>
+<p>下次选型会，特性对比表照做，benchmark 照跑，star 数照看。只是在它们后面加一列：定位时间、止血手段、回滚路径，各记几分，谁答不上来谁去补一次预演。乘起来那个数，不会比峰值更漂亮，但它更接近你凌晨三点真正会经历的那个时刻。</p>
+<p>峰值决定这个技术跑得有多快，可修性决定你被叫醒以后多久能回去睡。选那个你半夜最会修的，或者说，选那个你愿意为它提前准备退路的。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="handoverability-is-a-technical-metric.html">
+            <div class="related-post-card-title">只有你能跑通的那套，等于没跑通：可交接性是个技术指标</div>
+            <div class="related-post-card-tags"><span>可交接性</span><span>运维</span><span>文档</span></div>
+          </a>
+          <a class="related-post-card" href="configs-that-outlived-their-reason.html">
+            <div class="related-post-card-title">换机砍掉的那一半配置，本来就不该存在</div>
+            <div class="related-post-card-tags"><span>迁移</span><span>配置管理</span><span>技术判断</span></div>
+          </a>
+          <a class="related-post-card" href="a-lock-file-outlives-its-process.html">
+            <div class="related-post-card-title">锁文件不跟着进程走：进程崩溃后留下的那把锁，没人会来解开</div>
+            <div class="related-post-card-tags"><span>Unix</span><span>并发</span><span>文件锁</span></div>
+          </a>
+          <a class="related-post-card" href="backup-is-not-a-copy-without-a-drill.html">
+            <div class="related-post-card-title">备份不是副本：没做过恢复演练的那份，只是一堆还在的字节</div>
+            <div class="related-post-card-tags"><span>备份</span><span>容灾</span><span>运维</span></div>
+          </a>
+          <a class="related-post-card" href="choosing-and-running-a-vps.html">
+            <div class="related-post-card-title">主流 VPS 的选择和使用</div>
+            <div class="related-post-card-tags"><span>VPS</span><span>DevOps</span><span>运维</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>📜</span>
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>技术选型选的不是最强的，是半夜被叫醒时你最会修的那个</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html">https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="ai-permissions-like-a-new-hire.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">给 AI 的权限，按新同事入职第一天发</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📅</span> 发布日期</span><span class="post-info-stat-value">2026-12-19</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">⏱️</span> 阅读时间</span><span class="post-info-stat-value">14 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📝</span> 文章字数</span><span class="post-info-stat-value">4529 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">📊</span> 章节数</span><span class="post-info-stat-value">8 节 · 20 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label"><span aria-hidden="true">💻</span> 代码块</span><span class="post-info-stat-value">0 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=%E6%8A%80%E6%9C%AF%E9%80%89%E5%9E%8B" class="post-info-link"># 技术选型</a>
+          <a href="../../blog/index.html?tag=%E5%8F%AF%E7%BB%B4%E6%8A%A4%E6%80%A7" class="post-info-link"># 可维护性</a>
+          <a href="../../blog/index.html?tag=%E8%BF%90%E7%BB%B4" class="post-info-link"># 运维</a>
+          <a href="../../blog/index.html?tag=%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D" class="post-info-link"># 故障恢复</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=5d8a6a1796" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

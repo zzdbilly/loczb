@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>技术选型选的不是最强的，是半夜被叫醒时你最会修的那个</title>
+      <link>https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html</guid>
+      <description>峰值能力在白天比较，可修性在凌晨兑现。给选型一把能问出口的尺子：定位时间 × 止血手段 × 回滚路径，再拿六种常见理由逐个量一遍。</description>
+      <category>思考</category>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>给 AI 的权限，按新同事入职第一天发</title>
       <link>https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/ai-permissions-like-a-new-hire.html</guid>
@@ -157,14 +165,6 @@
       <description>检查写了什么不重要，失败时会发生什么才重要。退出码才是检查的嘴，四档强度决定它说的是哪一种话。</description>
       <category>系统编程</category>
       <pubDate>Tue, 17 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>穷尽性只在同一个编译单元里成立：跨模块加分支，你的 when 不会红</title>
-      <link>https://709527.xyz/blog/posts/exhaustiveness-is-scoped-to-a-compilation-unit.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/exhaustiveness-is-scoped-to-a-compilation-unit.html</guid>
-      <description>when 的穷尽性只在你编译它的那一刻成立：消费者不重编译，库新增的子类型就落进 else，或者在运行时抛异常。</description>
-      <category>Kotlin</category>
-      <pubDate>Mon, 16 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

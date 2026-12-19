@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "choose-what-you-can-fix-at-3am",
+      "title": "技术选型选的不是最强的，是半夜被叫醒时你最会修的那个",
+      "date": "2026-12-19",
+      "dateTime": "2026-12-19 20:46:26",
+      "category": "思考",
+      "tags": [
+        "技术选型",
+        "可维护性",
+        "运维",
+        "故障恢复"
+      ],
+      "readTime": 14,
+      "url": "blog/posts/choose-what-you-can-fix-at-3am.html"
+    },
+    {
       "slug": "ai-permissions-like-a-new-hire",
       "title": "给 AI 的权限，按新同事入职第一天发",
       "date": "2026-12-18",
@@ -2483,9 +2498,9 @@
     "安全"
   ],
   "stats": {
-    "totalPosts": 160,
-    "totalTags": 396,
-    "latestDate": "2026-12-18",
+    "totalPosts": 161,
+    "totalTags": 399,
+    "latestDate": "2026-12-19",
     "oldestDate": "2026-02-15"
   }
 }
