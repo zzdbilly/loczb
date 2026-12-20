@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "pr-size-is-risk-transfer",
+      "title": "1000 行的 PR 不算勤奋，是把风险转给评审者",
+      "date": "2026-12-20",
+      "dateTime": "2026-12-20 20:20:00",
+      "category": "开发",
+      "tags": [
+        "代码评审",
+        "PR",
+        "工程实践",
+        "团队协作"
+      ],
+      "readTime": 14,
+      "url": "blog/posts/pr-size-is-risk-transfer.html"
+    },
+    {
       "slug": "choose-what-you-can-fix-at-3am",
       "title": "技术选型选的不是最强的，是半夜被叫醒时你最会修的那个",
       "date": "2026-12-19",
@@ -2486,21 +2501,21 @@
     }
   ],
   "categories": [
+    "开发",
     "思考",
     "系统编程",
     "数据库",
     "AI",
     "DevOps",
     "Android",
-    "开发",
     "前端",
     "Kotlin",
     "安全"
   ],
   "stats": {
-    "totalPosts": 161,
-    "totalTags": 399,
-    "latestDate": "2026-12-19",
+    "totalPosts": 162,
+    "totalTags": 401,
+    "latestDate": "2026-12-20",
     "oldestDate": "2026-02-15"
   }
 }

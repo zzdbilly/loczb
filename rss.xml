@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>1000 行的 PR 不算勤奋，是把风险转给评审者</title>
+      <link>https://709527.xyz/blog/posts/pr-size-is-risk-transfer.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/pr-size-is-risk-transfer.html</guid>
+      <description>把评审成本写成三个乘数：上下文重建 × 文件数、逐行阅读 × 行数、讨论收敛 × 问题数。Google 的工程实践给了上下两个刻度，这篇文章把刻度接成可执行的拆分判据与做法。</description>
+      <category>开发</category>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>技术选型选的不是最强的，是半夜被叫醒时你最会修的那个</title>
       <link>https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/choose-what-you-can-fix-at-3am.html</guid>
@@ -157,14 +165,6 @@
       <description>suspend 回答的是「会不会挂起」，不是「跑在哪个线程」。把两个决定混成一个，就会写出标了 suspend 仍然占满主线程的代码。</description>
       <category>Kotlin</category>
       <pubDate>Wed, 18 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>不会让流水线变红的检查，只是注释</title>
-      <link>https://709527.xyz/blog/posts/a-check-that-cannot-fail-is-a-comment.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/a-check-that-cannot-fail-is-a-comment.html</guid>
-      <description>检查写了什么不重要，失败时会发生什么才重要。退出码才是检查的嘴，四档强度决定它说的是哪一种话。</description>
-      <category>系统编程</category>
-      <pubDate>Tue, 17 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>
