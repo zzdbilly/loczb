@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退</title>
+      <link>https://709527.xyz/blog/posts/expand-contract-schema-migration.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/expand-contract-schema-migration.html</guid>
+      <description>把一次拆列做成 expand 与 contract 两次发布：每个站点都问「此刻回滚代码会怎样、数据在什么状态」，并补齐回填、双写、切读、加约束与删列的锁和恢复路径。</description>
+      <category>DevOps</category>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>1000 行的 PR 不算勤奋，是把风险转给评审者</title>
       <link>https://709527.xyz/blog/posts/pr-size-is-risk-transfer.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/pr-size-is-risk-transfer.html</guid>
@@ -157,14 +165,6 @@
       <description>日更真正固定的不是产出，而是截止时间；四项支出里只有收尾有硬期限，于是先被压掉的总是素材和查证。</description>
       <category>思考</category>
       <pubDate>Thu, 19 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>suspend 不切线程：你以为的后台，只是换了个队列在等</title>
-      <link>https://709527.xyz/blog/posts/suspend-does-not-switch-threads.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/suspend-does-not-switch-threads.html</guid>
-      <description>suspend 回答的是「会不会挂起」，不是「跑在哪个线程」。把两个决定混成一个，就会写出标了 suspend 仍然占满主线程的代码。</description>
-      <category>Kotlin</category>
-      <pubDate>Wed, 18 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

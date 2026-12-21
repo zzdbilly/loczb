@@ -140,7 +140,7 @@
               <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
               </svg>
-              <input type="text" id="home-search-input" placeholder="即时检索 162 篇博文、专栏与项目..." autocomplete="off" aria-label="站内搜索：检索博文、专栏与项目">
+              <input type="text" id="home-search-input" placeholder="即时检索 163 篇博文、专栏与项目..." autocomplete="off" aria-label="站内搜索：检索博文、专栏与项目">
               <kbd class="search-kbd" id="search-kbd-badge">⌘K</kbd>
             </div>
             <div id="home-search-results" class="blog-search-results hero-search-dropdown"></div>
@@ -165,14 +165,14 @@
         <aside class="hero-panel animate-on-scroll" aria-label="站点内容概览">
           <div class="hero-panel-head">
             <span class="hero-panel-title">Archive // 内容分布</span>
-            <span class="hero-panel-meta">更新于 <!-- HERO_LATEST_DATE -->2026-12-20<!-- /HERO_LATEST_DATE --></span>
+            <span class="hero-panel-meta">更新于 <!-- HERO_LATEST_DATE -->2026-12-21<!-- /HERO_LATEST_DATE --></span>
           </div>
           <!-- HERO_STATS_START -->
           <div class="hero-stat-row"><span class="hero-stat-label">思考</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:100%"></span></span><span class="hero-stat-count">45</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">AI</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:47%"></span></span><span class="hero-stat-count">21</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">Android</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:42%"></span></span><span class="hero-stat-count">19</span></div>
+          <div class="hero-stat-row"><span class="hero-stat-label">DevOps</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:31%"></span></span><span class="hero-stat-count">14</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">前端</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:31%"></span></span><span class="hero-stat-count">14</span></div>
-          <div class="hero-stat-row"><span class="hero-stat-label">DevOps</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:29%"></span></span><span class="hero-stat-count">13</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">开发</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:27%"></span></span><span class="hero-stat-count">12</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">Kotlin</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:24%"></span></span><span class="hero-stat-count">11</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">数据库</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:24%"></span></span><span class="hero-stat-count">11</span></div>
@@ -190,7 +190,7 @@
             </a>
           </div>
           <a class="hero-panel-foot" href="blog/index.html">
-            <span>浏览全部 <!-- POSTS_COUNT -->162<!-- /POSTS_COUNT --> 篇文章</span>
+            <span>浏览全部 <!-- POSTS_COUNT -->163<!-- /POSTS_COUNT --> 篇文章</span>
             <span aria-hidden="true">→</span>
           </a>
         </aside>
@@ -212,26 +212,45 @@
         <article class="blog-card-featured animate-on-scroll" id="home-featured-post" style="display: block;">
           <div class="blog-card-header">
             <div class="blog-card-meta">
+              <span class="blog-date">2026-12-21</span>
+              <span>·</span>
+              <span class="blog-read-time">16 min</span>
+            </div>
+            <span class="blog-list-tag">DevOps</span>
+          </div>
+          <h3 class="blog-card-title">
+            <a href="blog/posts/expand-contract-schema-migration.html">发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退</a>
+          </h3>
+          <p class="blog-card-excerpt">把一次拆列做成 expand 与 contract 两次发布：每个站点都问「此刻回滚代码会怎样、数据在什么状态」，并补齐回填、双写、切读、加约束与删列的锁和恢复路径。...</p>
+          <div class="blog-card-tags">
+            <span class="tech-tag">数据库迁移</span>
+            <span class="tech-tag">PostgreSQL</span>
+            <span class="tech-tag">发布</span>
+            <span class="tech-tag">回滚</span>
+          </div>
+        </article>
+        
+        <!-- 最新文章列表 -->
+                <div class="blog-list">
+        <article class="blog-mini-card animate-on-scroll" data-category="开发" data-page="1">
+          <div class="blog-mini-card-header">
+            <div class="blog-list-meta">
               <span class="blog-date">2026-12-20</span>
               <span>·</span>
               <span class="blog-read-time">14 min</span>
             </div>
             <span class="blog-list-tag">开发</span>
           </div>
-          <h3 class="blog-card-title">
+          <h3 class="blog-mini-card-title">
             <a href="blog/posts/pr-size-is-risk-transfer.html">1000 行的 PR 不算勤奋，是把风险转给评审者</a>
           </h3>
-          <p class="blog-card-excerpt">把评审成本写成三个乘数：上下文重建 × 文件数、逐行阅读 × 行数、讨论收敛 × 问题数。Google 的工程实践给了上下两个刻度，这篇文章把刻度接成可执行的拆分判据与做法。...</p>
-          <div class="blog-card-tags">
+          <p class="blog-mini-card-excerpt">把评审成本写成三个乘数：上下文重建 × 文件数、逐行阅读 × 行数、讨论收敛 × 问题数。Google 的工程实践给了上下两个刻度，这篇文章把刻度接成可执行的拆分判据与做法。</p>
+          <div class="blog-mini-card-tags">
             <span class="tech-tag">代码评审</span>
             <span class="tech-tag">PR</span>
             <span class="tech-tag">工程实践</span>
-            <span class="tech-tag">团队协作</span>
           </div>
         </article>
-        
-        <!-- 最新文章列表 -->
-                <div class="blog-list">
         <article class="blog-mini-card animate-on-scroll" data-category="思考" data-page="1">
           <div class="blog-mini-card-header">
             <div class="blog-list-meta">
@@ -251,31 +270,12 @@
             <span class="tech-tag">运维</span>
           </div>
         </article>
-        <article class="blog-mini-card animate-on-scroll" data-category="思考" data-page="1">
-          <div class="blog-mini-card-header">
-            <div class="blog-list-meta">
-              <span class="blog-date">2026-12-18</span>
-              <span>·</span>
-              <span class="blog-read-time">15 min</span>
-            </div>
-            <span class="blog-list-tag">思考</span>
-          </div>
-          <h3 class="blog-mini-card-title">
-            <a href="blog/posts/ai-permissions-like-a-new-hire.html">给 AI 的权限，按新同事入职第一天发</a>
-          </h3>
-          <p class="blog-mini-card-excerpt">新同事第一天：签字、按岗、试用期、审计、离职回收、责任到人。同一家公司给 AI 接权限，常常只有一把不过期的 key。六件事并排放一遍，差在哪，怎么补。</p>
-          <div class="blog-mini-card-tags">
-            <span class="tech-tag">AI</span>
-            <span class="tech-tag">Agent</span>
-            <span class="tech-tag">权限</span>
-          </div>
-        </article>
         </div>
         <!-- /最新文章列表 --></div>
 
       <div class="blog-view-all" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
         <a href="blog/index.html" class="btn btn-secondary">
-          浏览全部文章 (<!-- POSTS_COUNT -->162<!-- /POSTS_COUNT --> 篇)
+          浏览全部文章 (<!-- POSTS_COUNT -->163<!-- /POSTS_COUNT --> 篇)
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
@@ -319,7 +319,7 @@
               </div>
               <div class="terminal-line">
                 <span class="terminal-prompt">➜</span>
-                <span class="terminal-text"><span class="terminal-highlight">live_pulse</span> — 🟢 <!-- POSTS_COUNT -->162<!-- /POSTS_COUNT --> 篇博文 · 6 大专栏 · 原生 Android / 系统架构 / 端侧 AI 实战</span>
+                <span class="terminal-text"><span class="terminal-highlight">live_pulse</span> — 🟢 <!-- POSTS_COUNT -->163<!-- /POSTS_COUNT --> 篇博文 · 6 大专栏 · 原生 Android / 系统架构 / 端侧 AI 实战</span>
               </div>
             </div>
           </div>
@@ -427,7 +427,7 @@
           
           <div class="bento-metrics-grid">
             <div class="bento-metric-item">
-              <div class="bento-metric-num"><!-- POSTS_COUNT -->162<!-- /POSTS_COUNT --></div>
+              <div class="bento-metric-num"><!-- POSTS_COUNT -->163<!-- /POSTS_COUNT --></div>
               <div class="bento-metric-title">篇技术与思考博文</div>
             </div>
             <div class="bento-metric-item">
@@ -439,7 +439,7 @@
               <div class="bento-metric-title">年移动端研发沉淀</div>
             </div>
             <div class="bento-metric-item">
-              <div class="bento-metric-num"><!-- TAGS_COUNT -->401<!-- /TAGS_COUNT -->+</div>
+              <div class="bento-metric-num"><!-- TAGS_COUNT -->403<!-- /TAGS_COUNT -->+</div>
               <div class="bento-metric-title">个细分技术与思考标签</div>
             </div>
           </div>
