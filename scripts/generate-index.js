@@ -26,10 +26,10 @@ const BASE_URL = 'https://709527.xyz';
 // 值是这几个页面真实的内容最后变更日；主页面内容改动时同步更新这一行
 // （与 style.css `?v=` bump 同一套纪律）。
 const MAIN_PAGE_LASTMOD = {
-  '/': '2026-09-27',
-  '/blog/': '2026-09-27',
-  '/projects/': '2026-09-27',
-  '/about/': '2026-09-27',
+  '/': '2026-12-21',
+  '/blog/': '2026-12-21',
+  '/projects/': '2026-12-21',
+  '/about/': '2026-12-21',
 };
 
 // 无变化不落盘：字节级比对，内容相同则跳过写盘。
@@ -86,7 +86,7 @@ const posts = files.map(file => {
   const titleMatch = content.match(/<title>([^<]+)<\/title>/);
   const title = titleMatch ? titleMatch[1].replace(/ \| 张小猛 - loczb$/, '') : '';
 
-  const dateMatch = content.match(/<span>📅 (\d{4}-\d{1,2}-\d{1,2})(?:\s+(\d{1,2}:\d{1,2}:\d{1,2}))?<\/span>/);
+  const dateMatch = content.match(/<span class="meta-item">(?:📅\s*)?(\d{4}-\d{1,2}-\d{1,2})(?:\s+(\d{1,2}:\d{1,2}:\d{1,2}))?<\/span>/) || content.match(/<span>📅 (\d{4}-\d{1,2}-\d{1,2})(?:\s+(\d{1,2}:\d{1,2}:\d{1,2}))?<\/span>/);
   let date = dateMatch ? dateMatch[1] : '';
   let dateTime = dateMatch ? dateMatch[1] + (dateMatch[2] ? ' ' + dateMatch[2] : '') : '';
   if (date) {
@@ -242,6 +242,9 @@ function syncPostCount(html) {
   // 搜索框 placeholder 属性里不能放注释锚点（会原样显示），单独按数字同步
   html = html.replace(/(placeholder="即时检索 )\d+( 篇博文)/g,
     `$1${posts.length}$2`);
+  // 标签数量锚点（首页 bento 指标卡）
+  html = html.replace(/<!-- TAGS_COUNT -->[\s\S]*?<!-- \/TAGS_COUNT -->/g,
+    `<!-- TAGS_COUNT -->${Object.keys(tagCounts).length}<!-- /TAGS_COUNT -->`);
   return html;
 }
 
@@ -270,9 +273,9 @@ function renderListCard(p, pageNo) {
           <div>
             <div class="blog-list-header">
               <div class="blog-list-meta">
-                <span class="blog-date">📅 ${escapeHtml(p.date)}</span>
+                <span class="blog-date">${escapeHtml(p.date)}</span>
                 <span>·</span>
-                <span class="blog-read-time">⏱️ ${p.readTime} min</span>
+                <span class="blog-read-time">${p.readTime} min</span>
               </div>
               <span class="blog-list-tag">${escapeHtml(p.category)}</span>
             </div>
@@ -455,6 +458,27 @@ function rebuildBlogIndex() {
 // Phase 4: 更新 index.html 首页
 // ═══════════════════════════════════════════════
 
+// 首页 Hero 右侧数据面板（OpenKodo 式数据卡）：分类分布条形图 + 最新更新日期。
+// 每次重建自动刷新，避免手工写死数字随发文漂移。
+function renderHeroStats(html) {
+  const counts = {};
+  posts.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const max = top.length ? top[0][1] : 1;
+  const rows = top.map(([cat, n]) => {
+    const pct = Math.round((n / max) * 100);
+    return `          <div class="hero-stat-row"><span class="hero-stat-label">${escapeHtml(cat)}</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:${pct}%"></span></span><span class="hero-stat-count">${n}</span></div>`;
+  }).join('\n');
+  if (/<!-- HERO_STATS_START -->[\s\S]*?<!-- HERO_STATS_END -->/.test(html)) {
+    html = html.replace(/<!-- HERO_STATS_START -->[\s\S]*?<!-- HERO_STATS_END -->/,
+      `<!-- HERO_STATS_START -->\n${rows}\n          <!-- HERO_STATS_END -->`);
+  }
+  const latest = posts[0] ? posts[0].date : '';
+  html = html.replace(/<!-- HERO_LATEST_DATE -->[\s\S]*?<!-- \/HERO_LATEST_DATE -->/,
+    `<!-- HERO_LATEST_DATE -->${latest}<!-- /HERO_LATEST_DATE -->`);
+  return html;
+}
+
 function rebuildHomePage() {
   if (!fs.existsSync(HOME_INDEX)) {
     console.log('⚠️  index.html 不存在，跳过');
@@ -525,6 +549,9 @@ function rebuildHomePage() {
       html = html.replace(blogListPattern, `$1\n${listItems}\n        $2`);
     }
   }
+
+  // 首页 Hero 数据面板（分类分布 + 最新更新日期）
+  html = renderHeroStats(html);
 
   // 数量同步：替换 <!-- POSTS_COUNT --> 锚点
   html = syncPostCount(html);

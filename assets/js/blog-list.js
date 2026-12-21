@@ -107,9 +107,9 @@
       '          <div>\n' +
       '            <div class="blog-list-header">\n' +
       '              <div class="blog-list-meta">\n' +
-      '                <span class="blog-date">📅 ' + esc(post.date || '') + '</span>\n' +
+      '                <span class="blog-date">' + esc(post.date || '') + '</span>\n' +
       '                <span>·</span>\n' +
-      '                <span class="blog-read-time">⏱️ ' + esc(post.readTime || 5) + ' min</span>\n' +
+      '                <span class="blog-read-time">' + esc(post.readTime || 5) + ' min</span>\n' +
       '              </div>\n' +
       '              <span class="blog-list-tag">' + esc(post.category || '') + '</span>\n' +
       '            </div>\n' +
