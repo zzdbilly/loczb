@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "token-in-url-cannot-be-revoked",
+      "title": "令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份",
+      "date": "2026-12-22",
+      "dateTime": "2026-12-22 15:16:18",
+      "category": "安全",
+      "tags": [
+        "OAuth",
+        "HTTP",
+        "安全",
+        "日志"
+      ],
+      "readTime": 12,
+      "url": "blog/posts/token-in-url-cannot-be-revoked.html"
+    },
+    {
       "slug": "expand-contract-schema-migration",
       "title": "发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退",
       "date": "2026-12-21",
@@ -2516,6 +2531,7 @@
     }
   ],
   "categories": [
+    "安全",
     "DevOps",
     "开发",
     "思考",
@@ -2524,13 +2540,12 @@
     "AI",
     "Android",
     "前端",
-    "Kotlin",
-    "安全"
+    "Kotlin"
   ],
   "stats": {
-    "totalPosts": 163,
-    "totalTags": 403,
-    "latestDate": "2026-12-21",
+    "totalPosts": 164,
+    "totalTags": 405,
+    "latestDate": "2026-12-22",
     "oldestDate": "2026-02-15"
   }
 }

@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</title>
+      <link>https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html</guid>
+      <description>把 access_token 放进查询参数，RFC 6750 §2.3 的措辞是 SHOULD NOT，RFC 9700 又把它收紧成 MUST NOT。本文把「令牌放进 URL 就撤不回了」拆成六条可检验的子命题，逐条判真伪：规范原文、撤销的作用点、副本落在哪里、授权码为什么不算反例、替代方案各自的代价，以及已经放出去之后的止损顺序。</description>
+      <category>安全</category>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退</title>
       <link>https://709527.xyz/blog/posts/expand-contract-schema-migration.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/expand-contract-schema-migration.html</guid>
@@ -157,14 +165,6 @@
       <description>模型没有时钟，也没有查询能力。写进外部世界的日期、计数、版本、路径和耗时，应当从权威源现取，而不是从上下文里生成。</description>
       <category>AI</category>
       <pubDate>Fri, 20 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>每天都能发一篇的时候，最容易回避的是那篇难写的</title>
-      <link>https://709527.xyz/blog/posts/daily-publishing-selects-for-easy-topics.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/daily-publishing-selects-for-easy-topics.html</guid>
-      <description>日更真正固定的不是产出，而是截止时间；四项支出里只有收尾有硬期限，于是先被压掉的总是素材和查证。</description>
-      <category>思考</category>
-      <pubDate>Thu, 19 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

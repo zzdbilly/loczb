@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份 | 张小猛 - loczb</title>
+    <meta name="description" content="把 access_token 放进查询参数，RFC 6750 §2.3 的措辞是 SHOULD NOT，RFC 9700 又把它收紧成 MUST NOT。本文把「令牌放进 URL 就撤不回了」拆成六条可检验的子命题，逐条判真伪：规范原文、撤销的作用点、副本落在哪里、授权码为什么不算反例、替代方案各自的代价，以及已经放出去之后的止损顺序。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份 | 张小猛 - loczb">
+    <meta property="og:description" content="把 access_token 放进查询参数，RFC 6750 §2.3 的措辞是 SHOULD NOT，RFC 9700 又把它收紧成 MUST NOT。本文把「令牌放进 URL 就撤不回了」拆成六条可检验的子命题，逐条判真伪：规范原文、撤销的作用点、副本落在哪里、授权码为什么不算反例、替代方案各自的代价，以及已经放出去之后的止损顺序。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份 | 张小猛 - loczb">
+    <meta name="twitter:description" content="把 access_token 放进查询参数，RFC 6750 §2.3 的措辞是 SHOULD NOT，RFC 9700 又把它收紧成 MUST NOT。本文把「令牌放进 URL 就撤不回了」拆成六条可检验的子命题，逐条判真伪：规范原文、撤销的作用点、副本落在哪里、授权码为什么不算反例、替代方案各自的代价，以及已经放出去之后的止损顺序。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份",
+      "description": "把 access_token 放进查询参数，RFC 6750 §2.3 的措辞是 SHOULD NOT，RFC 9700 又把它收紧成 MUST NOT。本文把「令牌放进 URL 就撤不回了」拆成六条可检验的子命题，逐条判真伪：规范原文、撤销的作用点、副本落在哪里、授权码为什么不算反例、替代方案各自的代价，以及已经放出去之后的止损顺序。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-22T15:16:18+08:00",
+      "dateModified": "2026-12-22T15:16:18+08:00",
+      "url": "https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html"
+      },
+      "keywords": "OAuth, HTTP, 安全, 日志",
+      "articleSection": "安全",
+      "timeRequired": "PT12M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2026-12-22 15:16:18</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">12 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">OAuth</span>
+          <span class="tag">HTTP</span>
+          <span class="tag">安全</span>
+          <span class="tag">日志</span>
+        </div>
+
+        
+
+        <h2>一句话拆成六道题</h2>
+<p>「令牌放进 URL 就撤不回了」这句话传播得很广，但它把三件不同的事压成了一件：规范到底怎么写、撤销在哪个环节生效、副本落在谁手里。三件事混在一起，结论就变成情绪；分开看，每一条都能自己查原文、自己推。</p>
+<p>以下每条都标一个判定：<strong>真</strong>、<strong>部分真</strong>、<strong>假</strong>。判定的依据是 RFC 原文加协议本身的机制，不是谁的经验之谈。文中引用协议原文的地方标〔文档〕，并写出文档编号与章节号，方便直接翻。</p>
+<p>先把六条子命题摆出来：</p>
+<ol>
+<li><strong>规范只说了 SHOULD NOT，而且给了例外。</strong> 那不是绝对禁令，原文附条件是「无法用请求头或请求体传输时」。</li>
+<li><strong>「撤不回」指的是副本，不是令牌本身。</strong> 令牌可以吊销；撤不回的是已经复制出去的那些字符串。</li>
+<li><strong>副本具体落在访问日志、边缘日志、代理缓存、Referer、浏览器历史里。</strong> 每一条都有前提和边界，不是一句「到处都漏」。</li>
+<li><strong>授权码也在 query 里，所以把令牌放 query 没问题。</strong> 这是最常见的反驳，答案是「设计」与「事故」的区别。</li>
+<li><strong>总有不方便设请求头的场景，所以 URL 是没办法的办法。</strong> 确实有这种场景，但每一种都有代价可算。</li>
+<li><strong>已经放出去了，清掉日志就行。</strong> 清日志通常做不到，能做的顺序是轮换、缩短有效期、审计。</li>
+</ol>
+<p>要先把 bearer 这个词说清楚，后面所有推论都从它的定义来：</p>
+<pre><code class="language-text">RFC 6750 §1.2  Terminology
+
+   Bearer Token
+      A security token with the property that any party in possession of
+      the token (a &quot;bearer&quot;) can use the token in any way that any other
+      party in possession of it can.  Using a bearer token does not
+      require a bearer to prove possession of cryptographic key material
+      (proof-of-possession).
+</code></pre>
+<p>〔文档〕RFC 6750 §1.2。</p>
+<p>「任何持有者都能用，且不需要证明持有」——这一句就是全部问题的源头。它意味着令牌一旦被复制，复制件和原件等价；也意味着安全目标不在「令牌被看见」本身，而在「谁还能拿到它」。</p>
+<hr />
+<h2>命题一：规范说的不是「禁止」，是「除非别无办法才用」</h2>
+<h3>§2.3 的原文：SHOULD NOT 附了例外条件</h3>
+<p>叫它「安全问题」并不准确，它首先是<strong>协议设计的取舍</strong>：把凭据放进 URI，等于把它交给了 URI 会经过的每一个环节。</p>
+<pre><code class="language-text">RFC 6750 §2.3  URI Query Parameter
+
+   Because of the security weaknesses associated with the URI method
+   (see Section 5), including the high likelihood that the URL
+   containing the access token will be logged, it SHOULD NOT be used
+   unless it is impossible to transport the access token in the
+   &quot;Authorization&quot; request header field or the HTTP request entity-body.
+   Resource servers MAY support this method.
+</code></pre>
+<p>〔文档〕RFC 6750 §2.3。</p>
+<p>注意两处措辞的精度。第一，它举的理由是「高概率会被写进日志」，这是对<strong>承载介质</strong>的判断，不是对某个具体攻击的判断；第二，它给的例外是「无法用 Authorization 头或请求体传输时」，属于<strong>能力约束</strong>，不是「嫌麻烦时」。</p>
+<p>同一节还有一段给客户端和服务端的缓存约束，本身也说明作者知道 URL 会被缓存层处理：</p>
+<pre><code class="language-text">RFC 6750 §2.3
+
+   Clients using the URI Query Parameter method SHOULD also send a
+   Cache-Control header containing the &quot;no-store&quot; option.  Server
+   success (2XX status) responses to these requests SHOULD contain a
+   Cache-Control header with the &quot;private&quot; option.
+</code></pre>
+<p>〔文档〕RFC 6750 §2.3。</p>
+<h3>§5.3 把它落成一条操作建议</h3>
+<p>安全考量一节的总结清单里，这条建议写得比 §2.3 更直白，把「为什么」也补全了：</p>
+<pre><code class="language-text">RFC 6750 §5.3  Summary of Recommendations
+
+   Don't pass bearer tokens in page URLs:  Bearer tokens SHOULD NOT be
+   passed in page URLs (for example, as query string parameters).
+   Instead, bearer tokens SHOULD be passed in HTTP message headers or
+   message bodies for which confidentiality measures are taken.
+   Browsers, web servers, and other software may not adequately
+   secure URLs in the browser history, web server logs, and other
+   data structures.  If bearer tokens are passed in page URLs,
+   attackers might be able to steal them from the history data, logs,
+   or other unsecured locations.
+</code></pre>
+<p>〔文档〕RFC 6750 §5.3。</p>
+<p>「may not adequately secure URLs in ... history, web server logs, and other data structures」——作者没有论证某个 CVE，而是指出一类结构性问题：<strong>URL 在设计上就是要被记录、被展示、被复制的字符串</strong>，日志和历史不是 bug，是功能。</p>
+<h3>RFC 9700 把 SHOULD NOT 收紧成了 MUST NOT</h3>
+<p>2025 年发布的 OAuth 2.0 Security Best Current Practice 更新了 6750 的建议，在「浏览器历史」一节的应对措施里，措辞从 SHOULD NOT 变成了 MUST NOT：</p>
+<pre><code class="language-text">RFC 9700 §4.3.2  Access Token in Browser History
+
+   An access token may end up in the browser history if a client or a
+   website that already has a token deliberately navigates to a page
+   like provider.com/get_user_profile?access_token=abcdef.  [RFC6750]
+   discourages this practice and advises transferring tokens via a
+   header, but in practice websites often pass access tokens in query
+   parameters.
+   ...
+   Countermeasures:
+   *  Clients MUST NOT pass access tokens in a URI query parameter in
+      the way described in Section 2.3 of [RFC6750].
+</code></pre>
+<p>〔文档〕RFC 9700 §4.3.2（BCP 240，2025 年 1 月）。</p>
+<p>这份文档同时更新 6749、6750、6819，说明写进 6750 时的「SHOULD NOT 加例外」在实践中没有拦住这种做法，只好升级为 MUST NOT；例外条件也被删掉了。</p>
+<h3>判定</h3>
+<p><strong>部分真。</strong> 6750 说的是 SHOULD NOT，且自带「除非无法设置请求头」的例外；把它复述成「RFC 禁止这样做」是不准确的。但 RFC 9700 已经把它升级为对客户端的 MUST NOT，今天再按「只是个建议」处理，就是拿 2012 年的措辞挡 2025 年的最佳实践。更值得记住的其实是 6750 给的理由：它担心的不是某一次攻击，而是 URL 这个载体天然会被复制。</p>
+<hr />
+<h2>命题二：「撤不回」撤的是副本，不是令牌</h2>
+<h3>撤销的作用点在验证方</h3>
+<p>先把机制摆清楚。资源服务器收到请求时，判断令牌是否有效只有两种实现路径。第一种是<strong>交互式</strong>的：拿令牌去查签发方、或者查自己的会话表。</p>
+<pre><code class="language-python"># 路径 A：引用型令牌 —— 每次请求都问一次「这张票还有效吗」
+def authenticate_reference(token: str):
+    row = db.fetch_one(
+        &quot;SELECT subject, scope, expires_at, revoked_at&quot;
+        &quot; FROM access_tokens WHERE token_hash = ?&quot;,
+        sha256(token),
+    )
+    if row is None or row.revoked_at is not None:
+        raise Unauthorized(&quot;invalid_token&quot;)
+    if row.expires_at &lt; now():
+        raise Unauthorized(&quot;invalid_token&quot;)
+    return Principal(row.subject, row.scope)
+</code></pre>
+<p>第二种是<strong>自包含</strong>的：令牌本身带着签名和声明，验证方只用公钥验签，不问任何人。</p>
+<pre><code class="language-python"># 路径 B：自包含令牌 —— 验签即通过，除非另外查一张吊销表
+def authenticate_jwt(token: str):
+    claims = verify_signature(token, public_key)   # 只看签名和 exp
+    if claims[&quot;exp&quot;] &lt; now():
+        raise Unauthorized(&quot;invalid_token&quot;)
+    # 到这一步就放行了；吊销列表是额外的一层，不是默认的一层
+    return Principal(claims[&quot;sub&quot;], claims[&quot;scope&quot;])
+</code></pre>
+<p>这两条路径决定了「撤销」这个词在系统里的<strong>落点</strong>：它落在验证方的一次判断上——查库、查黑名单、或者干脆不查。令牌本身没有被「收回」这个动作，它是服务器手里的一行状态。</p>
+<h3>副本为什么不经过验证方</h3>
+<p>令牌被吊销之后，签发方把那一行状态改成 <code>revoked_at = now()</code>。这一步对<strong>之后带着同一个字符串来请求的人</strong>生效——验证方查到了那一行，拒绝。</p>
+<p>但对已经存在于别处的副本，这一步什么也没做：</p>
+<pre><code class="language-text">令牌原件        验证方 -&gt; 查库 -&gt; 吊销后拒绝          ✅ 生效
+副本 1  访问日志 验证方 -&gt; 不再读取                   ❌ 没有变化
+副本 2  CDN 缓存 验证方 -&gt; 不再读取                   ❌ 没有变化
+副本 3  浏览器历史 验证方 -&gt; 不再读取                 ❌ 没有变化
+副本 4  截图/分享 验证方 -&gt; 不再读取                  ❌ 没有变化
+</code></pre>
+<p>副本之所以「撤不回」，不是因为它不能被删，而是因为<strong>它是一个静态字符串，不会主动来找验证方</strong>。它躺在日志文件里、缓存键里、浏览器的历史数据库里，等待某个拥有它的人把它拿出来用。而一旦被拿出来用，它会不会被拒绝，取决于<strong>那个</strong>验证方是否查了同一张吊销表。</p>
+<p>这就是为什么单靠撤销不够：一个系统里常有多个验证方——新版本服务、还没下线的旧实例、离线校验的批处理、把 JWT 放在边缘校验的网关。每个验证方各自决定查不查、缓存多久。签发方改了状态，不等于所有验证方同时改。</p>
+<h3>两种令牌实现的分野</h3>
+<p>把这个机制套回两种令牌，结论不一样：</p>
+<ul>
+<li><strong>引用型（不透明字符串）</strong>：令牌本身就是一把钥匙，验证方每次都要查状态。撤销天然存在，代价是每次请求多一次查询（通常加索引、或者用内存表 + 发布订阅）。</li>
+<li><strong>自包含（JWT 类）</strong>：令牌自带声明，验证方只验签。撤销天然<strong>不存在</strong>，想撤销就得额外加一张吊销表或短 TTL 的缓存黑名单，而一旦加了，就退回到「每次要查」的代价。</li>
+</ul>
+<p>顺带说一个常见误解：<strong>「有效期短」不是撤销</strong>。有效期内它一直有效；缩短 TTL 只能把窗口压小，不能把已经复制出去的副本作废。RFC 6750 §5.3 对短命令牌的定位也写得很清楚——它是「reduce the impact」（减轻影响），不是「prevent」（阻止）：</p>
+<pre><code class="language-text">RFC 6750 §5.3
+
+   Issue short-lived bearer tokens:  Token servers SHOULD issue
+   short-lived (one hour or less) bearer tokens, particularly when
+   issuing tokens to clients that run within a web browser or other
+   environments where information leakage may occur.  Using
+   short-lived bearer tokens can reduce the impact of them being
+   leaked.
+</code></pre>
+<p>〔文档〕RFC 6750 §5.3。</p>
+<h3>判定</h3>
+<p><strong>基本真，但要改写表述。</strong> 准确的说法不是「令牌撤不回」（引用型令牌当然撤得回），而是：<strong>吊销只能阻止「之后的验证」，无法收回「已经被复制的字符串」；而一份副本是否仍然可用，取决于每一个可能验证它的服务是否都查同一张吊销表。</strong> 系统里验证方越多、缓存越久，这句话越接近字面意义上的「撤不回」。</p>
+<hr />
+<h2>命题三：副本到底落在哪儿</h2>
+<p>这一段最容易写成一刀切的「到处都漏」。实际每一处都要看前提：什么日志格式、什么缓存策略、什么浏览器策略。逐项说。</p>
+<h3>访问日志：默认的 nginx 日志格式里，query 就在行内</h3>
+<p>nginx 的 <code>combined</code> 格式里，<code>$request</code> 是完整请求行，包含查询字符串；不写 <code>log_format</code> 时默认就是它：</p>
+<pre><code class="language-nginx"># nginx 默认格式（等价写法）
+log_format combined '$remote_addr - $remote_user [$time_local] '
+                    '&quot;$request&quot; $status $body_bytes_sent '
+                    '&quot;$http_referer&quot; &quot;$http_user_agent&quot;';
+access_log /var/log/nginx/access.log combined;
+</code></pre>
+<p>于是日志里会出现这样一行（令牌用占位符）：</p>
+<pre><code class="language-text">203.0.113.7 - - [22/Dec/2026:10:04:11 +0800] &quot;GET /api/me?access_token=eyJhbGciOiJIUzI1NiJ9.EXAMPLE.PAYLOAD HTTP/1.1&quot; 200 412 &quot;-&quot; &quot;Mozilla/5.0 (X11; Linux x86_64)&quot;
+</code></pre>
+<p>〔示例〕IP 与令牌均为占位。</p>
+<p>只要 <code>$request</code> 进了格式，查询参数就原样落盘。对比之下，<code>$uri</code> 是<strong>解码后、不含查询字符串</strong>的路径；把日志格式换成 <code>$uri</code> 就能让这一行不再带令牌：</p>
+<pre><code class="language-nginx"># 只记路径，不记 query：成本是排查问题时看不到参数
+log_format noparams '$remote_addr - $remote_user [$time_local] '
+                    '&quot;$request_method $uri $server_protocol&quot; $status $body_bytes_sent '
+                    '&quot;$http_referer&quot; &quot;$http_user_agent&quot;';
+access_log /var/log/nginx/access.log noparams;
+</code></pre>
+<p>代价要说清楚：日志里没有 query，排障、审计、风控就少了一维信息；而且这只解决<strong>这一处</strong>的日志，不解决网关、APM、CDN、浏览器。</p>
+<p>还有两个容易漏的落点：<strong>错误日志</strong>（4xx 的请求行同样可能进 error.log，取决于配置）和<strong>反向代理的审计日志</strong>（网关、WAF、API 网关往往单独记一份完整 URL，且默认保留更久）。</p>
+<h3>边缘日志、APM 与错误上报：默认行为各不相同</h3>
+<p>这一层不能一概而论，取决于组件的配置。常见的三类：</p>
+<ol>
+<li><strong>CDN / 边缘访问日志</strong>：和 nginx 同理，记录的是收到的请求行，默认含 query。有些 CDN 提供「日志字段裁剪」，需要在控制台显式关掉 query。</li>
+<li><strong>APM 与链路追踪</strong>：事务名、HTTP span 的 <code>url.full</code> 属性通常取完整 URL。是否脱敏由 SDK 的 <code>send_default_pii</code>、<code>url_sanitizer</code> 一类开关决定，默认值因 SDK 而异。</li>
+<li><strong>错误上报（Sentry 一类）</strong>：事件里带 <code>request.url</code>，以及面包屑里的请求地址；同样取决于脱敏规则。</li>
+</ol>
+<p>这一层的特点是<strong>数据会被复制到第三方</strong>：日志采集器发出去之后，你本地删了文件，对方那套系统里还有一份。</p>
+<pre><code class="language-json">{
+  &quot;time&quot;: &quot;2026-12-22T10:04:11+08:00&quot;,
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;url&quot;: &quot;https://api.example.com/v1/orders?access_token=EXAMPLE_TOKEN&quot;,
+  &quot;status&quot;: 200,
+  &quot;trace_id&quot;: &quot;4bf92f3577b34da6&quot;,
+  &quot;service&quot;: &quot;orders-api&quot;
+}
+</code></pre>
+<p>〔示例〕中性占位域名与令牌；是否出现这一行，取决于该 APM 组件有没有开启 URL 脱敏。</p>
+<h3>代理缓存：缓存键里就带着 URI</h3>
+<p>RFC 9111 规定缓存能不能复用一条已存响应，第一条就是目标 URI 必须匹配：</p>
+<pre><code class="language-text">RFC 9111 §4  Constructing Responses from Caches
+
+   When presented with a request, a cache MUST NOT reuse a stored
+   response unless:
+   *  the presented target URI (Section 7.1 of [HTTP]) and that of the
+      stored response match, and
+   *  the request method associated with the stored response allows it
+      to be used for the presented request, and
+   *  request header fields nominated by the stored response (if any)
+      match those presented (see Section 4.1), ...
+</code></pre>
+<p>〔文档〕RFC 9111 §4。</p>
+<p>目标 URI 包含查询部分，所以「带上令牌的 URL」本身就成了缓存键的一部分，随键一起被存下来：</p>
+<pre><code class="language-text">缓存键（共享缓存）
+  GET https://api.example.com/v1/orders?access_token=EXAMPLE_TOKEN
+  └─ 存在共享缓存的 key 表里；命中时整条 URL 也会被日志/调试接口打出来
+</code></pre>
+<p>这里要把边界说准，不能夸大：<strong>缓存键不同，别的用户拿不到你的响应</strong>。带着另一个令牌的请求是另一个键，缓存不会把 A 的响应发给 B。真正的风险有三条：</p>
+<ol>
+<li><strong>令牌被持久化</strong>在缓存层：键表、访问日志、缓存命中报告、调试端点。运维、调试、第三方 CDN 都能看到。</li>
+<li><strong>共享缓存默认信任「带 query 的 GET」是普通匿名请求</strong>。RFC 9111 §3.5 对带 <code>Authorization</code> 头的请求有额外保护：共享缓存默认不能拿它去满足后续请求，除非响应显式允许（<code>public</code>、<code>s-maxage</code>、<code>must-revalidate</code>）。而令牌放在 query 里时，请求<strong>看起来就是一个普通 GET</strong>，这层保护不存在。</li>
+</ol>
+<pre><code class="language-text">RFC 9111 §3.5  Storing Responses to Authenticated Requests
+
+   A shared cache MUST NOT use a cached response to a request with an
+   Authorization header field (Section 11.6.2 of [HTTP]) to satisfy any
+   subsequent request unless the response contains a Cache-Control field
+   with a response directive (Section 5.2.2) that allows it to be stored
+   by a shared cache, and the cache conforms to the requirements of that
+   directive for that response.
+</code></pre>
+<p>〔文档〕RFC 9111 §3.5。</p>
+<ol start="3">
+<li><strong>响应若被标成可共享缓存</strong>（<code>Cache-Control: public</code>），那份响应体就会按这个带令牌的键存下来；而它是否还会被别的路径复用，取决于 Vary 与缓存策略，不是你在应用层能一眼看全的。</li>
+</ol>
+<h3>Referer：默认只给 origin，但不是永远</h3>
+<p>现代浏览器的默认 Referrer-Policy 是 <code>strict-origin-when-cross-origin</code>：跨源请求只发送 origin（<code>https://host</code>，不含路径和 query），同源请求发送完整 URL。Chromium 系自 2020 年（Chrome 85）起把这个值设为默认，Firefox 在 2021 年（87）跟进。所以「现在默认会把完整 URL 甩给第三方」是不准确的。</p>
+<p>但下面这些情况仍然会把完整 URL 带出去：</p>
+<pre><code class="language-http"># 1) 同源请求：完整 URL（含 query）会出现在 Referer 里
+GET /static/app.js HTTP/1.1
+Referer: https://app.example.com/dashboard?access_token=EXAMPLE_TOKEN
+
+# 2) 页面自己把策略放宽了：unsafe-url 或 no-referrer-when-downgrade
+Referrer-Policy: unsafe-url
+
+# 3) 老页面、邮件模板、内嵌页仍可能带 no-referrer-when-downgrade
+Referrer-Policy: no-referrer-when-downgrade
+</code></pre>
+<p>还有一种容易被忽略的情况：<strong>同源跳转</strong>。页面从 <code>/dashboard?access_token=...</code> 跳到同源的 <code>/help</code>，同源请求按默认策略发送完整 URL，于是令牌进了目标页面的访问日志——哪怕你没请求任何第三方。RFC 9700 列出的泄漏前提是「页面里有攻击者控制的链接且用户点了，或者页面嵌了第三方内容（iframe 广告、图片等）」：</p>
+<pre><code class="language-text">RFC 9700 §4.2.1  Leakage from the OAuth Client
+
+   Leakage from the OAuth client requires that the client, as a result
+   of a successful authorization request, renders a page that
+   *  contains links to other pages under the attacker's control and a
+      user clicks on such a link, or
+   *  includes third-party content (advertisements in iframes, images,
+      etc.), for example, if the page contains user-generated content
+      (blog).
+
+   As soon as the browser navigates to the attacker's page or loads the
+   third-party content, the attacker receives the authorization response
+   URL and can extract code or state (and potentially access_token).
+</code></pre>
+<p>〔文档〕RFC 9700 §4.2.1。</p>
+<p>对应的缓解措施也在 RFC 9700 §4.2.4：<code>Referrer-Policy: no-referrer</code> 可以完全抑制 Referer，或者「把响应类型换成授权码」——注意这是从根上不让令牌出现在 URL 里。</p>
+<h3>浏览器历史、书签、分享链接与截图</h3>
+<p>这一类没有策略可以关：URL 是用户界面的一部分。</p>
+<pre><code class="language-text"># 浏览器历史库（SQLite，示例查询；路径因平台而异）
+sqlite3 History &quot;SELECT url, last_visit_time FROM urls WHERE url LIKE '%access_token=%';&quot;
+
+# 可能命中：
+# https://app.example.com/callback?access_token=EXAMPLE_TOKEN
+# https://app.example.com/embed#access_token=EXAMPLE_TOKEN
+</code></pre>
+<p>〔示例〕查询语句与命中内容均为示意。</p>
+<p>副本会顺着它所在的载体继续扩散：账号同步把历史传到别的设备、剪贴板里的链接被贴进群聊、书签被整理进共享文件夹、标签页被随手截图、浏览器扩展请求了 <code>history</code> 权限、崩溃转储里带上当前 URL。</p>
+<p>fragment（<code>#</code> 后面的部分）不发往服务器，所以不会进访问日志——但<strong>会进历史和地址栏</strong>。RFC 9700 §4.3.2 专门点了这条：implicit grant 返回的 <code>...#access_token=...</code> 会以重定向结果的形式留在历史里。所以「放 fragment 就不进日志了」这个说法只对了一半：不进日志，不等于不进浏览器和后续的同步、复制。</p>
+<h3>判定</h3>
+<p><strong>真，但要逐项加前提。</strong> 访问日志默认含 query（取决于 log_format）；边缘日志、APM、错误上报取决于脱敏配置；共享缓存不把响应给别的令牌，但会把令牌存进键表，而且 query 令牌绕过了 Authorization 头那层默认的缓存保护；Referer 在默认策略下跨源只给 origin，同源仍给完整 URL，旧策略和同源跳转会放大；浏览器历史一类副本没有开关。加起来，副本的数量至少是「日志一份、缓存键一份、浏览器一份」，且各自有独立的留存期。</p>
+<hr />
+<h2>命题四：授权码也在 query，为什么那是设计</h2>
+<h3>RFC 6749 给授权码上了三道约束</h3>
+<p>授权码确实放在重定向 URI 的查询部分：</p>
+<pre><code class="language-text">RFC 6749 §4.1.2  Authorization Response
+
+   ... and delivers it to the client by adding the following parameters
+   to the query component of the redirection URI using the
+   &quot;application/x-www-form-urlencoded&quot; format, per Appendix B:
+
+   code
+      REQUIRED.  The authorization code generated by the authorization
+      server.  The authorization code MUST expire shortly after it is
+      issued to mitigate the risk of leaks.  A maximum authorization
+      code lifetime of 10 minutes is RECOMMENDED.  The client MUST NOT
+      use the authorization code more than once.  If an authorization
+      code is used more than once, the authorization server MUST deny
+      the request and SHOULD revoke (when possible) all tokens previously
+      issued based on that authorization code.  The authorization code
+      is bound to the client identifier and redirection URI.
+</code></pre>
+<p>〔文档〕RFC 6749 §4.1.2。</p>
+<p>把这段拆成约束，一共三条，加上一条兑换要求：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">约束</th>
+<th style="text-align: left;">内容</th>
+<th style="text-align: left;">效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">短命</td>
+<td style="text-align: left;">RECOMMENDED 最大 10 分钟</td>
+<td style="text-align: left;">泄漏窗口被压到分钟级</td>
+</tr>
+<tr>
+<td style="text-align: left;">单次</td>
+<td style="text-align: left;">客户端 MUST NOT 用超过一次；重复使用 MUST 拒绝并 SHOULD 吊销已发令牌</td>
+<td style="text-align: left;">只能用一次，用过即废</td>
+</tr>
+<tr>
+<td style="text-align: left;">绑定</td>
+<td style="text-align: left;">绑定 client_id 与 redirection URI</td>
+<td style="text-align: left;">偷到的人不能换个客户端去换</td>
+</tr>
+<tr>
+<td style="text-align: left;">兑换要认证</td>
+<td style="text-align: left;">公共客户端走 PKCE，机密客户端要 client 认证</td>
+<td style="text-align: left;">光有 code 换不到令牌</td>
+</tr>
+</tbody>
+</table>
+<p>用一张图把它写成请求：</p>
+<pre><code class="language-http"># 第一步：浏览器收到 302，code 在 Location 的 query 里
+HTTP/1.1 302 Found
+Location: https://client.example.com/cb?code=EXAMPLE_CODE&amp;state=xyz
+
+# 第二步：客户端拿 code 到 token 端点换令牌；code 在这里被消费掉
+POST /oauth/token HTTP/1.1
+Host: auth.example.com
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&amp;code=EXAMPLE_CODE&amp;redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb
+</code></pre>
+<p>〔示例〕占位值。注意 code 只在这一步出现一次，且这一步是客户端到授权服务器的直接请求，不经过浏览器地址栏。</p>
+<h3>PKCE 绑的是发起方</h3>
+<p>公共客户端没法保管 client secret，所以 PKCE 用一次性的 <code>code_verifier</code> 把授权请求和换令牌的请求绑在一起：</p>
+<pre><code class="language-bash"># 发起前生成 verifier，发送它的 S256 摘要；兑换时出示原值
+verifier=$(openssl rand -base64 32 | tr -d '=+/' | cut -c1-43)
+challenge=$(printf '%s' &quot;$verifier&quot; | openssl dgst -sha256 -binary | openssl base64 | tr '+/' '-_' | tr -d '=')
+
+# 授权请求里带 challenge，code 泄漏了也换不出令牌
+#   &amp;code_challenge=$challenge&amp;code_challenge_method=S256
+# 换令牌时带 verifier：
+#   grant_type=authorization_code&amp;code=...&amp;code_verifier=$verifier
+</code></pre>
+<p>〔示例〕命令仅示意派生关系，<code>code_verifier</code> 的生成规则见 RFC 7636 §4.1。</p>
+<p>RFC 7636 的摘要说得很清楚，它针对的是「授权码拦截」：公共客户端的授权码被截获后，攻击者直接去换令牌。PKCE 让「截获 code」变成「截获一个没有 verifier 就用不了的字符串」。RFC 9700 则把它提到了 MUST：公共客户端 MUST 使用 PKCE，授权服务器 MUST 支持 PKCE。</p>
+<h3>授权码泄漏了也疼，但疼法不同</h3>
+<p>不要把授权码说成安全：它会泄漏，也会被抢先用。RFC 9700 §4.2.4 明确写了这个边界——若攻击者在合法客户端之前兑换，单次使用挡不住，所以 6749 才要求「重复兑换时吊销此前签发过的所有令牌」。</p>
+<p>区别在于<strong>后果的形态</strong>：</p>
+<ul>
+<li>授权码泄漏，攻击者需要<strong>在 10 分钟内、带着正确的 client 身份/verifier、到 token 端点</strong>去换一次；而且换来的访问令牌有独立有效期；一旦出现第二次兑换，可以触发吊销。</li>
+<li>access_token 泄漏，攻击者只需要<strong>把字符串贴到任何一个能调用的接口上</strong>；它本身就是要来用的凭据，没有「兑换」这一步可以拦截。</li>
+</ul>
+<h3>fragment 那一支：不进日志，不等于安全</h3>
+<p>implicit grant 把 access_token 放在 <code>#</code> 后面，浏览器不会把它发给服务器，所以不会出现在访问日志里。这是设计者当年的考虑之一，但 RFC 9700 已经明确不推荐：</p>
+<pre><code class="language-text">RFC 9700 §2.1.2  Implicit Grant
+
+   In order to avoid these issues, clients SHOULD NOT use the implicit
+   grant (response type token) or other response types issuing access
+   tokens in the authorization response, unless access token injection
+   in the authorization response is prevented and the aforementioned
+   token leakage vectors are mitigated.
+</code></pre>
+<p>〔文档〕RFC 9700 §2.1.2。</p>
+<p>原因是 fragment 躲开了日志，却没躲开历史、同步、前端脚本、Referer 实现缺陷——RFC 9700 §4.3.2 的标题就是「Access Token in Browser History」。</p>
+<h3>判定</h3>
+<p><strong>假。</strong> 授权码在 query 里是<strong>有止损设计的接口</strong>：短命、一次性、绑定客户端、再加 PKCE；它是「设计好的、会被看见的凭据」。access_token 在 query 里是<strong>没有止损设计的事故</strong>：长期可重放、任何验证方都能直接用、没有兑换环节可以拦。把两者类比成同一件事，等于把「有有效期和一次性检查的兑换券」和「已经盖了章的付款凭证」说成一样。</p>
+<hr />
+<h2>命题五：正确做法，以及每一步的代价</h2>
+<h3>首选：Authorization 头</h3>
+<pre><code class="language-http">GET /api/me HTTP/1.1
+Host: api.example.com
+Authorization: Bearer EXAMPLE_TOKEN
+</code></pre>
+<p>代价要说全：</p>
+<ul>
+<li><strong>浏览器直接导航、下载、<code>EventSource</code>、<code>WebSocket</code> 都设不了这个头</strong>。<code>window.open</code>、<code>&lt;a href&gt;</code>、<code>&lt;img src&gt;</code>、<code>&lt;script src&gt;</code> 都不行。</li>
+<li><strong>跨源会触发预检</strong>：<code>Authorization</code> 不是 CORS 安全列表头，带它的跨源请求要先过 <code>OPTIONS</code>。同源没这个问题。</li>
+<li><strong>令牌不能从静态文件里读</strong>。为了刷新页面还能用，常见做法是放内存 + 刷新时用 refresh token 换新的（或走一遍静默认证）。放 <code>sessionStorage</code> 会多一处可被 XSS 读取的地方。</li>
+</ul>
+<pre><code class="language-javascript">// 前端：令牌放内存，按需带上头
+let accessToken = null;   // 页面刷新即丢；刷新时用 cookie 里的 refresh / 静默登录换新
+
+async function api(path, init = {}) {
+  const res = await fetch(path, {
+    ...init,
+    headers: {
+      ...(init.headers || {}),
+      Authorization: `Bearer ${accessToken}`,
+    },
+    credentials: &quot;same-origin&quot;,
+  });
+  if (!res.ok) throw new Error(res.statusText);
+  return res.json();
+}
+</code></pre>
+<h3>EventSource：浏览器不给它设自定义头</h3>
+<p><code>new EventSource(url)</code> 没有 headers 参数。三条路：</p>
+<p><strong>路 1：一次性短期票据</strong>。先用带 <code>Authorization</code> 的普通请求换一张票据，再把票据放进 SSE 的 URL。票据的设计要点是：单次、短命（秒级到分钟级）、只够订阅、服务端可查状态。</p>
+<pre><code class="language-javascript">// 1) 用 Authorization 头换一张一次性 SSE 票据
+const { ticket } = await api(&quot;/api/sse-ticket&quot;, { method: &quot;POST&quot; });
+
+// 2) 票据进 URL；它只能用来订阅，不能用来调任何业务接口
+const es = new EventSource(
+  `/api/events/stream?ticket=${encodeURIComponent(ticket)}`,
+  { withCredentials: true }
+);
+es.onmessage = (ev) =&gt; console.log(ev.data);
+</code></pre>
+<pre><code class="language-python"># 服务端：票据表（单次、短命、限定用途）
+def issue_ticket(user_id: str) -&gt; str:
+    ticket = secrets.token_urlsafe(32)
+    cache.setex(f&quot;sse:{sha256(ticket)}&quot;, 60, {&quot;user_id&quot;: user_id, &quot;uses&quot;: 1})
+    return ticket
+
+def consume_ticket(ticket: str):
+    key = f&quot;sse:{sha256(ticket)}&quot;
+    # get-and-delete 必须是原子的；否则并发下会被用两次
+    data = cache.getdel(key)
+    if data is None:
+        raise Unauthorized(&quot;invalid_ticket&quot;)
+    return data[&quot;user_id&quot;]
+</code></pre>
+<p>代价：多了一次往返、服务端多了一张状态表；票据仍然进日志，所以有效期要短到「被读到也来不及」；用 <code>getdel</code> 保证单次，否则并发下能重放。</p>
+<p><strong>路 2：cookie</strong>。同源 EventSource 会自动带 cookie（<code>withCredentials: true</code>）。代价见下一节。</p>
+<p><strong>路 3：不用 <code>EventSource</code>，用 <code>fetch</code> + <code>ReadableStream</code> 自己解析 SSE</strong>。好处是能带 <code>Authorization</code> 头；代价是多写一个解析器，要处理重连和 <code>Last-Event-ID</code>。</p>
+<pre><code class="language-javascript">// fetch 流：能设 Authorization，代价是自己实现重连与 Last-Event-ID
+async function subscribe(path, onEvent) {
+  const res = await fetch(path, {
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: &quot;text/event-stream&quot; },
+  });
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = &quot;&quot;;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    const frames = buf.split(&quot;\n\n&quot;);
+    buf = frames.pop() || &quot;&quot;;
+    for (const f of frames) onEvent(f);
+  }
+}
+</code></pre>
+<h3>WebSocket：握手也是浏览器发的，同样设不了头</h3>
+<p>浏览器 <code>WebSocket</code> API 只允许传子协议名。四条路，按推荐顺序：</p>
+<ol>
+<li><strong>一次性票据放在 URL</strong>：同 EventSource 路 1，握手前换票，票短命单次。</li>
+<li><strong>子协议字段传票</strong>：<code>Sec-WebSocket-Protocol</code> 是请求头、不是 URL；但服务端必须回显选中的子协议，且代理/日志可能记录它。</li>
+</ol>
+<pre><code class="language-javascript">// 子协议传票：不进 URL，但会进代理的 header 日志（如果代理记 header）
+const ws = new WebSocket(&quot;wss://ws.example.com/socket&quot;, [&quot;bearer&quot;, ticket]);
+ws.onopen = () =&gt; ws.send(JSON.stringify({ type: &quot;subscribe&quot;, channel: &quot;orders&quot; }));
+</code></pre>
+<ol start="3">
+<li><strong>cookie</strong>：握手时浏览器会带同源 cookie；跨站要过 <code>SameSite</code> 与 <code>Origin</code> 校验。</li>
+<li><strong>连上后第一条消息发令牌</strong>：URL 干净，代价是服务端要接受「未认证连接」并设一个很短的认证超时、超时即断，同时限流防刷。</li>
+</ol>
+<pre><code class="language-text"># 服务端处理要点（伪码）
+on connect:  # 不给任何数据，不加入任何房间
+    set_timer(5s, close_if_unauthenticated)
+on first_message:
+    require(msg.type == &quot;auth&quot;) and verify_bearer(msg.token)
+    if ok: bind_session(); cancel_timer()
+    else: close(4401)
+</code></pre>
+<h3>Cookie 的边界</h3>
+<p>如果令牌必须靠浏览器自动携带，cookie 是比 URL 更受控的载体，但不是免费的午餐：</p>
+<pre><code class="language-http">Set-Cookie: session=EXAMPLE_SESSION; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=1800
+</code></pre>
+<ul>
+<li><code>HttpOnly</code> 只防<strong>脚本读取</strong>，不防<strong>脚本代发请求</strong>——XSS 仍然可以用这个 cookie 调接口。</li>
+<li><code>SameSite</code> 防跨站携带，但 <code>SameSite=Lax</code> 在顶层 GET 导航时仍会带，写操作要配合 CSRF token 或 <code>Origin</code> 校验。</li>
+<li>RFC 6750 §5.3 对 bearer token 放 cookie 的措辞是 MUST NOT 存进「可以明文发送的 cookie」（cookie 默认就是明文发送），允许存的前提是采取 CSRF 防护：</li>
+</ul>
+<pre><code class="language-text">RFC 6750 §5.3
+
+   Don't store bearer tokens in cookies:  Implementations MUST NOT store
+   bearer tokens within cookies that can be sent in the clear (which
+   is the default transmission mode for cookies).  Implementations
+   that do store bearer tokens in cookies MUST take precautions
+   against cross-site request forgery.
+</code></pre>
+<p>〔文档〕RFC 6750 §5.3。</p>
+<ul>
+<li>cookie 仍然可能进日志？一般不会进访问日志（在头里，不在请求行），但会被代理、WAF、APM 的 header 采样记录，且会被浏览器带到 <code>Path</code> 下的所有请求。</li>
+</ul>
+<h3>页面跳转与文件下载：短期票据替代长期令牌</h3>
+<p><code>&lt;a href&gt;</code> 下载、<code>window.open</code> 打开报表、把链接发到邮件里，都需要 URL。做法与 SSE 票据同构：用 <code>Authorization</code> 换一张一次性、短命、限定资源的票据，URL 里只放票据。代价是服务端要存票据、要处理过期；好处是就算链接被转发，也已经过期或用过。</p>
+<h3>令牌本身的约束：把「泄漏即失守」降级</h3>
+<p>不管令牌放在哪，都可以让「拿到令牌」不等于「能一直用」：</p>
+<ul>
+<li><strong>sender-constrained</strong>（RFC 9449 DPoP、RFC 8705 mTLS）：验证方要求出示与令牌绑定的密钥证明，泄漏的字符串单独没用。</li>
+<li><strong>audience 限制</strong>：令牌只对指定资源服务器有效；RFC 9700 §2.3 对这点用的是 SHOULD。</li>
+<li><strong>scope 最小化</strong>：只给这次要做的事的权限。</li>
+</ul>
+<p>代价是客户端要改、网关要支持、库要跟上——不是改一行配置的事，这也是为什么它在很多存量系统里只停在「建议」。</p>
+<h3>判定</h3>
+<p><strong>假（但有前提）。</strong> 「设不了头所以只能放 URL」在 EventSource、WebSocket、直接导航这三类场景里确实成立；但它能推出的是「换一种更窄的凭据」，不是「把长期令牌放进去」。每一类都有可算的替代方案，代价各不相同：多一次往返、多一张状态表、多一个解析器、多一层 CSRF 防护、或者客户端升级。</p>
+<hr />
+<h2>命题六：已经放出去了怎么办</h2>
+<h3>有效动作按顺序：先吊销，再缩短，再清，再审计</h3>
+<p>如果确认 URL 里的令牌已经暴露（发到了群里、写进了工单、进了外部日志），顺序应当是：</p>
+<ol>
+<li><strong>吊销</strong>：引用型令牌改状态；自包含令牌进吊销表，或者把该类令牌全部作废重签。</li>
+<li><strong>轮换</strong>：把同一用户的 refresh token / 会话一起作废，强制重新认证。只吊销一个 access token，如果 refresh token 也一起泄了，等于没做。</li>
+<li><strong>缩短</strong>：把新令牌的 TTL 压到分钟级，在确认干净的窗口内用短期预算观察。</li>
+<li><strong>清可达副本</strong>：你控制的日志、CDN 缓存、工单附件、聊天消息——能做就做，但要知道这不能回溯。</li>
+<li><strong>审计</strong>：查这份令牌在暴露窗口内被用在哪些 IP、哪些接口、有没有越权。</li>
+</ol>
+<pre><code class="language-bash"># 吊销 + 强制重认证：状态在签发方，一步到位
+curl -X POST https://auth.example.com/oauth/revoke \
+  -H &quot;Authorization: Bearer $ADMIN_TOKEN&quot; \
+  -d &quot;token=EXAMPLE_TOKEN&amp;token_type_hint=access_token&quot;
+
+# 把该用户的会话一并作废（示例：按 subject 失效）
+curl -X POST https://auth.example.com/admin/users/12345/logout-all \
+  -H &quot;Authorization: Bearer $ADMIN_TOKEN&quot;
+</code></pre>
+<p>〔示例〕端点与路径为中性占位，具体以所用授权服务器为准。</p>
+<h3>「清日志」为什么往往做不到</h3>
+<p>因为日志不是一份，是一棵树上的许多份，且各自有留存：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">副本位置</th>
+<th style="text-align: left;">你能否删</th>
+<th style="text-align: left;">通常拦在哪儿</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">本机 access.log</td>
+<td style="text-align: left;">能</td>
+<td style="text-align: left;">但删了也影响不了已采集出去的</td>
+</tr>
+<tr>
+<td style="text-align: left;">采集器 / 日志平台</td>
+<td style="text-align: left;">能（走流程）</td>
+<td style="text-align: left;">冷存、备份、快照不是同一份</td>
+</tr>
+<tr>
+<td style="text-align: left;">对象存储归档</td>
+<td style="text-align: left;">有时</td>
+<td style="text-align: left;">合规保留、WORM 不可删</td>
+</tr>
+<tr>
+<td style="text-align: left;">第三方 APM / 错误上报</td>
+<td style="text-align: left;">一般不能</td>
+<td style="text-align: left;">对方保留期与导出副本</td>
+</tr>
+<tr>
+<td style="text-align: left;">CDN 边缘日志</td>
+<td style="text-align: left;">有时</td>
+<td style="text-align: left;">对方已落盘，字段裁剪只对新日志生效</td>
+</tr>
+<tr>
+<td style="text-align: left;">已经被人读过的日志</td>
+<td style="text-align: left;">不能</td>
+<td style="text-align: left;">读过就是读过</td>
+</tr>
+</tbody>
+</table>
+<p>还有一层：<strong>删除不等于失效</strong>。凭据被读到过，就只能按已泄漏处理。仓库历史也是同理——把令牌从 git 历史里重写掉，不影响已经克隆的副本、也不影响托管方的缓存对象；这件事的教训就是「先轮换，再清理历史」，反过来做没有意义。</p>
+<h3>CDN 缓存清理本身，也会带着令牌发一次请求</h3>
+<p>按 URL 清理缓存时，那个 URL 就是带令牌的那一条；请求会进 CDN 的 API 审计日志、也可能进你自己的脚本日志：</p>
+<pre><code class="language-bash"># 按 URL 清理：注意这行命令本身就把令牌写进了 shell 历史和 API 日志
+curl -X POST &quot;https://api.cdn.example.com/v1/purge&quot; \
+  -H &quot;Authorization: Bearer $CDN_API_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data '{&quot;urls&quot;:[&quot;https://api.example.com/v1/orders?access_token=EXAMPLE_TOKEN&quot;]}'
+</code></pre>
+<p>〔示例〕占位端点。清理仍然要做，但要意识到：做这件事的同时又多了一份副本；能用通配符或按路径清理就别把完整 URL 写进命令。</p>
+<h3>撤销之后的残留</h3>
+<p>即便吊销做完了，下面这些残留在验证方一致之前都还有效：</p>
+<ul>
+<li><strong>验证缓存</strong>：有的网关会把「有效」的验签结果缓存几十秒到几分钟，吊销后仍可能放行。</li>
+<li><strong>多验证方</strong>：旧实例、离线批处理、边缘校验各自决定查不查吊销表。</li>
+<li><strong>已缓存的响应</strong>：如果当时响应是 <code>public</code> 可缓存的，缓存层拿着带令牌键的副本，缓存表里的键依然在。</li>
+<li><strong>已经用掉的权限</strong>：泄漏窗口内令牌做过什么，是审计要回答的，不是吊销能撤销的。</li>
+</ul>
+<h3>判定</h3>
+<p><strong>假。</strong> 「清日志」是最弱的一步：多数副本不在你手里，能删的也多半有备份和第三方留存。真正有效的是先让令牌不可用（吊销）、再让同族令牌失效（轮换）、再缩短窗口（TTL），清理和审计是配套动作，不是解决方案。</p>
+<hr />
+<h2>一张表把六条命题钉住</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">命题</th>
+<th style="text-align: left;">判定</th>
+<th style="text-align: left;">依据（文档 / 机制）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">RFC 禁止在查询参数里放令牌</td>
+<td style="text-align: left;">部分真</td>
+<td style="text-align: left;">RFC 6750 §2.3、§5.3 是 SHOULD NOT 且带例外；RFC 9700 §4.3.2 收紧为 MUST NOT</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">令牌放进 URL 就撤不回</td>
+<td style="text-align: left;">基本真，需改述</td>
+<td style="text-align: left;">吊销只作用于验证方的判断；副本不经过验证方，多验证方不一致</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">副本落在各处</td>
+<td style="text-align: left;">真，逐项有前提</td>
+<td style="text-align: left;">访问日志（<code>$request</code>）、边缘/APM、代理缓存键（RFC 9111 §4）、Referer（默认跨源只给 origin）、浏览器历史</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">授权码也在 query，所以没问题</td>
+<td style="text-align: left;">假</td>
+<td style="text-align: left;">RFC 6749 §4.1.2 短命 + 单次 + 绑定；RFC 7636 PKCE；有止损设计 vs 无</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">有些场景只能放 URL</td>
+<td style="text-align: left;">假</td>
+<td style="text-align: left;">有替代：票据、cookie、子协议、fetch 流；每种有代价，但不是长期令牌</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">放出去后清日志就行</td>
+<td style="text-align: left;">假</td>
+<td style="text-align: left;">副本在第三方与冷存，删不掉；有效顺序是吊销→轮换→缩短→清理→审计</td>
+</tr>
+</tbody>
+</table>
+<h3>三条可以拿去自检的问题</h3>
+<ol>
+<li>这个字符串<strong>如果出现在日志里</strong>，读到它的人能用它做什么？能做的那件事，就是泄漏后的爆炸半径。</li>
+<li>它<strong>能活多久</strong>？如果它是自包含的，吊销靠什么生效——有没有一张所有验证方都查的表？</li>
+<li>这个 URL <strong>会被谁看见</strong>？浏览器地址栏、历史、代理、缓存、截图、转发，每一处都要有答案。</li>
+</ol>
+<hr />
+<h2>收束：能被引用的那一句</h2>
+<blockquote>
+<p>令牌能不能撤，取决于它有没有被复制；副本能不能用，取决于每一个验证方是否都查同一张吊销表。把 access_token 放进 URL，等于默认所有读日志、读缓存、读浏览器历史的人，都成了你的验证方。</p>
+</blockquote>
+<p>所以「令牌放进 URL 就撤不回了」这句话，严格说并不精确——令牌撤得回，撤不回的是副本。但把它当作一句工程判据使用是合适的：<strong>URL 不是传输通道，它是一个会被记录、被缓存、被收藏、被转发的字符串。</strong> RFC 6750 在 2012 年写的是 SHOULD NOT 加例外，RFC 9700 在 2025 年把它改成了 MUST NOT——中间这十几年，就是这句话被反复验证的过程。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="redact-at-write-time.html">
+            <div class="related-post-card-title">脱敏要做在写入端：落盘之后打码，等于没打码</div>
+            <div class="related-post-card-tags"><span>隐私</span><span>日志</span><span>密钥管理</span></div>
+          </a>
+          <a class="related-post-card" href="https-tls13-deep-dive.html">
+            <div class="related-post-card-title">HTTPS 与 TLS 1.3 深度解析</div>
+            <div class="related-post-card-tags"><span>安全</span><span>HTTPS</span><span>TLS 1.3</span></div>
+          </a>
+          <a class="related-post-card" href="ssh-security-hardening.html">
+            <div class="related-post-card-title">云服务器 SSH 安全加固完整指南</div>
+            <div class="related-post-card-tags"><span>DevOps</span><span>安全</span><span>SSH</span></div>
+          </a>
+          <a class="related-post-card" href="android-app-security-hardening.html">
+            <div class="related-post-card-title">Android 应用签名与安全加固完整指南</div>
+            <div class="related-post-card-tags"><span>Android</span><span>安全</span><span>签名</span></div>
+          </a>
+          <a class="related-post-card" href="backup-is-not-a-copy-without-a-drill.html">
+            <div class="related-post-card-title">备份不是副本：没做过恢复演练的那份，只是一堆还在的字节</div>
+            <div class="related-post-card-tags"><span>备份</span><span>容灾</span><span>运维</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html">https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="expand-contract-schema-migration.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2026-12-22</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">12 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">8912 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">9 节 · 32 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">34 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=OAuth" class="post-info-link"># OAuth</a>
+          <a href="../../blog/index.html?tag=HTTP" class="post-info-link"># HTTP</a>
+          <a href="../../blog/index.html?tag=%E5%AE%89%E5%85%A8" class="post-info-link"># 安全</a>
+          <a href="../../blog/index.html?tag=%E6%97%A5%E5%BF%97" class="post-info-link"># 日志</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

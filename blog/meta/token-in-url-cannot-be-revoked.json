@@ -1,0 +1,15 @@
+{
+  "slug": "token-in-url-cannot-be-revoked",
+  "title": "令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份",
+  "description": "把 access_token 放进查询参数，RFC 6750 §2.3 的措辞是 SHOULD NOT，RFC 9700 又把它收紧成 MUST NOT。本文把「令牌放进 URL 就撤不回了」拆成六条可检验的子命题，逐条判真伪：规范原文、撤销的作用点、副本落在哪里、授权码为什么不算反例、替代方案各自的代价，以及已经放出去之后的止损顺序。",
+  "date": "2026-12-22",
+  "dateTime": "2026-12-22 15:16:18",
+  "category": "安全",
+  "tags": [
+    "OAuth",
+    "HTTP",
+    "安全",
+    "日志"
+  ],
+  "readTime": 12
+}
