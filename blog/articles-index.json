@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "catching-cancellationexception-breaks-structured-concurrency",
+      "title": "catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了",
+      "date": "2026-12-23",
+      "dateTime": "2026-12-23 21:18:22",
+      "category": "Kotlin",
+      "tags": [
+        "Kotlin",
+        "协程",
+        "结构化并发",
+        "异常处理"
+      ],
+      "readTime": 15,
+      "url": "blog/posts/catching-cancellationexception-breaks-structured-concurrency.html"
+    },
+    {
       "slug": "token-in-url-cannot-be-revoked",
       "title": "令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份",
       "date": "2026-12-22",
@@ -2531,6 +2546,7 @@
     }
   ],
   "categories": [
+    "Kotlin",
     "安全",
     "DevOps",
     "开发",
@@ -2539,13 +2555,12 @@
     "数据库",
     "AI",
     "Android",
-    "前端",
-    "Kotlin"
+    "前端"
   ],
   "stats": {
-    "totalPosts": 164,
-    "totalTags": 405,
-    "latestDate": "2026-12-22",
+    "totalPosts": 165,
+    "totalTags": 406,
+    "latestDate": "2026-12-23",
     "oldestDate": "2026-02-15"
   }
 }

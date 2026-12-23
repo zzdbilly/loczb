@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了 | 张小猛 - loczb</title>
+    <meta name="description" content="跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了 | 张小猛 - loczb">
+    <meta property="og:description" content="跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了 | 张小猛 - loczb">
+    <meta name="twitter:description" content="跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了",
+      "description": "跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-23T21:18:22+08:00",
+      "dateModified": "2026-12-23T21:18:22+08:00",
+      "url": "https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html"
+      },
+      "keywords": "Kotlin, 协程, 结构化并发, 异常处理",
+      "articleSection": "Kotlin",
+      "timeRequired": "PT15M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2026-12-23 21:18:22</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">15 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Kotlin</span>
+          <span class="tag">协程</span>
+          <span class="tag">结构化并发</span>
+          <span class="tag">异常处理</span>
+        </div>
+
+        
+
+        <h2>先看一次取消：<code>cancel()</code> 之后，协程还在跑</h2>
+<p>下面这段代码里没有一行在检查 <code>isActive</code>，也没有故意和取消作对。它只是给 <code>delay</code> 套了一个再普通不过的错误兜底：</p>
+<pre><code class="language-kotlin">import kotlinx.coroutines.*
+
+fun main() = runBlocking {
+    val job = launch {
+        repeat(5) { i -&gt;
+            try {
+                println(&quot;working $i&quot;)
+                delay(500)
+            } catch (e: Exception) {
+                println(&quot;caught: ${e.javaClass.simpleName}&quot;)
+            }
+        }
+    }
+    delay(1_200)
+    println(&quot;cancelling&quot;)
+    job.cancelAndJoin()
+    println(&quot;done&quot;)
+}
+</code></pre>
+<p>按协程的语义推演：<code>cancelling</code> 打印出来时，循环大约走到第 3 轮。取消之后，剩下的两轮并没有停下——每次进入 <code>delay(500)</code> 都会立刻抛出 <code>CancellationException</code>，然后被同一个 <code>catch (e: Exception)</code> 接住，紧接着进入下一轮，直到 <code>repeat</code> 走完，<code>cancelAndJoin()</code> 才返回。</p>
+<p>官方文档给过形状几乎一样的反例〔文档：Cancellation and timeouts › Cancellation is cooperative〕：<code>repeat(5)</code> 里用 <code>try/catch</code> 包住 <code>delay</code>，再 <code>cancelAndJoin()</code>；文档的结论是取消没有生效，并列出一句 "While catching <code>Exception</code> is an anti-pattern, this issue may surface in more subtle ways, like when using the <code>runCatching</code> function, which does not rethrow <code>CancellationException</code>."。</p>
+<p>这篇文章只讲一件事：取消信号是怎么沿着调用栈往上走的，哪一层会把它按住。协程的异常处理总览（<code>launch</code>/<code>async</code> 的差异、<code>CoroutineExceptionHandler</code>、<code>SupervisorJob</code> 的常规用法）不在范围里。</p>
+<p>先给出结论：<strong>结构化并发把「取消」实现成一次异常传播</strong>。<code>cancel()</code> 并不中断线程，它只是改了一个 <code>Job</code> 的状态；真正让上层知道「这次停是被取消」的，是 <code>CancellationException</code> 一路离开这个协程。任何一层把它当成普通错误接住、记日志、返回默认值，这条链条就在哪里断了。</p>
+<hr />
+<h2>第 0 站：<code>cancel()</code> 只改了 <code>Job</code> 的状态，消息靠挂起点往上抛</h2>
+<h3>取消是协作式的：代码不回头看，就不知道被取消</h3>
+<p>文档的定义很直接："Coroutine cancellation is <em>cooperative</em>. A coroutine code has to cooperate to be cancellable."〔文档：Cancellation and timeouts › Cancellation is cooperative〕。所谓配合，就是执行到某个挂起点，或者自己调用检查的 API。<code>delay</code>、<code>withContext</code>、<code>emit</code>、<code>await</code>、<code>join</code> 这些 <code>kotlinx.coroutines</code> 提供的挂起函数都会在挂起时检查，文档说它们内部走的是 <code>suspendCancellableCoroutine()</code>；而自己用 <code>suspendCoroutine()</code> 写的挂起函数不会对取消作出反应〔文档：同上，"Suspension points and cancellation"〕。</p>
+<h3>叶子挂起点：<code>delay</code> 里真的发生了一次检查</h3>
+<p><code>delay</code> 的实现细节不必背，看清它的形状就够了：</p>
+<pre><code class="language-kotlin">// 示意：省略了调度器与定时任务的细节
+suspend fun delay(timeMillis: Long) {
+    if (timeMillis &lt;= 0) return
+    suspendCancellableCoroutine&lt;Unit&gt; { cont -&gt;
+        // 登记一个 timeMillis 之后恢复的定时任务；
+        // Job 被取消时，这次恢复会被换成 CancellationException，
+        // 哪怕恢复的值已经准备好了也一样
+    }
+}
+</code></pre>
+<p>“已经准备好了也一样”对应文档里的 prompt cancellation："When a suspended coroutine is canceled, it resumes with a <code>CancellationException</code> instead of returning any values, even if those values are already available."〔文档：Cancellation and timeouts › Handle values safely when canceling coroutines〕。所以取消和“结果还没算完所以拿不到”是两回事：一个已经被取消的协程，不会拿到 <code>withContext</code> 的返回值，也不会走到 <code>await()</code> 后面的那一行。</p>
+<h3>不挂起、也不检查的循环，是取消的盲区</h3>
+<pre><code class="language-kotlin">fun main() = runBlocking {
+    val job = launch(Dispatchers.Default) {
+        val start = System.currentTimeMillis()
+        var next = start
+        while (System.currentTimeMillis() - start &lt; 5_000) {
+            if (System.currentTimeMillis() &gt;= next) {
+                println(&quot;still working&quot;)
+                next += 500
+            }
+        }
+    }
+    delay(300)
+    println(&quot;cancelling&quot;)
+    job.cancelAndJoin()   // 要等循环自己跑满 5 秒才返回
+    println(&quot;joined&quot;)
+}
+</code></pre>
+<p>这段循环没有挂起点，<code>cancel()</code> 之后它一次都不会“回头看”，<code>cancelAndJoin()</code> 只能等它自己结束。文档的写法是加 <code>ensureActive()</code>、<code>yield()</code> 或者 <code>while (isActive)</code>；其中 <code>ensureActive()</code> 在协程被取消时直接抛 <code>CancellationException</code>，<code>isActive</code> 只是返回 <code>false</code>〔文档：Cancellation and timeouts › Check for cancellation explicitly〕。</p>
+<p>阻塞调用是另一类盲区：JVM 上的 <code>Thread.sleep()</code>、<code>BlockingQueue.take()</code> 不响应协程取消，文档要求用 <code>runInterruptible()</code> 包起来才会中断线程〔文档：同上，"Interrupt blocking code when coroutines are canceled"〕。</p>
+<hr />
+<h2>第 1 站：业务层 <code>catch (e: Exception)</code>——信号第一次被按住</h2>
+<h3>这一层的写法在代码评审里挑不出毛病</h3>
+<pre><code class="language-kotlin">suspend fun loadProfile(userId: String): Profile =
+    try {
+        api.fetchProfile(userId)
+    } catch (e: Exception) {
+        logger.warn(&quot;fetch profile failed: $userId&quot;, e)
+        Profile.empty()
+    }
+</code></pre>
+<p>兜底、记日志、返回空对象——单看这个函数，它比抛异常更“稳”。但它对取消做的事是：<code>api.fetchProfile</code> 里的挂起点抛出 <code>CancellationException</code>，被这里接住，日志写成“fetch profile failed”，然后返回一个 <code>Profile.empty()</code>。调用方收到的是一个正常返回值，不知道这一轮是被取消的。</p>
+<h3>信号没有消失：每个挂起点都会重新抛一次</h3>
+<p>这里有个容易被误解的地方：<code>CancellationException</code> 被接住，<strong>不等于</strong> <code>Job</code> 被恢复。<code>Job</code> 仍然处于取消状态；对这段代码而言，发生了什么取决于下一次检查：</p>
+<ul>
+<li><code>catch</code> 之后如果还有 <code>delay</code>、<code>withContext</code>、<code>await</code>、<code>emit</code> 这类挂起点，它们进入时会立刻再抛一次 <code>CancellationException</code>，然后再次被同一个 <code>catch</code> 接住；</li>
+<li><code>catch</code> 之后如果直接 <code>return Profile.empty()</code>，这一次「取消」就以「成功返回」的形式交给了上层，中间不会再有任何异常。</li>
+</ul>
+<p>所以真正的效果是：信号在每个挂起点亮一次，被这一层的 <code>catch</code> 按住一次。只要这一层一直包着它，从函数外部看，取消等于从未发生。开头那段 <code>repeat(5)</code> 的例子之所以能跑完所有轮次，就是这个机制——每一轮的 <code>delay</code> 都重新抛、每一轮都被重新接住。</p>
+<h3><code>runCatching</code> 是同一个动作换了包装</h3>
+<pre><code class="language-kotlin">suspend fun loadProfile(userId: String): Profile =
+    runCatching { api.fetchProfile(userId) }
+        .getOrElse { Profile.empty() }
+</code></pre>
+<p><code>runCatching</code> 的行为写在 API 文档里："catching any <code>Throwable</code> exception that was thrown from the block function execution"〔文档：kotlin runCatching API 页〕——没有为 <code>CancellationException</code> 开例外。<code>kotlinx.coroutines</code> 的文档直接点了它的名，说它不会重新抛出 <code>CancellationException</code>〔文档源码：kotlinx.coroutines <code>docs/topics/cancellation-and-timeouts.md</code>〕。于是 <code>getOrElse</code> 在协程被取消时照常执行，返回 <code>Profile.empty()</code>。</p>
+<p>它比显式的 <code>catch (e: Exception)</code> 更难被发现：函数签名上没有任何 <code>try</code> 的痕迹，读代码的人看到的是一次“带默认值的结果转换”，很容易把它当成安全的写法。</p>
+<h3>这一层把「被取消」记成了「查询失败」</h3>
+<p>接住取消的代价不是多写了一行日志，而是让所有下游的逻辑都按「查询失败」处理：显示空状态、写入缓存、触发重试、上报一条错误指标。真实取消的语义是「调用方不再需要这个结果」，这两种语义差得很远。第 3 站会看到，多几层这样的兜底之后，取消会一路被当成失败穿到最上面。</p>
+<hr />
+<h2>第 2 站：<code>finally</code> 里再挂起，会被同一个异常再打回来</h2>
+<h3><code>finally</code> 会在取消时执行，但它跑在已取消的协程里</h3>
+<p>文档说 <code>try { ... } finally { ... }</code> 和 <code>use</code> 在协程被取消时都会正常执行收尾动作〔文档：Cancellation and timeouts › Cancellation is cooperative〕。所以关闭文件、释放锁这类普通调用放在 <code>finally</code> 里没问题。问题出在清理本身需要挂起的时候：</p>
+<pre><code class="language-kotlin">suspend fun archiveDraft(draft: Draft) {
+    val temp = openTempFile()
+    try {
+        writeDraft(temp, draft)        // suspend
+        uploadDraft(draft)             // suspend
+    } finally {
+        temp.close()                   // 普通调用：照常执行
+        cleanupRemoteTemp(draft.id)    // suspend：一进去就抛 CancellationException
+    }
+}
+</code></pre>
+<p>价格是：<code>cleanupRemoteTemp</code> 这个挂起函数在被取消的协程里执行，进入时立刻抛出 <code>CancellationException</code>，清理没有跑完，异常从 <code>finally</code> 里离开。如果外层恰好又有一个 <code>catch (e: Exception)</code>，这次清理失败也会被写成一条“清理失败”的警告，然后代码继续往下走——看起来什么都没发生。</p>
+<h3><code>withContext(NonCancellable)</code> 只为清理开一扇门</h3>
+<p>文档的说法是："Any attempt to use a suspending function in the <code>finally</code> block of the previous example causes <code>CancellationException</code>, because the coroutine running this code is cancelled."，随后给的解法是 <code>withContext(NonCancellable) { ... }</code>〔文档源码：kotlinx.coroutines <code>docs/topics/cancellation-and-timeouts.md</code>，Run non-cancellable block〕。写成代码：</p>
+<pre><code class="language-kotlin">suspend fun archiveDraft(draft: Draft) {
+    val temp = openTempFile()
+    try {
+        writeDraft(temp, draft)
+        uploadDraft(draft)
+    } finally {
+        temp.close()
+        withContext(NonCancellable) {
+            withTimeoutOrNull(2_000) {   // 给清理自己一个上限
+                cleanupRemoteTemp(draft.id)
+            }
+        }
+    }
+}
+</code></pre>
+<p><code>NonCancellable</code> 的作用域里挂起点不再因为协程被取消而抛异常，清理才能真的跑完。外面套的 <code>withTimeoutOrNull</code> 是清理自己的截止时间：清理不能无限等，但它的超时由清理这层决定，不是继承调用方的取消。</p>
+<h3><code>NonCancellable</code> 不该包业务逻辑</h3>
+<p>文档同时给了一条警告：不要把它和 <code>.launch()</code>、<code>.async()</code> 这类构建器一起用，那会破坏父子关系〔文档：Cancellation and timeouts › Run non-cancelable blocks〕。同样的道理，把整段业务逻辑放进 <code>withContext(NonCancellable)</code>，等于手动宣布这段代码不可取消——<code>withTimeout</code> 和 <code>viewModelScope</code> 的取消对它都不再有效。它只适合“已经开始、必须让它收尾”的那几步：关闭连接、提交偏移量、写审计记录。</p>
+<hr />
+<h2>第 3 站：repository / service 再兜一次底</h2>
+<h3>每一层都有一份「为你好」的 catch</h3>
+<p>单个函数里的兜底已经很常见，分层架构会让它变成常态：</p>
+<pre><code class="language-kotlin">class ProfileRepository(
+    private val api: Api,
+    private val cache: Cache,
+    private val logger: Logger,
+) {
+    suspend fun load(userId: String): Profile? =
+        runCatching { api.fetchProfile(userId).also { cache.put(userId, it) } }
+            .onFailure { logger.warn(&quot;profile load failed&quot;, it) }
+            .getOrNull()
+}
+
+class ProfileService(private val repo: ProfileRepository) {
+    suspend fun warmUp(userIds: List&lt;String&gt;) {
+        for (id in userIds) {
+            val profile = repo.load(id) ?: continue   // 取消在这里变成了一次 continue
+            cache.preload(profile)
+        }
+    }
+}
+</code></pre>
+<p>每一层单独看都合理：repository 不该让网络错误炸掉调用方，service 不该因为一个用户失败就中断 <code>warmUp</code>。叠在一起，取消从 <code>api.fetchProfile</code> 抛出，被 <code>runCatching</code> 接住，变成 <code>null</code>；<code>warmUp</code> 的 <code>?: continue</code> 把它当成“这个用户没有数据”，进入下一个 <code>id</code>。下一轮又抛一次、又被接住、又 <code>continue</code>。循环把一次取消消化成了 N 次“跳过”。</p>
+<h3>层数越多，「没有抛出去」越像正常路径</h3>
+<p>这里还有一个排查上的代价：日志里只会出现 <code>profile load failed</code>，永远看不到 “cancelled”。读日志的人会以为后端在报错；写日志的函数没做错什么，它只是把 <code>CancellationException</code> 当成了 <code>Exception</code> 的一个普通子类。</p>
+<p>判断一个 <code>catch</code> 该不该放行 <code>CancellationException</code>，标准很简单：<strong>这段代码是想知道“操作失败了”，还是想知道“操作被取消了”？</strong> <code>catch (e: IOException)</code> 是在处理前者；<code>catch (e: Exception)</code> 两者都混了进来，必须把后者放走。</p>
+<h3>重试逻辑把一次取消当成一次普通失败</h3>
+<pre><code class="language-kotlin">suspend fun fetchWithRetry(times: Int = 3): Profile? {
+    repeat(times) {
+        try {
+            return api.fetchProfile()
+        } catch (e: Exception) {
+            // 记一笔，然后继续下一轮
+        }
+    }
+    return null
+}
+</code></pre>
+<p>对于这段代码，一次取消会先在 <code>api.fetchProfile()</code> 里抛出，被 <code>catch (e: Exception)</code> 接住；下一次 <code>api.fetchProfile()</code> 进入挂起点时又立刻抛出，又被接住。是否真的发出多余的请求，取决于这个 API 在挂起前有没有检查取消；能确定的是函数对外的结论——它把取消记成了“三次都没成”，最后返回 <code>null</code>。如果 <code>times</code> 是一个配置项，取消就会被消化成与配置同数量的“失败”。</p>
+<hr />
+<h2>第 4 站：<code>withContext</code> 进块之前、出块之后各看一次</h2>
+<h3>块里的阻塞调用不查取消，<code>withContext</code> 会替它查</h3>
+<pre><code class="language-kotlin">suspend fun loadAndRender(path: String) {
+    val lines = withContext(Dispatchers.IO) {
+        Files.readAllLines(Path.of(path))   // 阻塞调用，自己不响应取消
+    }
+    render(lines)                            // 被取消时不会走到这里
+}
+</code></pre>
+<p>文档专门用 <code>withContext(Dispatchers.IO)</code> 举过例子："withContext() checks for cancellation before entering the block and after the block returns"，所以被取消的协程不会把 <code>lines</code> 交给 <code>render</code>〔文档：Cancellation and timeouts › Handle values safely when canceling coroutines〕。也就是说，<code>withContext</code> 本身不制造取消的盲区：块里的阻塞调用即使跑完了，出块后的检查仍会把 <code>CancellationException</code> 抛出来。</p>
+<p>反过来，这个特性也意味着：如果有一层 <code>catch (e: Exception)</code> 包在 <code>withContext</code> 外面，取消就会在那里被接住，<code>render</code> 不会执行，但调用方收到的是一个“刷新失败”的错误。</p>
+<h3>包住 <code>withContext</code> 的 catch 会把取消写成「刷新失败」</h3>
+<pre><code class="language-kotlin">suspend fun refresh() {
+    try {
+        withContext(Dispatchers.IO) { fetch() }
+        showContent()
+    } catch (e: Exception) {
+        showError(&quot;刷新失败&quot;)   // 取消也走到这里
+    }
+}
+</code></pre>
+<p>页面已经关掉、<code>viewModelScope</code> 被取消时，这里会先弹一条“刷新失败”。它不至于让程序崩，但语义是错的：没有请求失败，只是不需要了。把 <code>catch</code> 收窄到 <code>IOException</code>，或者接住后判断 <code>CancellationException</code> 原样抛出，都不会丢掉这个分支。</p>
+<h3><code>withTimeout</code> 的异常本身就是 <code>CancellationException</code></h3>
+<p>文档写明："The <code>TimeoutCancellationException</code> that is thrown by <code>withTimeout</code> is a subclass of <code>CancellationException</code>."〔文档源码：<code>docs/topics/cancellation-and-timeouts.md</code>，Timeout〕。这带来两个推论：</p>
+<pre><code class="language-kotlin">suspend fun fetchWithDeadline(): Profile? =
+    try {
+        withTimeout(1_500) { api.fetchProfile() }
+    } catch (e: TimeoutCancellationException) {
+        logger.info(&quot;deadline exceeded&quot;)
+        null
+    }
+</code></pre>
+<ol>
+<li><code>catch (e: CancellationException)</code> 会同时接住“这次超时”和“外层把整个任务取消了”，这两件事需要区别对待；只捕 <code>TimeoutCancellationException</code> 才能精确处理自己的超时〔文档：同上〕。</li>
+<li>外层 <code>job.cancel()</code> 抛出的不是 <code>TimeoutCancellationException</code>，所以上面这个 <code>catch</code> 接不住它，取消能继续往上走——这是这段代码写对了的地方。</li>
+</ol>
+<p>只关心“有没有超时”而不需要区分原因时，文档推荐 <code>withTimeoutOrNull</code>：超时返回 <code>null</code>，不抛异常〔文档：Cancellation and timeouts › Timeout〕。</p>
+<hr />
+<h2>第 5 站：<code>coroutineScope</code> 与 <code>supervisorScope</code> 的分叉</h2>
+<h3><code>coroutineScope</code>：任一子协程失败，整组一起停</h3>
+<pre><code class="language-kotlin">suspend fun loadBoth(): Pair&lt;Profile, Feed&gt; = coroutineScope {
+    val profile = async { repo.profile() }
+    val feed = async { repo.feed() }
+    profile.await() to feed.await()
+}
+</code></pre>
+<p>文档的规则是：协程遇到 <code>CancellationException</code> 以外的异常时，会用这个异常取消它的父协程，这个行为不能覆盖，是结构化并发的稳定机制；反之，用 <code>Job.cancel()</code> 取消一个协程，它终止，但不会取消它的父协程〔文档：Coroutine exceptions handling › Exception propagation〕。所以在 <code>loadBoth</code> 里：<code>repo.profile()</code> 抛 <code>IOException</code>，<code>feed</code> 会被连坐取消，<code>coroutineScope</code> 把这个 <code>IOException</code> 抛给调用方；而如果只是某个子协程被正常取消，另一个不受影响。</p>
+<h3><code>supervisorScope</code>：失败不连坐，取消仍然向下压</h3>
+<p><code>supervisorScope</code> 的作用是只让失败单向传播：文档说它 "propagates the cancellation in one direction only and cancels all its children only if it failed itself"，并且和 <code>coroutineScope</code> 一样会等所有子协程结束〔文档：Coroutine exceptions handling › Supervision scope〕。取消的方向没有变：父 scope 自己被取消时，所有子协程照样全部取消。</p>
+<p>这个组合很容易写出一段看起来很稳、实际吞取消的代码：</p>
+<pre><code class="language-kotlin">suspend fun loadDashboard() = supervisorScope {
+    val profile = async { repo.profile() }
+    val feed = async { repo.feed() }
+    val p = runCatching { profile.await() }.getOrElse { Profile.empty() }
+    val f = runCatching { feed.await() }.getOrNull()
+    Dashboard(p, f)
+}
+</code></pre>
+<p><code>supervisorScope</code> 保证一个子协程失败不影响另一个，<code>runCatching</code> 又把每个 <code>await()</code> 的异常换成默认值。当页面被关、父 scope 被取消时，<code>profile.await()</code> 和 <code>feed.await()</code> 都会抛出 <code>CancellationException</code>，两次都被 <code>runCatching</code> 接住，函数最后<strong>正常返回</strong>一个 <code>Dashboard(empty, null)</code>——上层看不到任何取消。<code>supervisorScope</code> 控制的是“失败要不要连坐”，它不负责替你决定“取消要不要放行”。</p>
+<h3>取消不连坐，失败才连坐</h3>
+<p>把这一站压缩成一句：在 <code>supervisorScope</code> 里，<strong>失败</strong>止步于出问题的那个子协程（交给它自己的异常处理），<strong>取消</strong>仍然从父 scope 流向每一个子协程。处理 <code>await()</code> 的结果时，只捕具体的失败类型；看到 <code>CancellationException</code> 就让它走。</p>
+<hr />
+<h2>第 6 站：<code>async</code> 把异常留到 <code>await()</code> 才交出来</h2>
+<h3><code>launch</code> 的异常当场爆发，<code>async</code> 的异常挂在 <code>Deferred</code> 上</h3>
+<p>文档说：自动传播异常的构建器（<code>launch</code>）和把异常暴露给使用者的构建器（<code>async</code>、<code>produce</code>）是两类；<code>async</code> 总是把所有异常收进结果里的 <code>Deferred</code>，连装在它上面的 <code>CoroutineExceptionHandler</code> 都不起作用〔文档：Coroutine exceptions handling › Exception propagation〕。这决定了取消信号在 <code>async</code> 这条路径上的出口不是“顶层”，而是 <code>await()</code>（或者 <code>join()</code>）那一刻。</p>
+<h3>被取消的 <code>Deferred</code>，<code>await()</code> 抛出的是取消</h3>
+<pre><code class="language-kotlin">val deferred = async { repo.profile() }
+// ...
+deferred.cancel()
+val value = deferred.await()   // 抛 CancellationException
+</code></pre>
+<p>如果整个父 scope 被取消，<code>await()</code> 处抛出的同样是 <code>CancellationException</code>；如果 <code>async</code> 体里抛的是 <code>IOException</code>，<code>await()</code> 抛出的才是 <code>IOException</code>。文档还提了一句容易被忽略的细节：取消异常默认是透明的，子协程取消时带上的“原始原因”在往上走的时候会被解开〔文档：Coroutine exceptions handling › Exceptions aggregation〕——所以顶层看到的往往不是一条 <code>CancellationException</code> 堆栈，而是真正导致取消的那个异常。</p>
+<h3><code>catch (e: Exception)</code> 包住 <code>await()</code>，取消就换成了兜底值</h3>
+<pre><code class="language-kotlin">val result = try {
+    deferred.await()
+} catch (e: Exception) {
+    null   // 取消与失败在这里合流
+}
+</code></pre>
+<p>这是 <code>async</code> 分支上最常见的一处吞咽。<code>deferred.await()</code> 是这条异步路径唯一的异常出口；把它包进 <code>catch (e: Exception)</code>，<code>IOException</code> 和 <code>CancellationException</code> 就一起变成 <code>null</code>。<code>deferred.cancel()</code> 这句调用表面上“取消了一个任务”，如果后面还有一个 <code>await()</code> 被宽 catch 包着，取消实际只会表现为一个空结果。</p>
+<hr />
+<h2>第 7 站：顶层 scope，以及 Android 上取消是谁发起的</h2>
+<h3><code>viewModelScope</code> 在 <code>onCleared()</code> 里被取消</h3>
+<p>Android 官方文档说，<code>ViewModel</code> 有 <code>viewModelScope</code>，<code>Lifecycle</code> 有 <code>lifecycleScope</code>，它们都是绑定生命周期的 <code>CoroutineScope</code>；<code>viewModelScope</code> 的取消由 <code>ViewModel</code> 自己在 <code>onCleared()</code> 里完成〔文档：Android Developers › Improve app performance with Kotlin coroutines〕。换句话说，取消是框架发起的——发起方不等人回话，也不会检查你的 <code>catch</code> 写了什么。</p>
+<pre><code class="language-kotlin">class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
+    private val _state = MutableStateFlow&lt;ProfileUiState&gt;(ProfileUiState.Loading)
+    val state: StateFlow&lt;ProfileUiState&gt; = _state
+
+    fun load(userId: String) {
+        viewModelScope.launch {
+            val profile = repo.loadProfile(userId)   // 内部 runCatching + getOrElse 的话
+            _state.value = ProfileUiState.Ready(profile)  // 这一行仍会执行
+        }
+    }
+}
+</code></pre>
+<p>如果 <code>repo.loadProfile</code> 像第 1 站那样用 <code>runCatching { ... }.getOrElse { Profile.empty() }</code>，那么 <code>onCleared()</code> 取消掉 <code>viewModelScope</code> 时，<code>loadProfile</code> 会把取消接住并返回 <code>Profile.empty()</code>，紧接着 <code>_state.value = Ready(empty)</code> 照常执行完。目标对象已经被清理了，状态却还在被写——这类“泄漏”不会有异常，也不会留下日志。</p>
+<h3>被吞掉的取消不会出现在 <code>CoroutineExceptionHandler</code> 里</h3>
+<p>文档写得很清楚：<code>CancellationException</code> 被所有 handler 忽略，只能从 <code>catch</code> 块里拿到它当调试信息用〔文档：Coroutine exceptions handling〕；而 <code>CoroutineExceptionHandler</code> 只处理没有被任何地方捕获的异常。所以取消被吞掉之后，<strong>没有任何地方会报警</strong>：</p>
+<ul>
+<li>不会崩，因为取消本来就设计成“正常结束”；</li>
+<li>不会进 <code>CoroutineExceptionHandler</code>/<code>Thread.uncaughtExceptionHandler</code>；</li>
+<li>不会出现在日志里，除非你自己打印。</li>
+</ul>
+<p>能观察到它的只有 <code>Job</code> 的状态和代码的实际行为：该停的循环还在跑、<code>cancelAndJoin()</code> 迟迟不返回、<code>withTimeout</code> 的等待比预期长。这也是为什么这个 bug 能长期藏在业务层兜底里的原因。</p>
+<hr />
+<h2>分叉：Flow 的 <code>catch</code> 只接上游，不接下游</h2>
+<h3>文档里 <code>catch</code> 的边界</h3>
+<p><code>Flow.catch</code> 的 KDoc 原文："If the upstream flow completes with an exception, this operator catches that exception ... This operator is <em>transparent</em> to exceptions that occur in downstream flow and does not catch exceptions that are thrown to cancel the flow."〔文档源码：kotlinx.coroutines <code>flow/operators/Errors.kt</code>，<code>Flow.catch</code> KDoc〕</p>
+<pre><code class="language-kotlin">flow { emit(fetch()) }                 // 上游
+    .map { parse(it) }                 // 上游
+    .catch { e -&gt; emit(cached()) }     // 只接 fetch / parse 抛出的异常
+    .collect { value -&gt; render(value) } // 这里抛的，.catch 接不到
+</code></pre>
+<p>文档网页的说法一致："You can use the <code>.catch()</code> operator to handle exceptions from the upstream flow"〔文档：Flows › Flow exceptions〕。所以下游的 <code>render</code> 抛异常，或者在 <code>collect</code> 所在协程被取消，<code>catch</code> 都不会拦；它们由 <code>collect</code> 的调用方处理。</p>
+<h3><code>flow { }</code> 里自己写 try/catch，会把取消也接住</h3>
+<pre><code class="language-kotlin">fun items(): Flow&lt;Item&gt; = flow {
+    try {
+        repeat(100) { emit(load(it)) }
+    } catch (e: Exception) {
+        logger.warn(&quot;load failed&quot;, e)   // 取消也走到这里
+    }
+}
+</code></pre>
+<p>当收集被取消时，<code>emit(load(it))</code> 在挂起点抛出 <code>CancellationException</code>，被这里的 <code>catch (e: Exception)</code> 接住，记完日志后 <code>flow</code> 块正常结束——对 <code>collect</code> 来说，这是一个“正常跑完的流”。文档在讲异常透明性时说：在 flow builder 里接住下游抛进来的异常后必须重抛，才能让 <code>collect()</code> 的调用方处理〔文档：Flows › Flow exceptions〕。取消也是同一类“应该交给调用方”的信号。</p>
+<h3>下游的兜底只能写在 <code>collect</code> 外面</h3>
+<pre><code class="language-kotlin">try {
+    items().collect { render(it) }
+} catch (e: IOException) {
+    showError(&quot;加载失败&quot;)
+}
+</code></pre>
+<p>这里的 <code>catch</code> 只捕 <code>IOException</code>，协程被取消时抛出的 <code>CancellationException</code> 不会被它接住。如果想在 Flow 层做“上游失败就换缓存值”，<code>.catch</code> 是合适的工具——它按文档的设计不接取消、也不接下游；如果需要在 <code>.catch</code> 的 action 里只处理某类异常，可以 <code>if (e !is IOException) throw e</code> 原样放行〔文档源码：<code>Flow.catch</code> KDoc 示例〕。</p>
+<hr />
+<h2>回到正确的写法</h2>
+<h3>写法一：只捕具体的异常类型</h3>
+<pre><code class="language-kotlin">suspend fun loadProfile(userId: String): Profile? =
+    try {
+        api.fetchProfile(userId)
+    } catch (e: IOException) {   // 只接网络层失败
+        logger.warn(&quot;fetch profile failed: $userId&quot;, e)
+        null
+    }
+</code></pre>
+<p>在 JVM 上，<code>kotlinx.coroutines.CancellationException</code> 是 <code>java.util.concurrent.CancellationException</code> 的类型别名，属于 <code>IllegalStateException</code> 一支；所以 <code>catch (e: RuntimeException)</code> 甚至 <code>catch (e: IllegalStateException)</code> 都会把它接住。想靠“捕得窄一点”避开取消，就得窄到真正的业务异常类型（<code>IOException</code>、自定义的 <code>ApiException</code>），而不是换个宽泛层级。</p>
+<h3>写法二：接到了就原样抛出</h3>
+<pre><code class="language-kotlin">try {
+    riskyCall()
+} catch (e: Exception) {
+    if (e is CancellationException) throw e
+    handleFailure(e)
+}
+</code></pre>
+<p>文档用词是 "If you must catch it, rethrow it to let the cancellation propagate correctly through the coroutine hierarchy."〔文档：Cancellation and timeouts › Cancel coroutines〕。用 <code>throw e</code> 而不是 <code>throw CancellationException()</code>，是为了保留原始异常对象：取消异常在往上走时默认会被解开，原始原因还要靠它带上去〔文档：Coroutine exceptions handling › Exceptions aggregation〕。</p>
+<h3>写法三：计算循环里放检查点</h3>
+<pre><code class="language-kotlin">for (item in items) {
+    ensureActive()      // 被取消时抛 CancellationException
+    process(item)       // 不挂起、纯 CPU 的工作
+}
+</code></pre>
+<p><code>ensureActive()</code> 抛异常，<code>isActive</code> 返回布尔，<code>yield()</code> 会释放线程并顺带检查取消〔文档：Cancellation and timeouts › Check for cancellation explicitly〕。计算密集的长循环里每轮放一个 <code>ensureActive()</code>，取消才有机会生效；<code>suspendCoroutine()</code> 手写的挂起函数同理，得自己接上取消（文档推荐改用 <code>suspendCancellableCoroutine()</code>）。</p>
+<h3>写法四：清理走 <code>NonCancellable</code>，把异常继续往上放</h3>
+<pre><code class="language-kotlin">suspend fun sync() {
+    val temp = openTempFile()
+    try {
+        withContext(Dispatchers.IO) { upload(temp) }
+    } catch (e: IOException) {
+        logger.warn(&quot;upload failed&quot;, e)
+    } finally {
+        temp.close()
+        withContext(NonCancellable) {
+            withTimeoutOrNull(2_000) { reportResult() }
+        }
+    }
+}
+</code></pre>
+<p><code>catch</code> 只接 <code>IOException</code>，取消继续往上走；<code>finally</code> 在 <code>NonCancellable</code> 里跑完清理，然后原来的 <code>CancellationException</code> 照常离开函数。清理有上限，取消没有被接住。</p>
+<h3>写法五：非要用 <code>runCatching</code>，就自己把取消放行</h3>
+<pre><code class="language-kotlin">suspend fun &lt;T&gt; runCatchingCancellable(block: suspend () -&gt; T): Result&lt;T&gt; =
+    try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
+</code></pre>
+<p>或者至少在使用处检查一次：</p>
+<pre><code class="language-kotlin">runCatching { api.fetchProfile(userId) }
+    .onFailure { if (it is CancellationException) throw it }
+    .getOrNull()
+</code></pre>
+<p><code>runCatching</code> 的问题不在它的实现，而在它的契约——捕获一切 <code>Throwable</code>；只要把它用在 <code>suspend</code> 调用外面，它就会把取消一起吞掉。包一层“放行取消”的版本，比在每个调用处记得检查省事。</p>
+<hr />
+<h2>怎么确认自己没有吞掉</h2>
+<h3>写一个会因为吞掉而失败的测试</h3>
+<pre><code class="language-kotlin">class FakeApi : Api {
+    val started = CompletableDeferred&lt;Unit&gt;()
+    override suspend fun fetchProfile(userId: String): Profile {
+        started.complete(Unit)
+        awaitCancellation()   // 一直到被取消
+    }
+}
+
+@Test
+fun `取消时 loadProfile 不应该返回默认值`() = runTest {
+    val api = FakeApi()
+    val repo = ProfileRepository(api)   // 构造参数从略
+    val returned = CompletableDeferred&lt;Profile&gt;()
+    val job = launch { returned.complete(repo.loadProfile(&quot;u-1&quot;)) }
+
+    api.started.await()   // 让 loadProfile 进入挂起
+    job.cancel()
+    job.join()
+
+    assertFalse(returned.isCompleted)
+}
+</code></pre>
+<p>写法要点在最后一句：<strong>不要断言 <code>job.isCancelled</code></strong>——<code>job.cancel()</code> 一旦调用，这个 <code>Job</code> 就处于取消状态，即使函数体吞掉异常正常返回，<code>isCancelled</code> 也是 <code>true</code>。要断言的是“取消之后函数有没有交出返回值”：吞掉取消的实现会执行 <code>returned.complete(Profile.empty())</code>，<code>isCompleted</code> 变成 <code>true</code>，测试失败；正确实现里 <code>returned</code> 永远等不到值。</p>
+<h3>三个线上观测点</h3>
+<ul>
+<li><strong>日志里的“失败”</strong>：页面关闭、超时之后，日志还在刷 <code>load failed</code>，先怀疑 <code>catch (e: Exception)</code> 接了取消。</li>
+<li><strong><code>cancelAndJoin()</code> / <code>join()</code> 的耗时</strong>：取消后等待时间接近被取消任务本身的执行时间，说明有循环没检查取消，或者清理在已取消的协程里卡住。</li>
+<li><strong>超时的时间</strong>：<code>withTimeout(100)</code> 实际等了几秒才抛，同样说明被取消的代码没有配合——取消是协作式的，外层只能等它跑完。</li>
+</ul>
+<hr />
+<h2>收束：取消只有一条路能传出去</h2>
+<p><code>job.cancel()</code> 做的事很少：把一个 <code>Job</code> 标成取消状态。真正让上层知道“这次停是被取消”的，是 <code>CancellationException</code> 从挂起点抛出后，沿着每一层调用栈往外走。这条路上，<code>catch (e: Exception)</code>、<code>runCatching().getOrElse</code>、<code>catch</code> 里的 <code>onFailure</code>、<code>flow { }</code> 里的兜底，都是一个个闸门；你可以在闸门上记日志、做清理、决定要不要重试，但<strong>取消信号要原样放行</strong>。</p>
+<p>判断一段代码有没有吞取消，看一件事就够了：协程被取消时，这个函数的结论是“抛出了取消”，还是“返回了一个看起来正常的值”。前者让取消继续传播，后者让取消在那一层永远停住。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="kotlin-coroutine-exception-handling.html">
+            <div class="related-post-card-title">Kotlin Coroutine 异常处理机制全面解析</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>异常处理</span></div>
+          </a>
+          <a class="related-post-card" href="suspend-does-not-switch-threads.html">
+            <div class="related-post-card-title">suspend 不切线程：你以为的后台，只是换了个队列在等</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>并发</span></div>
+          </a>
+          <a class="related-post-card" href="kotlin-coroutines-并发实战从入门到优雅的并发编程.html">
+            <div class="related-post-card-title">Kotlin Coroutines 并发实战：从入门到优雅的并发编程</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>并发</span></div>
+          </a>
+          <a class="related-post-card" href="extension-functions-are-statically-bound.html">
+            <div class="related-post-card-title">扩展函数不参与多态：你以为的重写，编译期就被定成了重载</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>静态分派</span><span>多态</span></div>
+          </a>
+          <a class="related-post-card" href="exhaustiveness-is-scoped-to-a-compilation-unit.html">
+            <div class="related-post-card-title">穷尽性只在同一个编译单元里成立：跨模块加分支，你的 when 不会红</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>sealed class</span><span>二进制兼容</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html">https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="token-in-url-cannot-be-revoked.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2026-12-23</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">15 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">6132 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">13 节 · 34 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">27 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Kotlin" class="post-info-link"># Kotlin</a>
+          <a href="../../blog/index.html?tag=%E5%8D%8F%E7%A8%8B" class="post-info-link"># 协程</a>
+          <a href="../../blog/index.html?tag=%E7%BB%93%E6%9E%84%E5%8C%96%E5%B9%B6%E5%8F%91" class="post-info-link"># 结构化并发</a>
+          <a href="../../blog/index.html?tag=%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86" class="post-info-link"># 异常处理</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

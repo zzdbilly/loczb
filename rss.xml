@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</title>
+      <link>https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html</guid>
+      <description>跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。</description>
+      <category>Kotlin</category>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</title>
       <link>https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html</guid>
@@ -157,14 +165,6 @@
       <description>一周六次返工，全落在数字、日期、指涉、时态这些能对账的地方，主张一次没改。这只说明那一层被审过，不说明这一层可靠。</description>
       <category>思考</category>
       <pubDate>Sat, 21 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>模型说「今天」的时候，它只是在复述上下文</title>
-      <link>https://709527.xyz/blog/posts/model-output-is-not-a-data-source.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/model-output-is-not-a-data-source.html</guid>
-      <description>模型没有时钟，也没有查询能力。写进外部世界的日期、计数、版本、路径和耗时，应当从权威源现取，而不是从上下文里生成。</description>
-      <category>AI</category>
-      <pubDate>Fri, 20 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

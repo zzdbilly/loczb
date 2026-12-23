@@ -108,7 +108,7 @@
         <div class="blog-hero-info">
           <div class="status-pill" style="margin-bottom: 0.5rem;">
             <span class="pulse-dot"></span>
-            <span><!-- POSTS_COUNT -->164<!-- /POSTS_COUNT --> 篇深度文章 · 持续迭代中</span>
+            <span><!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --> 篇深度文章 · 持续迭代中</span>
           </div>
           <h1 class="blog-hero-title">技术<span class="gradient-text">博客</span></h1>
           <p class="blog-hero-subtitle">Android、Kotlin、端侧 AI、全栈架构与开发思考</p>
@@ -162,7 +162,7 @@
           <button class="view-toggle-btn active" data-view="list" role="tab" aria-selected="true" aria-controls="blog-list">
             <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
             <span class="tab-text">全部文章</span>
-            <span class="tab-badge"><!-- POSTS_COUNT -->164<!-- /POSTS_COUNT --></span>
+            <span class="tab-badge"><!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --></span>
           </button>
           <button class="view-toggle-btn" data-view="series" role="tab" aria-selected="false" aria-controls="series-view">
             <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
@@ -178,6 +178,28 @@
       </div>
       <div class="blog-list-container" id="blog-list">
         <!-- Post List -->
+        <article class="blog-list-item spotlight-card animate-on-scroll" data-category="Kotlin" data-tags="Kotlin,协程,结构化并发,异常处理" data-page="1">
+          <div>
+            <div class="blog-list-header">
+              <div class="blog-list-meta">
+                <span class="blog-date">2026-12-23</span>
+                <span>·</span>
+                <span class="blog-read-time">15 min</span>
+              </div>
+              <span class="blog-list-tag">Kotlin</span>
+            </div>
+            <h3 class="blog-list-title">
+              <a href="posts/catching-cancellationexception-breaks-structured-concurrency.html">catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</a>
+            </h3>
+            <p class="blog-list-excerpt">跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。</p>
+          </div>
+          <div class="blog-list-footer">
+            <div class="blog-list-tags">
+              <span class="tag-pill">#Kotlin</span> <span class="tag-pill">#协程</span> <span class="tag-pill">#结构化并发</span>
+            </div>
+            <a href="posts/catching-cancellationexception-breaks-structured-concurrency.html" class="blog-read-more" aria-label="阅读全文：catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
+          </div>
+        </article>
         <article class="blog-list-item spotlight-card animate-on-scroll" data-category="安全" data-tags="OAuth,HTTP,安全,日志" data-page="1">
           <div>
             <div class="blog-list-header">
@@ -374,28 +396,6 @@
               <span class="tag-pill">#SQLite</span> <span class="tag-pill">#WAL</span> <span class="tag-pill">#数据库</span>
             </div>
             <a href="posts/sqlite-checkpoint-says-busy-zero.html" class="blog-read-more" aria-label="阅读全文：WAL 把磁盘撑满时，checkpoint 一直在报 busy=0"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
-          </div>
-        </article>
-        <article class="blog-list-item spotlight-card animate-on-scroll" data-category="思考" data-tags="能力审计,数据分析,写作习惯,职业判断" data-page="1">
-          <div>
-            <div class="blog-list-header">
-              <div class="blog-list-meta">
-                <span class="blog-date">2026-11-30</span>
-                <span>·</span>
-                <span class="blog-read-time">13 min</span>
-              </div>
-              <span class="blog-list-tag">思考</span>
-            </div>
-            <h3 class="blog-list-title">
-              <a href="posts/publishing-data-is-an-honest-audit.html">154 篇的分类分布，是比简历更诚实的能力审计</a>
-            </h3>
-            <p class="blog-list-excerpt">篇数度量的是阻力，不是能力；把频次和单位成本乘起来，缺口才显形——审计的产出不是分数，是下一批选题的配额。</p>
-          </div>
-          <div class="blog-list-footer">
-            <div class="blog-list-tags">
-              <span class="tag-pill">#能力审计</span> <span class="tag-pill">#数据分析</span> <span class="tag-pill">#写作习惯</span>
-            </div>
-            <a href="posts/publishing-data-is-an-honest-audit.html" class="blog-read-more" aria-label="阅读全文：154 篇的分类分布，是比简历更诚实的能力审计"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
           </div>
         </article>
       <!-- /Post List -->
