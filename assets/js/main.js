@@ -132,10 +132,10 @@ function initTypingEffect() {
   const heroTypewriter = document.getElementById('hero-typewriter');
   if (heroTypewriter) {
     const phrases = [
-      'Android 16 极致体验',
-      '生产级 AI Agent 架构',
-      '端侧端云协同实操',
-      '实实在在的工程价值'
+      '把机制讲清楚',
+      '把代价写明白',
+      '从 Android 写到后端',
+      'AI 应用落地记录'
     ];
     let phraseIdx = 0;
     let charIdx = 0;

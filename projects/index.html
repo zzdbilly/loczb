@@ -8,8 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   
   <!-- SEO Basic -->
-  <meta name="description" content="张小猛的项目案例 - 个人品牌网站、PasteBin 便利贴工具。从想法到落地的完整案例。">
-  <meta name="keywords" content="项目案例, loczb, PasteBin, 便利贴, 张小猛">
+  <meta name="description" content="张小猛的项目：loczb 个人站与博客、三思三省、养娃助手、Zest 与 PasteBin。">
+  <meta name="keywords" content="项目, loczb, 三思三省, 养娃助手, Zest, PasteBin, 张小猛">
   <meta name="author" content="张小猛">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://709527.xyz/projects/">
@@ -17,18 +17,18 @@
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://709527.xyz/projects/">
-  <meta property="og:title" content="项目案例 | 张小猛 - loczb">
-  <meta property="og:description" content="张小猛的项目案例 - 个人品牌网站、PasteBin 便利贴。">
+  <meta property="og:title" content="项目 | 张小猛 - loczb">
+  <meta property="og:description" content="张小猛的项目：loczb 个人站与博客、三思三省、养娃助手、Zest 与 PasteBin。">
   <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
   <meta property="og:locale" content="zh_CN">
   
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="项目案例 | 张小猛 - loczb">
-  <meta name="twitter:description" content="张小猛的项目案例 - 个人品牌网站、PasteBin 便利贴。">
+  <meta name="twitter:title" content="项目 | 张小猛 - loczb">
+  <meta name="twitter:description" content="张小猛的项目：loczb 个人站与博客、三思三省、养娃助手、Zest 与 PasteBin。">
   <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
   
-  <title>项目案例 | 张小猛 - loczb</title>
+  <title>项目 | 张小猛 - loczb</title>
   
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="../assets/images/favicon.ico">
@@ -88,9 +88,9 @@
     <section class="projects-hero">
       <div class="container">
         <div class="section-header">
-          <div class="section-label">Case Studies</div>
-          <h1 class="section-title">项目案例</h1>
-          <p class="section-desc">从想法到落地，每个项目都是一次技术与产品的探索</p>
+          <div class="section-label">Projects</div>
+          <h1 class="section-title">项目</h1>
+          <p class="section-desc">从想法到上线，都是自己写、自己在用的东西</p>
         </div>
       </div>
     </section>
@@ -102,154 +102,51 @@
         <div class="projects-filter-bar" id="projects-filter-bar">
           <button class="projects-filter-btn projects-filter-btn--active" data-filter="all">全部</button>
           <button class="projects-filter-btn" data-filter="app">移动应用</button>
-          <button class="projects-filter-btn" data-filter="ai">AI Agent</button>
-          <button class="projects-filter-btn" data-filter="website">网站架构</button>
+          <button class="projects-filter-btn" data-filter="website">网站</button>
           <button class="projects-filter-btn" data-filter="tool">效率工具</button>
         </div>
 
-        <!-- Case 1: Android 16 AICore & Compose Lab -->
-        <article class="case-card spotlight-card animate-on-scroll" data-category="app" data-tech="kotlin jetpack compose android 16 gemini nano aicore kmp">
+        <!-- Case 1: loczb 个人站与博客 -->
+        <article class="case-card spotlight-card animate-on-scroll" data-category="website" data-tech="html css javascript github pages cloudflare workers pwa github actions ci python nodejs">
           <div class="case-card-header">
-            <span class="case-card-badge" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: var(--color-success-text);">Android 旗舰</span>
-            <h2 class="case-card-title">Android 16 AICore & Compose Lab</h2>
-            <p class="case-card-subtitle">Android 16 现代架构演进、前台服务约束与端侧 Gemini Nano 探索实验平台</p>
+            <span class="case-card-badge">个人站与博客</span>
+            <h2 class="case-card-title">loczb 个人站与博客</h2>
+            <p class="case-card-subtitle">从零写的静态个人站：Markdown 源编译成 HTML，零框架运行时</p>
           </div>
           <div class="case-card-body">
             <div class="case-section">
               <h3 class="case-section-title">项目背景</h3>
-              <p class="case-section-content">针对 Android 16 全新系统特性、通知系统大改、后台任务限制与端侧 AI 算力演进，打造的一套生产级参考架构与实战代码库，系统化沉淀迁移适配策略。</p>
+              <p class="case-section-content">把文章、项目和思考放在同一个地方。文章源是 Markdown，构建脚本编译成静态页面，托管在 GitHub Pages；评论和访问统计跑在 Cloudflare Workers。</p>
             </div>
             <div class="case-section">
               <h3 class="case-section-title">技术方案</h3>
               <div class="tech-tags">
-                <span class="tech-tag">Kotlin 2.4+</span>
-                <span class="tech-tag">Jetpack Compose</span>
-                <span class="tech-tag">Android 16 API</span>
-                <span class="tech-tag">Gemini Nano / AICore</span>
-                <span class="tech-tag">Coroutines & Flow</span>
-                <span class="tech-tag">KMP 跨端</span>
+                <span class="tech-tag">HTML / CSS</span>
+                <span class="tech-tag">Vanilla JS</span>
+                <span class="tech-tag">Node.js + Python</span>
+                <span class="tech-tag">GitHub Pages</span>
+                <span class="tech-tag">Cloudflare Workers</span>
+                <span class="tech-tag">PWA</span>
               </div>
             </div>
             <div class="case-section">
               <h3 class="case-section-title">亮点特性</h3>
-              <p class="case-section-content">• Android 16 前台服务与后台调度合规迁移范例<br>• 端侧 Gemini Nano 原生推理与离线语义提取管道<br>• 全面采用 Compose 声明式手势动画与深层导航路由<br>• 输出《Android 16 深度演进与系统适配》6 篇系列专栏</p>
-            </div>
-            <div class="case-section">
-              <h3 class="case-section-title">结果指标</h3>
-              <div class="case-metrics">
-                <div class="case-metric">
-                  <div class="case-metric-value">60 FPS</div>
-                  <div class="case-metric-label">满帧丝滑交互</div>
-                </div>
-                <div class="case-metric">
-                  <div class="case-metric-value">6 篇</div>
-                  <div class="case-metric-label">专栏深度沉淀</div>
-                </div>
-                <div class="case-metric">
-                  <div class="case-metric-value">100%</div>
-                  <div class="case-metric-label">Android 16 兼容</div>
-                </div>
-              </div>
-            </div>
-            <div class="case-links">
-              <a href="../blog/posts/android-16-features.html" class="btn btn-primary">查看专栏详解</a>
-              <a href="../blog/index.html?filter=Android" class="btn btn-ghost">Android 系列文章</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Case 2: Hermes Agent Toolkit -->
-        <article class="case-card spotlight-card animate-on-scroll" data-category="ai" data-tech="ai agent hermes openclaw mcp python shell automation">
-          <div class="case-card-header">
-            <span class="case-card-badge">AI Agent 核心</span>
-            <h2 class="case-card-title">Hermes Agent Toolkit</h2>
-            <p class="case-card-subtitle">AI Agent 自动化工作区迁移、定时任务投递与 MCP 协议技能套件</p>
-          </div>
-          <div class="case-card-body">
-            <div class="case-section">
-              <h3 class="case-section-title">项目背景</h3>
-              <p class="case-section-content">解决 AI 助手从单一对话走向全自主、定时化、干净日报投递的痛点。从 OpenClaw 迁移至 Hermes，打造一套支持「无 Agent 脚本直投」与 MCP 扩展的高可靠生产流。</p>
-            </div>
-            <div class="case-section">
-              <h3 class="case-section-title">技术方案</h3>
-              <div class="tech-tags">
-                <span class="tech-tag">Hermes Agent</span>
-                <span class="tech-tag">MCP Protocol</span>
-                <span class="tech-tag">Python / Bash</span>
-                <span class="tech-tag">Node.js</span>
-                <span class="tech-tag">OpenClaw</span>
-                <span class="tech-tag">DevOps CI/CD</span>
-              </div>
-            </div>
-            <div class="case-section">
-              <h3 class="case-section-title">亮点特性</h3>
-              <p class="case-section-content">• 零 Agent 废话：结合轻量 CLI 实现结构化定时直投<br>• 支持 MCP 协议标准，统一接入本地与远端工具链<br>• 记忆体系与多技能生态解耦，保障平台无痛平滑迁移<br>• 输出《AI Agent 与本地大模型实战》9 篇系列专栏</p>
-            </div>
-            <div class="case-section">
-              <h3 class="case-section-title">结果指标</h3>
-              <div class="case-metrics">
-                <div class="case-metric">
-                  <div class="case-metric-value">0</div>
-                  <div class="case-metric-label">Agent 废话交互</div>
-                </div>
-                <div class="case-metric">
-                  <div class="case-metric-value">9 篇</div>
-                  <div class="case-metric-label">实战复盘指南</div>
-                </div>
-                <div class="case-metric">
-                  <div class="case-metric-value">100%</div>
-                  <div class="case-metric-label">定时准达率</div>
-                </div>
-              </div>
-            </div>
-            <div class="case-links">
-              <a href="../blog/posts/从-openclaw-到-hermesai-agent-工作区迁移完整记录.html" class="btn btn-primary">查看迁移复盘</a>
-              <a href="../blog/posts/ai-助手定时任务投递指南从-agent-废话到-no-agent-脚本.html" class="btn btn-ghost">定时投递指南</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Case 3: loczb 个人品牌与知识架构 -->
-        <article class="case-card spotlight-card animate-on-scroll" data-category="website" data-tech="html css javascript github pages cloudflare workers pwa github actions ci">
-          <div class="case-card-header">
-            <span class="case-card-badge">个人品牌工程</span>
-            <h2 class="case-card-title">loczb 个人品牌与知识架构</h2>
-            <p class="case-card-subtitle">从零打造极速科技品牌站，Bento Grid 布局与 0ms 即时预加载引擎</p>
-          </div>
-          <div class="case-card-body">
-            <div class="case-section">
-              <h3 class="case-section-title">项目背景</h3>
-              <p class="case-section-content">构建统一的工程师数字名片，系统呈现全栈能力、硬核项目与 <!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --> 篇深度思考，兼具原生 App 般的丝滑交互体验与离线 PWA 支持。</p>
-            </div>
-            <div class="case-section">
-              <h3 class="case-section-title">技术方案</h3>
-              <div class="tech-tags">
-                <span class="tech-tag">HTML5/CSS3</span>
-                <span class="tech-tag">Vanilla JavaScript</span>
-                <span class="tech-tag">GitHub Pages & Actions</span>
-                <span class="tech-tag">Cloudflare Edge CDN</span>
-                <span class="tech-tag">PWA Service Worker</span>
-                <span class="tech-tag">Instant Prefetch</span>
-              </div>
-            </div>
-            <div class="case-section">
-              <h3 class="case-section-title">亮点能力</h3>
-              <p class="case-section-content">• 零依赖 Instant Page Prefetch，实现链接毫秒级瞬开<br>• Raycast 风格 ⌘K 全局 Command Palette 即时模糊搜索<br>• 6 大专题专栏体系化构建与自动化 CI 版本同步<br>• 100% 静态化构建 + Service Worker 离线强缓存</p>
+              <p class="case-section-content">• Markdown 源编译成静态 HTML，单篇发文自动重建索引、分页、RSS 与 Sitemap<br>• 发布前跑全站一致性门禁、死链巡检与隐私扫描<br>• 站内模糊搜索、离线 PWA 与深浅色双主题<br>• 10 个分类、6 个专题专栏，全部文章静态可读</p>
             </div>
             <div class="case-section">
               <h3 class="case-section-title">结果指标</h3>
               <div class="case-metrics">
                 <div class="case-metric">
                   <div class="case-metric-value"><!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --></div>
-                  <div class="case-metric-label">篇深度博文</div>
+                  <div class="case-metric-label">篇原创文章</div>
+                </div>
+                <div class="case-metric">
+                  <div class="case-metric-value">10 类</div>
+                  <div class="case-metric-label">内容分类</div>
                 </div>
                 <div class="case-metric">
                   <div class="case-metric-value">6 大</div>
-                  <div class="case-metric-label">旗舰专题专栏</div>
-                </div>
-                <div class="case-metric">
-                  <div class="case-metric-value">0ms</div>
-                  <div class="case-metric-label">链接预拉取</div>
+                  <div class="case-metric-label">专题专栏</div>
                 </div>
               </div>
             </div>
@@ -260,17 +157,169 @@
           </div>
         </article>
 
-        <!-- Case 4: PasteBin -->
+        <!-- Case 2: 三思三省 -->
+        <article class="case-card spotlight-card animate-on-scroll" data-category="app" data-tech="nextjs react typescript prisma postgresql tailwind pwa vercel vitest">
+          <div class="case-card-header">
+            <span class="case-card-badge">移动应用</span>
+            <h2 class="case-card-title">三思三省</h2>
+            <p class="case-card-subtitle">每日自我观察手账：记下今天的成就与反思，回看一段时间的变化</p>
+          </div>
+          <div class="case-card-body">
+            <div class="case-section">
+              <h3 class="case-section-title">项目背景</h3>
+              <p class="case-section-content">写给自己的每日记录应用。不用登录，打开就写；记录按天归档，历史可检索，统计页把一段时间的记录画成热力图和趋势。移动端优先，装到主屏当 App 用。</p>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">技术方案</h3>
+              <div class="tech-tags">
+                <span class="tech-tag">Next.js 15</span>
+                <span class="tech-tag">React 19</span>
+                <span class="tech-tag">TypeScript</span>
+                <span class="tech-tag">Prisma</span>
+                <span class="tech-tag">PostgreSQL</span>
+                <span class="tech-tag">Tailwind CSS</span>
+                <span class="tech-tag">PWA</span>
+              </div>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">亮点特性</h3>
+              <p class="case-section-content">• 成就 / 反思双轨记录，支持按日期补记<br>• 固定时区口径渲染，消除 SSR 与客户端的水合错位<br>• 历史搜索改为纯客户端过滤，统计图表按需加载<br>• 核心业务逻辑有 vitest 单元测试</p>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">结果指标</h3>
+              <div class="case-metrics">
+                <div class="case-metric">
+                  <div class="case-metric-value">143ms</div>
+                  <div class="case-metric-label">历史搜索（原 645ms）</div>
+                </div>
+                <div class="case-metric">
+                  <div class="case-metric-value">108KB</div>
+                  <div class="case-metric-label">/stats 首屏 JS（原 207KB）</div>
+                </div>
+                <div class="case-metric">
+                  <div class="case-metric-value">PWA</div>
+                  <div class="case-metric-label">主屏可安装</div>
+                </div>
+              </div>
+            </div>
+            <div class="case-links">
+              <a href="https://sansi-sanxing.vercel.app" class="btn btn-primary" target="_blank" rel="noopener">在线访问</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case 3: 养娃助手 -->
+        <article class="case-card spotlight-card animate-on-scroll" data-category="app" data-tech="nextjs prisma postgresql tailwind pwa vercel typescript">
+          <div class="case-card-header">
+            <span class="case-card-badge">移动应用</span>
+            <h2 class="case-card-title">养娃助手</h2>
+            <p class="case-card-subtitle">按月龄看育儿知识，随手记下孩子的成长</p>
+          </div>
+          <div class="case-card-body">
+            <div class="case-section">
+              <h3 class="case-section-title">项目背景</h3>
+              <p class="case-section-content">给新手爸妈的移动端助手：0-12 月的育儿知识按月龄整理，喂养、睡眠、便便、成长、疫苗和日记都记在同一条时间线里，还能看身高体重曲线。</p>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">技术方案</h3>
+              <div class="tech-tags">
+                <span class="tech-tag">Next.js 15</span>
+                <span class="tech-tag">Prisma</span>
+                <span class="tech-tag">PostgreSQL</span>
+                <span class="tech-tag">Tailwind CSS</span>
+                <span class="tech-tag">PWA</span>
+                <span class="tech-tag">Vercel</span>
+              </div>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">亮点特性</h3>
+              <p class="case-section-content">• 0-12 月龄知识库与跨月龄专题，支持全库搜索<br>• 6 类记录统一存储，首页看今日汇总<br>• 身高体重成长曲线与里程碑打卡<br>• 支持 JSON 导出，数据在自己的数据库里</p>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">结果指标</h3>
+              <div class="case-metrics">
+                <div class="case-metric">
+                  <div class="case-metric-value">62 条</div>
+                  <div class="case-metric-label">种子知识条目</div>
+                </div>
+                <div class="case-metric">
+                  <div class="case-metric-value">6 类</div>
+                  <div class="case-metric-label">成长记录</div>
+                </div>
+                <div class="case-metric">
+                  <div class="case-metric-value">0-12 月</div>
+                  <div class="case-metric-label">月龄覆盖</div>
+                </div>
+              </div>
+            </div>
+            <div class="case-links">
+              <a href="https://baobaogu.vercel.app" class="btn btn-primary" target="_blank" rel="noopener">在线访问</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case 4: Zest -->
+        <article class="case-card spotlight-card animate-on-scroll" data-category="app" data-tech="nextjs typescript prisma postgresql tailwind pwa vercel recharts">
+          <div class="case-card-header">
+            <span class="case-card-badge">移动应用</span>
+            <h2 class="case-card-title">Zest · 自律习惯</h2>
+            <p class="case-card-subtitle">习惯打卡与复盘：连续天数、热力图与每周复盘</p>
+          </div>
+          <div class="case-card-body">
+            <div class="case-section">
+              <h3 class="case-section-title">项目背景</h3>
+              <p class="case-section-content">一个自律习惯追踪应用：多个习惯分别打卡，记下当天的状态与心得；中断时做归因复盘，数据页用热力图和曲线回看坚持的情况。</p>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">技术方案</h3>
+              <div class="tech-tags">
+                <span class="tech-tag">Next.js</span>
+                <span class="tech-tag">TypeScript</span>
+                <span class="tech-tag">Prisma</span>
+                <span class="tech-tag">PostgreSQL</span>
+                <span class="tech-tag">Tailwind CSS</span>
+                <span class="tech-tag">Recharts</span>
+                <span class="tech-tag">PWA</span>
+              </div>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">亮点特性</h3>
+              <p class="case-section-content">• 多习惯管理，1-Tap 打卡 + 1-10 分状态记录<br>• GitHub 风格热力图、连续趋势与心情曲线<br>• 每周复盘与中断归因分析<br>• 勋章与愿望双重激励</p>
+            </div>
+            <div class="case-section">
+              <h3 class="case-section-title">结果指标</h3>
+              <div class="case-metrics">
+                <div class="case-metric">
+                  <div class="case-metric-value">1-Tap</div>
+                  <div class="case-metric-label">快速打卡</div>
+                </div>
+                <div class="case-metric">
+                  <div class="case-metric-value">10 分</div>
+                  <div class="case-metric-label">状态记录</div>
+                </div>
+                <div class="case-metric">
+                  <div class="case-metric-value">PWA</div>
+                  <div class="case-metric-label">主屏可安装</div>
+                </div>
+              </div>
+            </div>
+            <div class="case-links">
+              <a href="https://zest-orcin.vercel.app" class="btn btn-primary" target="_blank" rel="noopener">在线访问</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case 5: PasteBin -->
         <article class="case-card spotlight-card animate-on-scroll" data-category="tool" data-tech="cloudflare workers kv highlightjs web crypto api">
           <div class="case-card-header">
-            <span class="case-card-badge">Web App</span>
-            <h2 class="case-card-title">PasteBin 便利贴</h2>
+            <span class="case-card-badge">效率工具</span>
+            <h2 class="case-card-title">PasteBin</h2>
             <p class="case-card-subtitle">边缘轻量文本分享工具 — 贴文本、加密阅后即焚、一键生成短链</p>
           </div>
           <div class="case-card-body">
             <div class="case-section">
               <h3 class="case-section-title">项目背景</h3>
-              <p class="case-section-content">极简文本与代码分享工具，支持阅后即焚与 SHA-256 加密保护，完全托管于 Cloudflare 边缘计算集群，零数据库服务器运维负担。</p>
+              <p class="case-section-content">极简文本与代码分享工具：支持阅后即焚与密码保护，托管在 Cloudflare 边缘，没有数据库服务器要维护。</p>
             </div>
             <div class="case-section">
               <h3 class="case-section-title">技术方案</h3>
@@ -283,22 +332,22 @@
             </div>
             <div class="case-section">
               <h3 class="case-section-title">功能特性</h3>
-              <p class="case-section-content">• 一键创建粘贴，生成 6 位短码短链<br>• 过期时间：1小时 / 24小时 / 7天，支持阅后即焚<br>• 客户端 SHA-256 端到端加密 + Token 验证<br>• 语法高亮自动识别与纯文本 Raw 模式直达</p>
+              <p class="case-section-content">• 一键创建粘贴，生成 6 位短码短链，可自定义 slug<br>• 过期时间 30 分钟到 30 天，支持阅后即焚<br>• SHA-256 密码保护 + 临时验证 token<br>• 22 种语言语法高亮、行号与 Raw 模式</p>
             </div>
             <div class="case-section">
               <h3 class="case-section-title">结果指标</h3>
               <div class="case-metrics">
                 <div class="case-metric">
-                  <div class="case-metric-value">0</div>
-                  <div class="case-metric-label">外部服务器依赖</div>
+                  <div class="case-metric-value">6 位</div>
+                  <div class="case-metric-label">短码</div>
                 </div>
                 <div class="case-metric">
-                  <div class="case-metric-value">&lt;30KB</div>
-                  <div class="case-metric-label">Worker 极轻体量</div>
+                  <div class="case-metric-value">22 种</div>
+                  <div class="case-metric-label">语言高亮</div>
                 </div>
                 <div class="case-metric">
-                  <div class="case-metric-value">&lt;50ms</div>
-                  <div class="case-metric-label">全球边缘响应</div>
+                  <div class="case-metric-value">6 档</div>
+                  <div class="case-metric-label">过期时间</div>
                 </div>
               </div>
             </div>
