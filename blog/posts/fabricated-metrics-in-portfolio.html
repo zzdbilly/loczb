@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页 | 张小猛 - loczb</title>
+    <meta name="description" content="一份作品集的项目页曾挂着 60 FPS 满帧、100% 兼容、0ms 预加载、100% 定时准达率、小于 50ms 全球响应。本文从面试官的一句追问倒推：一个指标要站住，必须补齐测量点、基线、边界与复现路径，并给出指标卡片写法与实测、推演、示例三档表述。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页 | 张小猛 - loczb">
+    <meta property="og:description" content="一份作品集的项目页曾挂着 60 FPS 满帧、100% 兼容、0ms 预加载、100% 定时准达率、小于 50ms 全球响应。本文从面试官的一句追问倒推：一个指标要站住，必须补齐测量点、基线、边界与复现路径，并给出指标卡片写法与实测、推演、示例三档表述。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页 | 张小猛 - loczb">
+    <meta name="twitter:description" content="一份作品集的项目页曾挂着 60 FPS 满帧、100% 兼容、0ms 预加载、100% 定时准达率、小于 50ms 全球响应。本文从面试官的一句追问倒推：一个指标要站住，必须补齐测量点、基线、边界与复现路径，并给出指标卡片写法与实测、推演、示例三档表述。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页",
+      "description": "一份作品集的项目页曾挂着 60 FPS 满帧、100% 兼容、0ms 预加载、100% 定时准达率、小于 50ms 全球响应。本文从面试官的一句追问倒推：一个指标要站住，必须补齐测量点、基线、边界与复现路径，并给出指标卡片写法与实测、推演、示例三档表述。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-24T15:30:17+08:00",
+      "dateModified": "2026-12-24T15:30:17+08:00",
+      "url": "https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html"
+      },
+      "keywords": "作品集, 指标, 性能测量, 工程写作",
+      "articleSection": "开发",
+      "timeRequired": "PT14M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2026-12-24 15:30:17</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">14 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">作品集</span>
+          <span class="tag">指标</span>
+          <span class="tag">性能测量</span>
+          <span class="tag">工程写作</span>
+        </div>
+
+        
+
+        <h2>一句追问，整页都跟着塌</h2>
+<p>面试官把作品集翻到第二个项目，指着指标栏念出声：「60 FPS 满帧——这个数是怎么测的？」候选人答，本地开发时看着挺流畅，DevTools 里也没见红。面试官没再追问性能，把页面翻回简历；后面那串「100% 兼容」「0ms 预加载」「100% 定时准达率」「小于 50ms 全球响应」，就一起变成了待验证项。</p>
+<p>那份作品集的两个项目后来被删掉了。不是项目没做完，而是这两页上挂着的五个指标，找不到对应的上线产物、测量脚本和能复现这些数的样本。删掉之后页面短了一截，但剩下的每一句都能接住「怎么测的」这一问。</p>
+<h3>一句追问其实在问四件事</h3>
+<p>「这数怎么测的」听起来是一句，拆开是四个空：数字从哪个测量点来？跟什么基线比？在什么条件下成立？别人用什么命令能再算一遍？四个空里有两个答不上来，这个数字就不再是测量结果，而是形容词。</p>
+<h3>结论：没写指标不扣分，写了假指标会连坐</h3>
+<p>空白在评审眼里是「还没做」，编出来的数字是「已经承诺」。承诺过的数一旦被证伪，读者会顺手怀疑同页其他没被追问的内容——这就是一个 60 FPS 能带塌整页的原因。下面按常见的几类说法逐个倒推：要让这个数成立，最少得补上什么；没测的时候，怎么把它写成不撒谎的话。</p>
+<h2>一个指标要站住，先补齐四个空</h2>
+<h3>测量点：起止在哪里</h3>
+<p>同一个「预加载耗时」，从 navigationStart 到 domContentLoaded 是一个数，从点击到首屏绘制是另一个数，从缓存读取到 JSON 解析完成又是第三个数。不写起点与终点，数字就没有单位。分位数也要写：平均值、中位数、P95 是三个不同的结论，放在一起才说明分布。</p>
+<h3>基线：没有对比就没有方向</h3>
+<p>「提升 3 倍」只有在基线明确时才是信息。基线可以是改前的同一脚本、一个预算（比如 200ms），或外部参照；但必须是同一测量点、同一份数据、同一台机器。换基线是最省力的美化手段：拿最慢的一次冷启动当分母，任何优化都能写成十倍。</p>
+<h3>边界：所有数字都带条件</h3>
+<p>设备、浏览器版本、网络、数据量、并发、样本量、时间窗口、构建 commit——这些条件不是脚注，是数字的一部分。Web Vitals 文档把这一点写得很直白：LCP、INP、CLS 要按第 75 百分位、并分移动端与桌面端来看（<a href="https://web.dev/articles/vitals">web.dev: Web Vitals</a>）。同一个页面在这两组设备上的分位数本来就可以差很远。</p>
+<h3>复现：别人用一条命令能得到同一量级</h3>
+<p>可复现不要求字节级一致，而是同一个脚本、同一份数据、同一个环境能算出同一量级。站上谈过可交接性，问的是脚本能不能交给别人跑；这里更窄一层：一个数字能不能被同一条命令重新算出来。答不上来，就把它从「结果」降级成「观察」。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">缺哪个空</th>
+<th style="text-align: left;">读者会怎么追问</th>
+<th style="text-align: left;">填不出来时怎么写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">测量点</td>
+<td style="text-align: left;">从哪一刻算到哪一刻</td>
+<td style="text-align: left;">写机制，不写耗时</td>
+</tr>
+<tr>
+<td style="text-align: left;">基线</td>
+<td style="text-align: left;">跟什么比、是不是同一条件</td>
+<td style="text-align: left;">只写改动，不写倍数</td>
+</tr>
+<tr>
+<td style="text-align: left;">边界</td>
+<td style="text-align: left;">哪台设备、多大数据、多长时间</td>
+<td style="text-align: left;">写明未验证的范围</td>
+</tr>
+<tr>
+<td style="text-align: left;">复现</td>
+<td style="text-align: left;">用什么命令、有没有原始输出</td>
+<td style="text-align: left;">降级为「观察」或删除</td>
+</tr>
+</tbody>
+</table>
+<h2>0ms 预加载：先把三段耗时拆开</h2>
+<h3>读者会追问：哪一段是 0ms</h3>
+<p>「0ms 是指网络请求 0ms，还是从点击到首屏 0ms？DNS、TLS、解析算不算在里面？」只要候选人答「就是很快、几乎感觉不到」，这个指标就结束了——它本来测的也不是耗时。</p>
+<h3>穿帮点：跨网络没有 0ms，只有「没测」</h3>
+<p>一次资源加载至少包含 DNS 查询、连接建立（TCP/TLS）、请求发出到首字节、下载、解析与执行；即使全部命中本地缓存，也有查找、反序列化和渲染的成本。把某一段说成 0ms，通常意味着三件事之一：计时起点在请求之后，把前戏排除了；只统计了内存命中，把未命中样本删了；或者根本没测。</p>
+<h3>没测时怎么写：写机制，不写耗时</h3>
+<p>可以写「首屏数据在构建时内联，运行时不再发起请求」——这是机制，读代码就能验证；也可以写「命中本地缓存后跳过网络请求」。两者都比「0ms 预加载」信息量大，而且不需要一个测不出来的数。</p>
+<h3>测过时写什么：分段、时钟、缓存状态</h3>
+<p>要写清测量起点与终点、用的时钟（浏览器里是 <code>performance.now()</code>）、冷缓存还是热缓存、样本数与设备。PerformanceResourceTiming 会把一次资源请求拆成 DNS、连接、首字节、下载几段；前提是响应带上 <code>Timing-Allow-Origin</code>，否则跨域资源的这些字段拿不到真实值。</p>
+<pre><code class="language-js">// 在浏览器控制台或自动化脚本里执行：把 /api/ 请求按阶段拆开
+const rows = performance.getEntriesByType('resource')
+  .filter((e) =&gt; e.name.includes('/api/'))
+  .map((e) =&gt; ({
+    name: new URL(e.name).pathname,
+    start_ms: Math.round(e.startTime),
+    dns_ms: Math.round(e.domainLookupEnd - e.domainLookupStart),
+    connect_ms: Math.round(e.connectEnd - e.connectStart),
+    ttfb_ms: Math.round(e.responseStart - e.requestStart),
+    download_ms: Math.round(e.responseEnd - e.responseStart),
+    bytes: e.transferSize,
+    from_cache: e.transferSize === 0,
+  }));
+console.table(rows);
+</code></pre>
+<p>把这张表和「冷缓存、热缓存各 30 次」一起贴出来，比一个孤零零的 0ms 有说服力；如果只测了热缓存，就在旁边写明「冷缓存未测」。</p>
+<h2>100% 兼容：兼容性是矩阵，不是标量</h2>
+<h3>读者会追问：哪 100%，谁定义兼容</h3>
+<p>「哪些浏览器、哪些版本、哪些操作系统？触屏、键盘、读屏、200% 缩放算不算？是布局不崩，还是功能一致？」浏览器兼容性不是一个从 0 到 100 的分数，而是「浏览器 × 版本 × 系统 × 使用方式」的矩阵。矩阵没定义，100% 就没有分母。</p>
+<h3>穿帮点：浏览器还在发版，兼容结论会过期</h3>
+<p>今天列得出的主流版本，下个月就有新版本；一个页面在 Chromium 上全过，不代表 WebKit 的滚动、字体或表单控件行为一致。更常见的是把「桌面 Chrome 看过一眼」写成「100% 兼容」——没测的组合不是兼容，是未知。</p>
+<h3>没测时怎么写：列测过的，点明没测的</h3>
+<p>「在 Chromium 120 与 Firefox 121 桌面版验证过布局与主流程；Safari、移动端未验证。」这句话比 100% 短，但它经得起追问，也给了读者判断风险的信息。把「未验证」写出来，是作品集里少见的诚实信号。</p>
+<h3>测过时写什么：矩阵、方式、日期、已知差异</h3>
+<p>至少写覆盖的浏览器与版本（或 Playwright 的设备名）、每个组合验证了什么（布局、交互、可访问性）、自动化还是手工、验证日期、已知差异。矩阵一旦变成配置文件，就能在 CI 里跑，兼容性才从声明变成回归测试。</p>
+<pre><code class="language-js">// playwright.config.js —— 把「兼容」写成可执行的设备矩阵
+const { defineConfig, devices } = require('@playwright/test');
+
+module.exports = defineConfig({
+  retries: 0,
+  projects: [
+    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox-desktop', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'] } },
+    { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } },
+  ],
+});
+</code></pre>
+<pre><code class="language-bash"># 每个设备跑同一套断言；失败的那一格就是兼容矩阵里的未知
+npx playwright test --reporter=line
+</code></pre>
+<p>报告里写「覆盖 4 个设备项目、12 条断言全部通过，验证日期 2026-11」，而不是「100% 兼容」。前者有边界，后者只有形容词。</p>
+<h2>提升 N 倍：分子分母都要在场</h2>
+<h3>读者会追问：基线是多少，测的哪一段</h3>
+<p>「原来 2 秒、现在 200 毫秒，是同一个脚本、同一份数据、同一台机器吗？提升的是接口、首屏，还是构建？」没有基线的倍数只是修辞；没有绝对值的百分比也可能夸张：10ms 降到 5ms 是 50%，但省下的 5ms 在用户那里感知不到。</p>
+<h3>穿帮点：倍数可以靠换分母造出来</h3>
+<p>最差的一次冷启动、最大的数据集、最低配的机器，都可以被挑出来当分母；改完之后用热缓存、小数据、高配机器测分子。两次测量不在同一个条件下，倍数就没有意义。还有一类是把改动和环境变化混在一起：换了 CDN、加了缓存、升级了运行时，却把全部收益记在代码优化头上。</p>
+<h3>没测时怎么写：写方向与机制</h3>
+<p>「把 N 次重复查询合并成一次」「去掉首屏的同步脚本」——这类句子描述的是改了什么，读者可以自己判断值不值得。需要给量级时，写明是估算：「按每页减少一次往返、单次往返约 100ms 估算，量级在百毫秒；未做端到端测量。」</p>
+<h3>测过时写什么：两组原始数、同一脚本、运行次数</h3>
+<p>把改前改后的命令、运行次数、中位数与最小值一起贴出来；只贴最快的一次等于挑样本。基准测试工具能把多次运行的结果导出成 JSON，方便把原始数据留在仓库里。</p>
+<pre><code class="language-bash"># 改前：在基线 commit 上跑 20 次，导出原始结果
+hyperfine --warmup 3 --runs 20 --export-json bench-before.json \
+  'node scripts/bench.js --dataset fixtures/1000.json'
+
+# 改后：同一个脚本、同一份数据，再跑一遍
+hyperfine --warmup 3 --runs 20 --export-json bench-after.json \
+  'node scripts/bench.js --dataset fixtures/1000.json'
+</code></pre>
+<p>报告里写「中位数 420ms → 180ms（20 次，4 核 8G，Node 20，数据 1000 条）」；只有一次运行时，就写「单次 420ms → 180ms」，别写成「稳定提升 2.3 倍」。</p>
+<h2>60 FPS 满帧：刷新率不是测量结果</h2>
+<h3>读者会追问：哪台设备、什么场景、采样多久</h3>
+<p>「哪台手机？什么页面、什么操作？采了 10 秒还是 10 分钟？看的是平均帧率还是 P95 帧时间？后台同步、动画、首屏算不算？」60 FPS 是 60Hz 屏幕的刷新上限，不是页面跑出来的分数。只要屏幕是 60Hz，任何「看起来不卡」的页面都能被写成 60 FPS 满帧。</p>
+<h3>穿帮点：平均值会把掉帧藏起来</h3>
+<p>一秒 60 帧的平均值，可以掩盖中间一次 200ms 的长帧；用户感知到的是那一次卡顿，不是平均数。所以帧率要看分布：帧时间中位数、P95、P99，以及超过 33ms（两帧）的帧占比。还要区分 lab 与 field：web.dev 的文章把 lab data 定义为受控环境、预设设备与网络下采集的数据，field data 来自真实访问用户，而且 field data 不是单个数，是一个分布；CrUX 报告给出的是 28 天窗口的分布（<a href="https://web.dev/articles/lab-and-field-data-differences">web.dev: lab 与 field 数据的差异</a>）。</p>
+<h3>没测时怎么写：把目标写成目标</h3>
+<p>「目标是在中端机上把主线程每帧控制在 16.7ms 预算内」是设计目标，不是成绩；写成「60 FPS 满帧」就变成了结果。目标可以被追问「怎么验证」，成绩只能被追问「怎么测的」——后者必须有数据。</p>
+<h3>测过时写什么：设备、场景、分布、掉帧率</h3>
+<p>设备型号与系统、浏览器版本与构建、操作路径与时长、采样方式、帧时间中位数与 P95/P99、长帧占比、是否锁频。Lighthouse 可以作为 lab 侧的自动化入口，它的文档说明它能在 DevTools、命令行、Node 模块里运行，也能接 Lighthouse CI 防回归（<a href="https://developer.chrome.com/docs/lighthouse/overview">Chrome for Developers: Introduction to Lighthouse</a>）；但 lab 分数不能替代真实设备上的分布。</p>
+<pre><code class="language-js">// 在目标页面执行：rAF 采样 10 秒帧间隔，输出中位数与 P95/P99
+const frames = [];
+let last = performance.now();
+const end = last + 10_000;
+
+function tick(now) {
+  frames.push(now - last);
+  last = now;
+  if (now &lt; end) requestAnimationFrame(tick);
+  else report();
+}
+requestAnimationFrame(tick);
+
+function report() {
+  const sorted = [...frames].sort((a, b) =&gt; a - b);
+  const at = (q) =&gt; sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+  const long = frames.filter((f) =&gt; f &gt; 33).length;
+  console.log({
+    samples: sorted.length,
+    median_ms: +at(0.5).toFixed(1),
+    p95_ms: +at(0.95).toFixed(1),
+    p99_ms: +at(0.99).toFixed(1),
+    over_33ms_ratio: +(long / frames.length).toFixed(3),
+  });
+}
+</code></pre>
+<p>rAF 采到的是帧间隔，不是浏览器内部的卡顿判定；要看更细的归因，用 DevTools 的 Performance 面板或 trace。工具不同，口径就不同，报告里要写用的是哪一种。</p>
+<h2>百万并发与 QPS：压测报告缺的那几行</h2>
+<h3>读者会追问：多少连接、多大请求、跑多久</h3>
+<p>「百万是并发连接还是日请求量？请求体多大、读多还是写多？持续 10 秒还是 24 小时？服务端几核、几实例？错误率多少、P99 多少？」这些问题里只要有两个没答案，「支持百万并发」就只是一个数字，不是一个可复现的结果。</p>
+<h3>穿帮点：并发、吞吐、容量是三件事</h3>
+<p>并发是同时在路上的请求数，QPS 是每秒完成的请求数，容量是错误率开始上升前能稳定扛住的负载。三者可以差很远：高延迟会让少量并发就占满连接池；压测机自己也可能先成为瓶颈。只写 QPS 不写错误率，等于把 500 也算进吞吐；只写峰值不写持续时间，等于拿几秒的尖峰代表全天。</p>
+<h3>没测时怎么写：写约束，不写战绩</h3>
+<p>「单实例按 4 核、连接池 50 设计，超过后排队」是设计约束；「支持百万并发」是战绩。约束可以被评审，战绩只能被复现。确实没做过压测，就写「未做压测」，这比一个来源不明的 QPS 更安全。</p>
+<h3>测过时写什么：工具、负载模型、阈值、瓶颈</h3>
+<p>工具与版本、压测脚本、并发数与持续时间、读写比例与请求体、服务端规格与实例数、错误率、P50/P95/P99、瓶颈资源。压测脚本里最好直接带阈值：不达标的运行不算通过，这样数字才有合格线。</p>
+<pre><code class="language-js">// load-test.js —— k6 run --vus 200 --duration 5m load-test.js
+import http from 'k6/http';
+import { check } from 'k6';
+
+export const options = {
+  scenarios: {
+    steady: { executor: 'constant-vus', vus: 200, duration: '5m' },
+  },
+  thresholds: {
+    http_req_failed: ['rate&lt;0.01'],
+    http_req_duration: ['p(99)&lt;300'],
+  },
+};
+
+export default function () {
+  const res = http.get('https://api.example.com/items?limit=20');
+  check(res, { 'status is 200': (r) =&gt; r.status === 200 });
+}
+</code></pre>
+<p>报告里对应写「200 VU、5 分钟、读接口、每请求返回 20 条；错误率、P99、服务端规格与 CPU 使用率分别为……」——把这几项填满，才叫测过。阈值写进脚本，评审就知道「通过」是按什么线判的。</p>
+<h2>100% 准确率与 100% 准达率：样本窗口决定它能说多满</h2>
+<h3>读者会追问：多少条、多长时间、失败怎么算</h3>
+<p>「测了多少条样本？覆盖多长时间？失败是报错、漏报还是延迟？重试之后成功算不算一次成功？样本是怎么抽的？」100% 准确率听起来是能力，实际上是一次观察：在这批样本、这个窗口里，没有观察到失败。</p>
+<h3>穿帮点：零失败只给上界，不给 100%</h3>
+<p>样本越少，「零失败」能支持的结论越弱。用 95% 置信度的 Wilson 区间估算失败率上界：30 条全成功，失败率上界约 11%；100 条全成功，约 3.7%；1000 条全成功，才降到 0.4% 左右。所以「100% 准确率」更准确的说法是「在 N 条样本中全部正确」，并附上 N 和窗口。定时准达率同理：30 天里每次都在 ±1 秒内触发，可能只是没遇到 GC 停顿、实例重启、时钟漂移或上游限流；窗口一长，尾部事件就会出现。</p>
+<pre><code class="language-python">def failure_upper(n: int, z: float = 1.96) -&gt; float:
+    &quot;&quot;&quot;n 次全成功时，失败率的 95% Wilson 置信上界（零失败样本）。&quot;&quot;&quot;
+    return (z * z / n) / (1 + z * z / n)
+
+for n in (10, 30, 100, 1000):
+    print(f&quot;n={n:&lt;5} 失败率上界={failure_upper(n):.1%}&quot;)
+</code></pre>
+<h3>没测时怎么写：带 N 和窗口的观察</h3>
+<p>「在 11 月的 100 次触发中，99 次在 ±1 秒内完成，1 次因上游限流延迟 8 秒」——这是观察，不是能力上限。只测过 10 条就别写 100%，写「10 条样本全部正确，样本量不足以估计长期失败率」。</p>
+<h3>测过时写什么：样本定义、窗口、失败分类</h3>
+<p>样本从哪里来（生产流量或构造集）、N、时间窗口、成功判定阈值、失败分类（报错、超时、误判）、重试是否计入、置信区间算法。把这些写出来，100% 会自然变成「N 条中 0 失败，95% 置信上界 X%」——数字变小了，但没人能一句话否掉它。</p>
+<h2>体积与全球响应：口径一换，数字就换</h2>
+<h3>读者会追问：压缩了吗，含不含字体</h3>
+<p>「体积小是 gzip 前还是后？brotli 还是 gzip？含不含字体、图片、source map？是首屏资源还是整个 dist？」同一个目录，未压缩、gzip、brotli 是三个数；说「体积只有 200KB」而不说口径，读者只能按对自己最有利的那个去理解。</p>
+<h3>穿帮点：压缩方式与产物范围都能换</h3>
+<p>构建产物随依赖版本变，字体和图片往往才是大头；把 source map 排除在外、只算 JS，数字会小很多。这些不算造假，但不写口径就是选择性呈现。</p>
+<h3>测过时写什么：命令、算法、级别、范围</h3>
+<p>给一条能重跑的命令，写清压缩算法与级别、是否含 source map 与字体、构建的 commit。体积是少数几个完全可复现的指标：同一条命令、同一个产物，谁跑都一样。</p>
+<pre><code class="language-bash"># 同一个 dist 目录，三种口径各算一遍，别只报最小的那个
+du -sh dist/
+tar -cf - dist | gzip -9 -c | wc -c
+tar -cf - dist | brotli -q 11 -c | wc -c
+</code></pre>
+<h3>读者会追问：哪个地区、P50 还是 P99</h3>
+<p>「小于 50ms 全球响应——哪个地区？哪个运营商？P50 还是 P99？冷启动还是热缓存？TLS 握手算不算？」「全球」不是单点可测的条件：同一个接口从东京、法兰克福、圣保罗访问，往返时间受距离和路由约束；边缘缓存命中时和回源时又是两个数。</p>
+<h3>穿帮点：单点测量撑不起「全球」</h3>
+<p>跨洲往返有物理下界，代码优化跨不过去；单个区域读到的 40ms 不能代表其他区域，更不能代表移动网络。把单点数字写成全球承诺，被追问一句「从欧洲测过吗」就露底。</p>
+<h3>测过时写什么：探测点、时间、冷热、分位数</h3>
+<p>列出每个探测点（城市、云区、运营商）、测量时间、冷热缓存、是否复用 TLS、样本数与 P50/P95/P99。只有单点时，就写单点：「从东京区域一台云主机、热缓存、P50 为 X ms」——别加「全球」。</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# 在每个区域的探测机上各跑一次：./probe.sh &lt;region&gt; &lt;url&gt;
+region=&quot;$1&quot;; url=&quot;$2&quot;
+for i in $(seq 1 30); do
+  curl -sS -o /dev/null -w '%{time_starttransfer}\n' &quot;$url?cb=$RANDOM&quot;
+done | sort -n | awk -v r=&quot;$region&quot; '{a[NR]=$1} END {
+  printf &quot;%s p50=%.0fms p95=%.0fms n=%d\n&quot;, r, a[int(NR*0.5)]*1000, a[int(NR*0.95)]*1000, NR
+}'
+</code></pre>
+<p><code>time_starttransfer</code> 是首字节时间；完整口径还要看 <code>time_namelookup</code>、<code>time_connect</code>、<code>time_appconnect</code>。脚本贴在报告里，别人才知道这个 50ms 里含了什么。</p>
+<h2>指标卡片：六个字段写全一个数</h2>
+<h3>卡片模板：填不出的字段就删数字</h3>
+<p>一个指标占一张卡片，六个字段：数字、口径、基线、测法、复现、边界。卡片不是装饰，是写作时的检查表：哪个字段填不出来，对应的数字就不该出现在页面上。</p>
+<pre><code class="language-markdown">- 数字：&lt;值 + 单位 + 分位数&gt;
+- 口径：&lt;测量起点 → 终点；包含什么、不包含什么&gt;
+- 基线：&lt;跟什么比；同一脚本/同一数据集/同一环境&gt;
+- 测法：&lt;工具与版本、采样方式&gt;
+- 复现：&lt;commit、命令、样本数、原始输出位置&gt;
+- 边界：&lt;设备/网络/数据量/时间窗口/未覆盖范围&gt;
+</code></pre>
+<h3>六个字段各自挡住哪句追问</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">字段</th>
+<th style="text-align: left;">挡住哪句追问</th>
+<th style="text-align: left;">缺失时读者会怎么想</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">数字</td>
+<td style="text-align: left;">到底是多少</td>
+<td style="text-align: left;">没有结论</td>
+</tr>
+<tr>
+<td style="text-align: left;">口径</td>
+<td style="text-align: left;">从哪算到哪</td>
+<td style="text-align: left;">数字可以随便解释</td>
+</tr>
+<tr>
+<td style="text-align: left;">基线</td>
+<td style="text-align: left;">跟什么比</td>
+<td style="text-align: left;">倍数可能是挑出来的</td>
+</tr>
+<tr>
+<td style="text-align: left;">测法</td>
+<td style="text-align: left;">用什么测的</td>
+<td style="text-align: left;">可能是目测</td>
+</tr>
+<tr>
+<td style="text-align: left;">复现</td>
+<td style="text-align: left;">别人能不能再算一遍</td>
+<td style="text-align: left;">换个人就复现不了</td>
+</tr>
+<tr>
+<td style="text-align: left;">边界</td>
+<td style="text-align: left;">在什么条件下成立</td>
+<td style="text-align: left;">把特例当成了通例</td>
+</tr>
+</tbody>
+</table>
+<h3>一个填满的示例，数字要内部自洽</h3>
+<p>下面的卡片是示例数据，不是任何真实项目的测量结果；它的用途是演示六个字段怎么互相约束。改前 420ms、改后 180ms，按耗时比是 2.3 倍左右，按降幅算约 57%——两种说法都从同一组数里来，才不会自相矛盾。</p>
+<pre><code class="language-yaml"># 指标卡片（示例数据，非真实测量结果）
+metric: 首屏数据请求耗时
+value: 180 ms            # p50，热缓存，n=200
+scope: 首页 / 首屏 JSON 接口 / 不含图片
+baseline: 改前同脚本 420 ms（p50，n=200，同一台机器）
+method: scripts/probe.mjs，取 PerformanceResourceTiming 的 responseStart - requestStart
+reproduce: git checkout &lt;sha&gt; &amp;&amp; node scripts/probe.mjs --runs 200 --cache hot
+boundary: Chromium 120 / 4 核 8G / 50 Mbps / 2026-11 / 仅首页
+</code></pre>
+<h2>三档表述：实测、推演、示例</h2>
+<h3>实测：有命令、有原始输出、有环境</h3>
+<p>只有真的跑过才用这一档，而且要把环境、样本、命令和原始输出一起带上。「实测」不是形容词，是证据链的缩写；缺了任何一环，就退回下一档。</p>
+<h3>推演：给假设和依据，不伪装成结果</h3>
+<p>推演可以写，但必须把假设写在前面：「假设单次往返 100ms、每页减少一次往返，量级在百毫秒；未做端到端测量。」读者能看见推理，也能自己换假设重算。把推演写成结果，比不写更糟。</p>
+<h3>示例：标出来，而且内部算术要对</h3>
+<p>示例数据的责任是自洽：总和、比例、倍数要能从文中数字算出来。示例还要显式标注「示例」，不要混进项目成果栏——读者一旦发现示例被当成成绩，整页的可信度都会被重新计价。</p>
+<pre><code class="language-markdown">## 实测
+在 &lt;设备/系统/版本&gt; 上运行 `&lt;命令&gt;` &lt;N&gt; 次，&lt;指标&gt; 的 p50/p95 为 &lt;值&gt;。
+原始输出：&lt;链接或代码块&gt;。边界：&lt;数据量/网络/时间窗口&gt;。
+
+## 推演
+假设 &lt;条件 A&gt; 与 &lt;条件 B&gt;，按 &lt;依据&gt; 估算，&lt;指标&gt; 的量级在 &lt;范围&gt;。
+这是推演，未做端到端测量。
+
+## 示例
+示例数据（非真实测量）：&lt;数字&gt;，仅用于说明口径写法。
+</code></pre>
+<h3>三档之间不许混用</h3>
+<p>把推演写成实测是造假，把示例放进成果栏是误导，把实测写成「大约」则浪费了证据。每写一个数字，先问它属于哪一档，再决定用哪套句式。</p>
+<h2>发布前把每个数字过四问</h2>
+<h3>四问：来源、复现、基线、边界</h3>
+<p>来源：这个数从哪条命令或哪份原始输出来？复现：换一台机器、换一个人，能不能算出同一量级？基线：它跟什么比，两次测量是不是同一条件？边界：设备、网络、数据量、时间窗口写了吗？四问里有一问答不上来，就删数字或降级表述。</p>
+<h3>删掉之后，页面反而更像工程记录</h3>
+<p>删掉两个案例之后，那页作品集可以换成三句话：做了什么、解决了什么问题、哪些部分没有验证。它不再有耀眼的数字，但每个留下的数都能被追问三轮。面试官那句「这数怎么测的」不是在找茬，是在确认你能不能为自己的数字负责；能被追问的数字，才值得写进作品集。</p>
+<pre><code class="language-python"># check_metrics.py —— 启发式扫描：把作品集里的数字列出来，逐个标注来源
+import pathlib
+import re
+
+text = pathlib.Path(&quot;portfolio.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+pattern = re.compile(r&quot;\d+(?:\.\d+)?\s*(?:ms|s|%|FPS|倍|QPS|万|亿)&quot;, re.I)
+
+for lineno, line in enumerate(text.splitlines(), 1):
+    hits = pattern.findall(line)
+    if not hits:
+        continue
+    flag = &quot;有命令/链接&quot; if (&quot;`&quot; in line or &quot;http&quot; in line) else &quot;待标注&quot;
+    print(f&quot;{lineno:&gt;4} {','.join(hits):&lt;20} {flag:&lt;8} {line.strip()[:50]}&quot;)
+</code></pre>
+<p>这个脚本只做初筛，不替代人工复核：标注为「待标注」的数字，要么补上来源，要么按上面的三档改成推演或示例。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="pr-size-is-risk-transfer.html">
+            <div class="related-post-card-title">1000 行的 PR 不算勤奋，是把风险转给评审者</div>
+            <div class="related-post-card-tags"><span>代码评审</span><span>PR</span><span>工程实践</span></div>
+          </a>
+          <a class="related-post-card" href="the-weak-path-always-gets-taken.html">
+            <div class="related-post-card-title">留着那条更弱的路，它就一定会被走到</div>
+            <div class="related-post-card-tags"><span>工程实践</span><span>兼容性</span><span>重构</span></div>
+          </a>
+          <a class="related-post-card" href="idempotent-reproducible-builds.html">
+            <div class="related-post-card-title">幂等与可复现：为什么你的构建总在产生无意义的 diff</div>
+            <div class="related-post-card-tags"><span>构建</span><span>幂等</span><span>可复现</span></div>
+          </a>
+          <a class="related-post-card" href="技术文档编写指南写出别人真的会看的文档.html">
+            <div class="related-post-card-title">技术文档编写指南写出别人真的会看的文档</div>
+            <div class="related-post-card-tags"><span>技术写作</span><span>文档规范</span><span>工程实践</span></div>
+          </a>
+          <a class="related-post-card" href="ai-助手定时任务投递指南从-agent-废话到-no-agent-脚本.html">
+            <div class="related-post-card-title">AI 助手定时任务投递指南：从 Agent 废话到 No-Agent 脚本</div>
+            <div class="related-post-card-tags"><span>AI</span><span>DevOps</span><span>前端</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html">https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="catching-cancellationexception-breaks-structured-concurrency.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2026-12-24</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">14 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">6162 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">12 节 · 45 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">13 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=%E4%BD%9C%E5%93%81%E9%9B%86" class="post-info-link"># 作品集</a>
+          <a href="../../blog/index.html?tag=%E6%8C%87%E6%A0%87" class="post-info-link"># 指标</a>
+          <a href="../../blog/index.html?tag=%E6%80%A7%E8%83%BD%E6%B5%8B%E9%87%8F" class="post-info-link"># 性能测量</a>
+          <a href="../../blog/index.html?tag=%E5%B7%A5%E7%A8%8B%E5%86%99%E4%BD%9C" class="post-info-link"># 工程写作</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

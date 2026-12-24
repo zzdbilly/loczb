@@ -140,7 +140,7 @@
               <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
               </svg>
-              <input type="text" id="home-search-input" placeholder="即时检索 165 篇博文、专栏与项目..." autocomplete="off" aria-label="站内搜索：检索博文、专栏与项目">
+              <input type="text" id="home-search-input" placeholder="即时检索 166 篇博文、专栏与项目..." autocomplete="off" aria-label="站内搜索：检索博文、专栏与项目">
               <kbd class="search-kbd" id="search-kbd-badge">⌘K</kbd>
             </div>
             <div id="home-search-results" class="blog-search-results hero-search-dropdown"></div>
@@ -165,7 +165,7 @@
         <aside class="hero-panel animate-on-scroll" aria-label="站点内容概览">
           <div class="hero-panel-head">
             <span class="hero-panel-title">Archive // 内容分布</span>
-            <span class="hero-panel-meta">更新于 <!-- HERO_LATEST_DATE -->2026-12-23<!-- /HERO_LATEST_DATE --></span>
+            <span class="hero-panel-meta">更新于 <!-- HERO_LATEST_DATE -->2026-12-24<!-- /HERO_LATEST_DATE --></span>
           </div>
           <!-- HERO_STATS_START -->
           <div class="hero-stat-row"><span class="hero-stat-label">思考</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:100%"></span></span><span class="hero-stat-count">45</span></div>
@@ -173,8 +173,8 @@
           <div class="hero-stat-row"><span class="hero-stat-label">Android</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:42%"></span></span><span class="hero-stat-count">19</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">DevOps</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:31%"></span></span><span class="hero-stat-count">14</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">前端</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:31%"></span></span><span class="hero-stat-count">14</span></div>
+          <div class="hero-stat-row"><span class="hero-stat-label">开发</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:29%"></span></span><span class="hero-stat-count">13</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">Kotlin</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:27%"></span></span><span class="hero-stat-count">12</span></div>
-          <div class="hero-stat-row"><span class="hero-stat-label">开发</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:27%"></span></span><span class="hero-stat-count">12</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">数据库</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:24%"></span></span><span class="hero-stat-count">11</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">系统编程</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:22%"></span></span><span class="hero-stat-count">10</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">安全</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:16%"></span></span><span class="hero-stat-count">7</span></div>
@@ -190,7 +190,7 @@
             </a>
           </div>
           <a class="hero-panel-foot" href="blog/index.html">
-            <span>浏览全部 <!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --> 篇文章</span>
+            <span>浏览全部 <!-- POSTS_COUNT -->166<!-- /POSTS_COUNT --> 篇文章</span>
             <span aria-hidden="true">→</span>
           </a>
         </aside>
@@ -212,26 +212,45 @@
         <article class="blog-card-featured animate-on-scroll" id="home-featured-post" style="display: block;">
           <div class="blog-card-header">
             <div class="blog-card-meta">
+              <span class="blog-date">2026-12-24</span>
+              <span>·</span>
+              <span class="blog-read-time">14 min</span>
+            </div>
+            <span class="blog-list-tag">开发</span>
+          </div>
+          <h3 class="blog-card-title">
+            <a href="blog/posts/fabricated-metrics-in-portfolio.html">作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页</a>
+          </h3>
+          <p class="blog-card-excerpt">一份作品集的项目页曾挂着 60 FPS 满帧、100% 兼容、0ms 预加载、100% 定时准达率、小于 50ms 全球响应。本文从面试官的一句追问倒推：一个指标要站住，必须补齐测量点、基线、边界与复现路径，并给出指标卡片写法与实测、推演、示例三档表述。...</p>
+          <div class="blog-card-tags">
+            <span class="tech-tag">作品集</span>
+            <span class="tech-tag">指标</span>
+            <span class="tech-tag">性能测量</span>
+            <span class="tech-tag">工程写作</span>
+          </div>
+        </article>
+        
+        <!-- 最新文章列表 -->
+                <div class="blog-list">
+        <article class="blog-mini-card animate-on-scroll" data-category="Kotlin" data-page="1">
+          <div class="blog-mini-card-header">
+            <div class="blog-list-meta">
               <span class="blog-date">2026-12-23</span>
               <span>·</span>
               <span class="blog-read-time">15 min</span>
             </div>
             <span class="blog-list-tag">Kotlin</span>
           </div>
-          <h3 class="blog-card-title">
+          <h3 class="blog-mini-card-title">
             <a href="blog/posts/catching-cancellationexception-breaks-structured-concurrency.html">catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</a>
           </h3>
-          <p class="blog-card-excerpt">跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。...</p>
-          <div class="blog-card-tags">
+          <p class="blog-mini-card-excerpt">跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。</p>
+          <div class="blog-mini-card-tags">
             <span class="tech-tag">Kotlin</span>
             <span class="tech-tag">协程</span>
             <span class="tech-tag">结构化并发</span>
-            <span class="tech-tag">异常处理</span>
           </div>
         </article>
-        
-        <!-- 最新文章列表 -->
-                <div class="blog-list">
         <article class="blog-mini-card animate-on-scroll" data-category="安全" data-page="1">
           <div class="blog-mini-card-header">
             <div class="blog-list-meta">
@@ -251,31 +270,12 @@
             <span class="tech-tag">安全</span>
           </div>
         </article>
-        <article class="blog-mini-card animate-on-scroll" data-category="DevOps" data-page="1">
-          <div class="blog-mini-card-header">
-            <div class="blog-list-meta">
-              <span class="blog-date">2026-12-21</span>
-              <span>·</span>
-              <span class="blog-read-time">16 min</span>
-            </div>
-            <span class="blog-list-tag">DevOps</span>
-          </div>
-          <h3 class="blog-mini-card-title">
-            <a href="blog/posts/expand-contract-schema-migration.html">发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退</a>
-          </h3>
-          <p class="blog-mini-card-excerpt">把一次拆列做成 expand 与 contract 两次发布：每个站点都问「此刻回滚代码会怎样、数据在什么状态」，并补齐回填、双写、切读、加约束与删列的锁和恢复路径。</p>
-          <div class="blog-mini-card-tags">
-            <span class="tech-tag">数据库迁移</span>
-            <span class="tech-tag">PostgreSQL</span>
-            <span class="tech-tag">发布</span>
-          </div>
-        </article>
         </div>
         <!-- /最新文章列表 --></div>
 
       <div class="blog-view-all" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
         <a href="blog/index.html" class="btn btn-secondary">
-          浏览全部文章 (<!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --> 篇)
+          浏览全部文章 (<!-- POSTS_COUNT -->166<!-- /POSTS_COUNT --> 篇)
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
@@ -319,7 +319,7 @@
               </div>
               <div class="terminal-line">
                 <span class="terminal-prompt">➜</span>
-                <span class="terminal-text"><span class="terminal-highlight">live_pulse</span> — 🟢 <!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --> 篇博文 · 6 大专栏 · Android / 后端 / 数据库 / AI / 工程思考</span>
+                <span class="terminal-text"><span class="terminal-highlight">live_pulse</span> — 🟢 <!-- POSTS_COUNT -->166<!-- /POSTS_COUNT --> 篇博文 · 6 大专栏 · Android / 后端 / 数据库 / AI / 工程思考</span>
               </div>
             </div>
           </div>
@@ -427,7 +427,7 @@
           
           <div class="bento-metrics-grid">
             <div class="bento-metric-item">
-              <div class="bento-metric-num"><!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --></div>
+              <div class="bento-metric-num"><!-- POSTS_COUNT -->166<!-- /POSTS_COUNT --></div>
               <div class="bento-metric-title">篇技术与思考博文</div>
             </div>
             <div class="bento-metric-item">
@@ -439,7 +439,7 @@
               <div class="bento-metric-title">年移动端研发沉淀</div>
             </div>
             <div class="bento-metric-item">
-              <div class="bento-metric-num"><!-- TAGS_COUNT -->406<!-- /TAGS_COUNT -->+</div>
+              <div class="bento-metric-num"><!-- TAGS_COUNT -->410<!-- /TAGS_COUNT -->+</div>
               <div class="bento-metric-title">个细分技术与思考标签</div>
             </div>
           </div>
@@ -487,7 +487,7 @@
             <div class="project-card-badge">代表项目</div>
           </div>
           <h3 class="project-card-title">loczb</h3>
-          <p class="project-card-desc">个人站与技术博客 — <!-- POSTS_COUNT -->165<!-- /POSTS_COUNT --> 篇原创文章，Markdown 源码静态编译、CI 门禁、离线 PWA。</p>
+          <p class="project-card-desc">个人站与技术博客 — <!-- POSTS_COUNT -->166<!-- /POSTS_COUNT --> 篇原创文章，Markdown 源码静态编译、CI 门禁、离线 PWA。</p>
           <div class="project-card-tags">
             <span class="tech-tag">HTML/CSS</span>
             <span class="tech-tag">JavaScript</span>

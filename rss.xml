@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页</title>
+      <link>https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html</guid>
+      <description>一份作品集的项目页曾挂着 60 FPS 满帧、100% 兼容、0ms 预加载、100% 定时准达率、小于 50ms 全球响应。本文从面试官的一句追问倒推：一个指标要站住，必须补齐测量点、基线、边界与复现路径，并给出指标卡片写法与实测、推演、示例三档表述。</description>
+      <category>开发</category>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</title>
       <link>https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html</guid>
@@ -157,14 +165,6 @@
       <description>扩展函数编译成静态方法，按调用点的静态类型选签名；成员优先、子类不覆盖、库升级后静默换轨，它从来不是多态。</description>
       <category>Kotlin</category>
       <pubDate>Sun, 22 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>改得动的都不是观点：返工改的是证据，不是立场</title>
-      <link>https://709527.xyz/blog/posts/rework-touches-evidence-not-stance.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/rework-touches-evidence-not-stance.html</guid>
-      <description>一周六次返工，全落在数字、日期、指涉、时态这些能对账的地方，主张一次没改。这只说明那一层被审过，不说明这一层可靠。</description>
-      <category>思考</category>
-      <pubDate>Sat, 21 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

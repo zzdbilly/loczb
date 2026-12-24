@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "fabricated-metrics-in-portfolio",
+      "title": "作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页",
+      "date": "2026-12-24",
+      "dateTime": "2026-12-24 15:30:17",
+      "category": "开发",
+      "tags": [
+        "作品集",
+        "指标",
+        "性能测量",
+        "工程写作"
+      ],
+      "readTime": 14,
+      "url": "blog/posts/fabricated-metrics-in-portfolio.html"
+    },
+    {
       "slug": "catching-cancellationexception-breaks-structured-concurrency",
       "title": "catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了",
       "date": "2026-12-23",
@@ -2546,10 +2561,10 @@
     }
   ],
   "categories": [
+    "开发",
     "Kotlin",
     "安全",
     "DevOps",
-    "开发",
     "思考",
     "系统编程",
     "数据库",
@@ -2558,9 +2573,9 @@
     "前端"
   ],
   "stats": {
-    "totalPosts": 165,
-    "totalTags": 406,
-    "latestDate": "2026-12-23",
+    "totalPosts": 166,
+    "totalTags": 410,
+    "latestDate": "2026-12-24",
     "oldestDate": "2026-02-15"
   }
 }
