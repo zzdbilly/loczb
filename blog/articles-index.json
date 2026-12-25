@@ -2,7 +2,7 @@
   "posts": [
     {
       "slug": "values-zh-night-qualifier-precedence",
-      "title": "深色模式没变黑：values-zh 和 values-night 是筛不是兜底",
+      "title": "深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh",
       "date": "2026-12-25",
       "dateTime": "2026-12-25 15:44:00",
       "category": "Android",

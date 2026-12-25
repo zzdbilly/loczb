@@ -219,7 +219,7 @@
             <span class="blog-list-tag">Android</span>
           </div>
           <h3 class="blog-card-title">
-            <a href="blog/posts/values-zh-night-qualifier-precedence.html">深色模式没变黑：values-zh 和 values-night 是筛不是兜底</a>
+            <a href="blog/posts/values-zh-night-qualifier-precedence.html">深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh</a>
           </h3>
           <p class="blog-card-excerpt">中文设备开了深色模式，界面还是亮的。res 里同时有 values/、values-zh/、values-night/ 时，直觉会以为后者盖在前者上；官方算法却是按 Table 2 的优先级逐级筛——语言排第 2 位、night 排第 14 位，走到语言这一级，values-night 就已经被剪掉了。...</p>
           <div class="blog-card-tags">
