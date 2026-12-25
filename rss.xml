@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>深色模式没变黑：values-zh 和 values-night 是筛不是兜底</title>
+      <link>https://709527.xyz/blog/posts/values-zh-night-qualifier-precedence.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/values-zh-night-qualifier-precedence.html</guid>
+      <description>中文设备开了深色模式，界面还是亮的。res 里同时有 values/、values-zh/、values-night/ 时，直觉会以为后者盖在前者上；官方算法却是按 Table 2 的优先级逐级筛——语言排第 2 位、night 排第 14 位，走到语言这一级，values-night 就已经被剪掉了。</description>
+      <category>Android</category>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页</title>
       <link>https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html</guid>
@@ -157,14 +165,6 @@
       <description>锁的所有权决定它能不能自愈：挂在文件系统上的锁没有持有者，进程死了文件还留着；挂在 fd 或进程上的锁由内核代持，异常退出会被回收。</description>
       <category>系统编程</category>
       <pubDate>Mon, 23 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>扩展函数不参与多态：你以为的重写，编译期就被定成了重载</title>
-      <link>https://709527.xyz/blog/posts/extension-functions-are-statically-bound.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/extension-functions-are-statically-bound.html</guid>
-      <description>扩展函数编译成静态方法，按调用点的静态类型选签名；成员优先、子类不覆盖、库升级后静默换轨，它从来不是多态。</description>
-      <category>Kotlin</category>
-      <pubDate>Sun, 22 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

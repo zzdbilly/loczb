@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "values-zh-night-qualifier-precedence",
+      "title": "深色模式没变黑：values-zh 和 values-night 是筛不是兜底",
+      "date": "2026-12-25",
+      "dateTime": "2026-12-25 15:44:00",
+      "category": "Android",
+      "tags": [
+        "Android",
+        "资源限定符",
+        "深色模式",
+        "多语言"
+      ],
+      "readTime": 12,
+      "url": "blog/posts/values-zh-night-qualifier-precedence.html"
+    },
+    {
       "slug": "fabricated-metrics-in-portfolio",
       "title": "作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页",
       "date": "2026-12-24",
@@ -2561,6 +2576,7 @@
     }
   ],
   "categories": [
+    "Android",
     "开发",
     "Kotlin",
     "安全",
@@ -2569,13 +2585,12 @@
     "系统编程",
     "数据库",
     "AI",
-    "Android",
     "前端"
   ],
   "stats": {
-    "totalPosts": 166,
-    "totalTags": 410,
-    "latestDate": "2026-12-24",
+    "totalPosts": 167,
+    "totalTags": 413,
+    "latestDate": "2026-12-25",
     "oldestDate": "2026-02-15"
   }
 }

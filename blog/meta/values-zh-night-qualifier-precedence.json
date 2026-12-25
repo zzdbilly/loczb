@@ -1,0 +1,15 @@
+{
+  "slug": "values-zh-night-qualifier-precedence",
+  "title": "深色模式没变黑：values-zh 和 values-night 是筛不是兜底",
+  "description": "中文设备开了深色模式，界面还是亮的。res 里同时有 values/、values-zh/、values-night/ 时，直觉会以为后者盖在前者上；官方算法却是按 Table 2 的优先级逐级筛——语言排第 2 位、night 排第 14 位，走到语言这一级，values-night 就已经被剪掉了。",
+  "date": "2026-12-25",
+  "dateTime": "2026-12-25 15:44:00",
+  "category": "Android",
+  "tags": [
+    "Android",
+    "资源限定符",
+    "深色模式",
+    "多语言"
+  ],
+  "readTime": 12
+}
