@@ -108,7 +108,7 @@
         <div class="blog-hero-info">
           <div class="status-pill" style="margin-bottom: 0.5rem;">
             <span class="pulse-dot"></span>
-            <span><!-- POSTS_COUNT -->167<!-- /POSTS_COUNT --> 篇深度文章 · 持续迭代中</span>
+            <span><!-- POSTS_COUNT -->168<!-- /POSTS_COUNT --> 篇深度文章 · 持续迭代中</span>
           </div>
           <h1 class="blog-hero-title">技术<span class="gradient-text">博客</span></h1>
           <p class="blog-hero-subtitle">Android、Kotlin、前端、后端、数据库、安全、AI 与工程思考</p>
@@ -162,7 +162,7 @@
           <button class="view-toggle-btn active" data-view="list" role="tab" aria-selected="true" aria-controls="blog-list">
             <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
             <span class="tab-text">全部文章</span>
-            <span class="tab-badge"><!-- POSTS_COUNT -->167<!-- /POSTS_COUNT --></span>
+            <span class="tab-badge"><!-- POSTS_COUNT -->168<!-- /POSTS_COUNT --></span>
           </button>
           <button class="view-toggle-btn" data-view="series" role="tab" aria-selected="false" aria-controls="series-view">
             <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
@@ -178,6 +178,28 @@
       </div>
       <div class="blog-list-container" id="blog-list">
         <!-- Post List -->
+        <article class="blog-list-item spotlight-card animate-on-scroll" data-category="系统编程" data-tags="Linux,信号,并发,系统编程" data-page="1">
+          <div>
+            <div class="blog-list-header">
+              <div class="blog-list-meta">
+                <span class="blog-date">2026-12-26</span>
+                <span>·</span>
+                <span class="blog-read-time">14 min</span>
+              </div>
+              <span class="blog-list-tag">系统编程</span>
+            </div>
+            <h3 class="blog-list-title">
+              <a href="posts/standard-signals-do-not-queue.html">标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</a>
+            </h3>
+            <p class="blog-list-excerpt">内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。</p>
+          </div>
+          <div class="blog-list-footer">
+            <div class="blog-list-tags">
+              <span class="tag-pill">#Linux</span> <span class="tag-pill">#信号</span> <span class="tag-pill">#并发</span>
+            </div>
+            <a href="posts/standard-signals-do-not-queue.html" class="blog-read-more" aria-label="阅读全文：标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
+          </div>
+        </article>
         <article class="blog-list-item spotlight-card animate-on-scroll" data-category="Android" data-tags="Android,资源限定符,深色模式,多语言" data-page="1">
           <div>
             <div class="blog-list-header">
@@ -374,28 +396,6 @@
               <span class="tag-pill">#Python</span> <span class="tag-pill">#fork</span> <span class="tag-pill">#Linux</span>
             </div>
             <a href="posts/python-fork-cow-private-dirty.html" class="blog-read-more" aria-label="阅读全文：Python 的读不是读：fork 之后只遍历一遍，88MB 进程多出 37MB 私有页"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
-          </div>
-        </article>
-        <article class="blog-list-item spotlight-card animate-on-scroll" data-category="系统编程" data-tags="Linux,pipe,subprocess,进程" data-page="1">
-          <div>
-            <div class="blog-list-header">
-              <div class="blog-list-meta">
-                <span class="blog-date">2026-12-16</span>
-                <span>·</span>
-                <span class="blog-read-time">12 min</span>
-              </div>
-              <span class="blog-list-tag">系统编程</span>
-            </div>
-            <h3 class="blog-list-title">
-              <a href="posts/pipe-buffer-two-process-deadlock.html">先 wait 后读：64 KiB 之后父子互等</a>
-            </h3>
-            <p class="blog-list-excerpt">管道是一本只有 65536 字节余额的账：子进程写满了就挂在内核的 write 里，父进程的 wait() 等的却是退出。两个进程各等一边，谁都不动，而且一条错误信息都不会有。</p>
-          </div>
-          <div class="blog-list-footer">
-            <div class="blog-list-tags">
-              <span class="tag-pill">#Linux</span> <span class="tag-pill">#pipe</span> <span class="tag-pill">#subprocess</span>
-            </div>
-            <a href="posts/pipe-buffer-two-process-deadlock.html" class="blog-read-more" aria-label="阅读全文：先 wait 后读：64 KiB 之后父子互等"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
           </div>
         </article>
       <!-- /Post List -->

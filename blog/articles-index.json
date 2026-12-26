@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "standard-signals-do-not-queue",
+      "title": "标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次",
+      "date": "2026-12-26",
+      "dateTime": "2026-12-26 16:47:30",
+      "category": "系统编程",
+      "tags": [
+        "Linux",
+        "信号",
+        "并发",
+        "系统编程"
+      ],
+      "readTime": 14,
+      "url": "blog/posts/standard-signals-do-not-queue.html"
+    },
+    {
       "slug": "values-zh-night-qualifier-precedence",
       "title": "深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh",
       "date": "2026-12-25",
@@ -2576,21 +2591,21 @@
     }
   ],
   "categories": [
+    "系统编程",
     "Android",
     "开发",
     "Kotlin",
     "安全",
     "DevOps",
     "思考",
-    "系统编程",
     "数据库",
     "AI",
     "前端"
   ],
   "stats": {
-    "totalPosts": 167,
-    "totalTags": 413,
-    "latestDate": "2026-12-25",
+    "totalPosts": 168,
+    "totalTags": 414,
+    "latestDate": "2026-12-26",
     "oldestDate": "2026-02-15"
   }
 }

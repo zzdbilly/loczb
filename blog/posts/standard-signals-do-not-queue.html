@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次 | 张小猛 - loczb</title>
+    <meta name="description" content="内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次 | 张小猛 - loczb">
+    <meta property="og:description" content="内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/standard-signals-do-not-queue.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次 | 张小猛 - loczb">
+    <meta name="twitter:description" content="内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次",
+      "description": "内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-26T16:47:30+08:00",
+      "dateModified": "2026-12-26T16:47:30+08:00",
+      "url": "https://709527.xyz/blog/posts/standard-signals-do-not-queue.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/standard-signals-do-not-queue.html"
+      },
+      "keywords": "Linux, 信号, 并发, 系统编程",
+      "articleSection": "系统编程",
+      "timeRequired": "PT14M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/standard-signals-do-not-queue.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2026-12-26 16:47:30</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">14 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Linux</span>
+          <span class="tag">信号</span>
+          <span class="tag">并发</span>
+          <span class="tag">系统编程</span>
+        </div>
+
+        
+
+        <h2>结论先给：两个 SIGUSR1，可能只算一个</h2>
+<p><strong>标准信号不排队。</strong> 信号被阻塞期间，同一个标准信号产生多少次，内核只在一个 bit 上记一笔；解除阻塞后只投递一次。把「第一发优雅停机、第二发强退」建在这个计数上，等于把强退开关交给一个可能永远不响的铃。</p>
+<p>读这篇需要：写过 C 的进程代码，知道信号处理函数（handler）是什么，知道 <code>kill</code> 能干什么。实验在一台 Linux 机器上跑，命令与输出照抄可复现；没有跑过的部分会明确写「推演」。</p>
+<h3>1.1 环境</h3>
+<pre><code class="language-bash">$ uname -srm
+Linux 7.0.0-1021-oracle aarch64
+$ gcc --version | head -1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+</code></pre>
+<h3>1.2 这篇的边界</h3>
+<p>只讨论 Linux 上的 POSIX 信号，不涉及 Windows 的 console control handler，也不涉及 <code>SIGSEGV</code> 这类同步故障信号——它们由硬件异常产生，不是本篇说的「发两次」。<code>SIGKILL</code> 与 <code>SIGSTOP</code> 单独说，因为二者不能捕获、不能阻塞。</p>
+<hr />
+<h2>三组对照实验：A / B / C 放进同一张表</h2>
+<h3>2.1 探针：一个 pending 位与一个送达计数</h3>
+<p>A 组与 B 组共用同一段代码，只换信号编号：阻塞它，连发 10 次，读一次 <code>sigpending()</code>，解除阻塞，数 handler 进了几次。</p>
+<pre><code class="language-c">static volatile sig_atomic_t delivered = 0;
+
+static void handler(int sig) {
+    (void)sig;
+    delivered++;
+    busy_wait_ms(300);          /* 模拟 handler 里做清理 */
+}
+
+static int run_block(int sig) {
+    sigset_t block, old, pend;
+    install(sig, 0);            /* sigaction，sa_flags = 0 */
+    sigemptyset(&amp;block);
+    sigaddset(&amp;block, sig);
+    sigprocmask(SIG_BLOCK, &amp;block, &amp;old);
+    for (int i = 0; i &lt; 10; i++) kill(getpid(), sig);
+    sigpending(&amp;pend);
+    printf(&quot;pending bit=%d\n&quot;, sigismember(&amp;pend, sig));
+    sigprocmask(SIG_SETMASK, &amp;old, NULL);
+    busy_wait_ms(300);
+    return delivered;
+}
+</code></pre>
+<p>C 组与 D 组考察 handler 运行期间的窗口。单线程里 handler 不返回，主线程就没法发信号，所以发送方放到子进程：父进程先给自己发第一发进入 handler，子进程 50ms 后开始每 20ms 发一个，共 10 个。</p>
+<pre><code class="language-c">static int run_handler(int sig, int nodefer) {
+    pid_t parent = getpid();
+    install(sig, nodefer ? SA_NODEFER : 0);
+    pid_t child = fork();              /* 子进程在 handler 运行期间连发 */
+    if (child == 0) {
+        busy_wait_ms(50);
+        for (int i = 0; i &lt; 10; i++) { kill(parent, sig); busy_wait_ms(20); }
+        _exit(0);
+    }
+    kill(getpid(), sig);               /* 第一发：进入 handler，忙等 300ms */
+    waitpid(child, NULL, 0);
+    busy_wait_ms(800);
+    return delivered;
+}
+</code></pre>
+<p><code>busy_wait_ms</code> 用 <code>clock_gettime(CLOCK_MONOTONIC)</code> 自旋，避免在 handler 里调用非异步信号安全的睡眠函数。</p>
+<h3>2.2 对照总表</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">组</th>
+<th style="text-align: left;">做法</th>
+<th style="text-align: left;">信号编号</th>
+<th style="text-align: left;">发送次数</th>
+<th style="text-align: left;">实际送达</th>
+<th style="text-align: left;">关键观察</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;"><code>SIG_BLOCK</code> 屏蔽后连发 10 次，再解除</td>
+<td style="text-align: left;">SIGUSR1（10）</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><code>sigpending</code> bit=1；<code>ShdPnd</code> 只有 bit 9</td>
+</tr>
+<tr>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">同 A，换成实时信号</td>
+<td style="text-align: left;">SIGRTMIN（34）</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">pending 位同样只有 1 个，队列里却有 10 个</td>
+</tr>
+<tr>
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">handler 忙等 300ms，期间另一进程连发 10 次，默认 flag</td>
+<td style="text-align: left;">SIGUSR1（10）</td>
+<td style="text-align: left;">1 + 10</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">第 2 次是合并后的唯一一次补送</td>
+</tr>
+<tr>
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">C 加 <code>SA_NODEFER</code></td>
+<td style="text-align: left;">SIGUSR1（10）</td>
+<td style="text-align: left;">1 + 10</td>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">10 次嵌套进入，属于重入，不是排队</td>
+</tr>
+<tr>
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">同时屏蔽 SIGTERM 与 SIGQUIT，各发 3 次</td>
+<td style="text-align: left;">15 与 3</td>
+<td style="text-align: left;">3 + 3</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">两个不同编号各有自己的 pending 位</td>
+</tr>
+</tbody>
+</table>
+<p>五组跑出来的原样输出：</p>
+<pre><code class="language-text">$ gcc -O1 -Wall -o sigprobe sigprobe.c
+$ ./sigprobe block_std
+SIGRTMIN=34 SIGRTMAX=64
+[A] signal=10, sent 10x while blocked; sigpending bit=1
+  [A] SigPnd:   0000000000000000
+  [A] ShdPnd:   0000000000000200
+[A] delivered=1
+$ ./sigprobe block_rt
+SIGRTMIN=34 SIGRTMAX=64
+[B] signal=34, sent 10x while blocked; sigpending bit=1
+  [B] SigPnd:   0000000000000000
+  [B] ShdPnd:   0000000200000000
+[B] delivered=10
+$ ./sigprobe handler_std
+SIGRTMIN=34 SIGRTMAX=64
+[C] SA_NODEFER=0 delivered=2
+$ ./sigprobe handler_nodefer
+SIGRTMIN=34 SIGRTMAX=64
+[D] SA_NODEFER=1 delivered=11
+$ ./sigprobe block_two
+SIGRTMIN=34 SIGRTMAX=64
+[E] sent 3x SIGTERM + 3x SIGQUIT while blocked; pending bits: SIGTERM=1 SIGQUIT=1
+  [E] SigPnd:   0000000000000000
+  [E] ShdPnd:   0000000000004004
+[E] delivered=2
+</code></pre>
+<h3>2.3 读表：同一个 bit，不同的命运</h3>
+<p>A 与 B 的 <code>sigpending()</code> 都只回答 bit=1，<code>ShdPnd</code> 也都只有一个位被置上：SIGUSR1 是 bit 9，<code>1 &lt;&lt; 9 = 0x200</code>；SIGRTMIN 是 bit 33，<code>1 &lt;&lt; 33 = 0x200000000</code>。十六进制数只回答「有没有挂起」，不回答「挂起几个」。差别发生在解除阻塞之后：B 组进了 10 次 handler，A 组只进了 1 次。位图后面还有没有一张队列，是这两组唯一的区别。</p>
+<p>C 与 D 只差一个 flag。C 的 handler 运行期间，SIGUSR1 被内核自动加进本线程的信号掩码，10 个信号合并成 1 个 pending，handler 返回后才补送 1 次，总数 2；D 关掉这层屏蔽，10 个信号各自打断正在执行的 handler，嵌套出 10 层，总数 11。D 不是「10 个排了队」，而是「10 个各自抢进来」——每层 handler 都从函数开头重新执行，重入风险跟着层数上涨。</p>
+<p>E 说明另一件事：不同编号的信号各有各的 pending 位。SIGTERM 是 bit 14，SIGQUIT 是 bit 2，<code>0x4004</code> 两个位都亮着，解除阻塞后各送达一次。这个性质后面会变成一个低成本的工程手段。</p>
+<p>顺带解释输出里的两个字段：<code>kill()</code> 产生的是进程定向信号，记在进程共享的 pending 集合里，所以五组的 <code>SigPnd</code> 全是 0、<code>ShdPnd</code> 非 0；<code>sigpending()</code> 返回的是线程 pending 与进程 pending 的并集。</p>
+<hr />
+<h2>机制：pending 是一个位图，不是队列</h2>
+<h3>3.1 man 7 signal 的原句</h3>
+<blockquote>
+<p>Standard signals do not queue. If multiple instances of a standard signal are generated while that signal is blocked, then only one instance of the signal is marked as pending (and the signal will be delivered just once when it is unblocked).</p>
+</blockquote>
+<p>这段在 <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a> 的 "Queueing and delivery semantics for standard signals" 一节。同一节还有一句：如果信号已经 pending，后续实例到达时不覆盖先前的 <code>siginfo_t</code>，进程拿到的是第一个实例的信息。</p>
+<h3>3.2 实时信号为什么能排 10 个</h3>
+<blockquote>
+<p>Multiple instances of real-time signals can be queued. By contrast, if multiple instances of a standard signal are delivered while that signal is currently blocked, then only one instance is queued.</p>
+</blockquote>
+<p>同一页 "Real-time signals" 一节列出三条区别：多个实例可排队；用 <code>sigqueue(3)</code> 可以带一个 <code>sigval</code>；投递顺序有保证（同类型 FIFO，不同类型编号小的优先）。Linux 内核的实时信号范围是 32 到 64，共 33 个；glibc 的 NPTL 实现内部占用了两个，所以 <code>SIGRTMIN</code> 被调成 34（LinuxThreads 下是 35）。本机探针开头打印的正是 <code>SIGRTMIN=34 SIGRTMAX=64</code>。手册页明确要求程序不要硬编码编号，只用 <code>SIGRTMIN+n</code>，并检查不越过 <code>SIGRTMAX</code>。</p>
+<h3>3.3 POSIX 的措辞：不要求排队时，行为是实现定义的</h3>
+<p>POSIX.1-2017 的 Signal Concepts（XSH 2.4）写的是：</p>
+<blockquote>
+<p>If a subsequent occurrence of a pending signal is generated, it is implementation-defined as to whether the signal is delivered or accepted more than once in circumstances other than those in which queuing is required.</p>
+</blockquote>
+<p>也就是说，标准信号重复到达时送不送多次，标准本身交给实现决定；Linux 的选择是「只送一次」。同一节规定，<code>sigqueue()</code> 产生的信号在 <code>SA_SIGINFO</code> 下「Multiple occurrences of signals so generated are queued in FIFO order」。所以排队是实时信号与 <code>sigqueue</code> 的性质，不是信号的默认性质。原文见 <a href="https://pubs.opengroup.org/onlinepubs/9699919799/functions/V2_chap02.html">POSIX.1-2017 System Interfaces, Chapter 2</a>。</p>
+<h3>3.4 位图的两个视角：SigPnd 与 ShdPnd</h3>
+<p><code>/proc/PID/status</code> 里有两个字段：<code>SigPnd</code> 是线程自己的挂起集合，<code>ShdPnd</code> 是进程共享的挂起集合。<code>kill()</code> 产生的是进程定向信号，所以 A、B、E 三组的输出里 <code>SigPnd</code> 全是 0，非 0 的是 <code>ShdPnd</code>。<a href="https://man7.org/linux/man-pages/man2/sigpending.2.html">sigpending(2)</a> 的原话是「the union of the set of signals that is pending for that thread and the set of signals that is pending for the process as a whole」。无论从哪个视角看，标准信号都只占一个位；实时信号即使排了 10 个，位图上也只是同一个位亮着。</p>
+<hr />
+<h2>阻塞窗口在哪里：五处入口</h2>
+<h3>4.1 主动屏蔽：sigprocmask 与 pthread_sigmask</h3>
+<p>最常见的写法是启动时先把 SIGTERM 屏蔽掉，交给专门的线程或事件循环处理：</p>
+<pre><code class="language-c">sigset_t set;
+sigemptyset(&amp;set);
+sigaddset(&amp;set, SIGTERM);
+sigprocmask(SIG_BLOCK, &amp;set, NULL);
+</code></pre>
+<p>从这一行执行到解除阻塞之间，就是一个阻塞窗口。窗口里收到的所有 SIGTERM 合并成一个 pending 位。<a href="https://man7.org/linux/man-pages/man2/sigprocmask.2.html">sigprocmask(2)</a> 同时提醒：多线程进程里 <code>sigprocmask()</code> 的行为是未指定的，要用 <code>pthread_sigmask(3)</code>。</p>
+<h3>4.2 handler 运行期间：本信号默认被屏蔽</h3>
+<p><a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a> 描述 handler 执行步骤时写明：</p>
+<blockquote>
+<p>The signal being delivered is also added to the signal mask, unless SA_NODEFER was specified when registering the handler. These signals are thus blocked while the handler executes.</p>
+</blockquote>
+<p><a href="https://man7.org/linux/man-pages/man2/sigaction.2.html">sigaction(2)</a> 的说法一致：<code>sa_mask</code> 里的信号会被加入掩码，「In addition, the signal which triggered the handler will be blocked, unless the SA_NODEFER flag is used.」这就是 C 组与 D 组的分岔点：handler 执行多久，这个窗口就开多久。handler 里做 300ms 清理，窗口就是 300ms；做 30 秒清理，窗口就是 30 秒。</p>
+<h3>4.3 handler 返回后的清理阶段：第二次屏蔽</h3>
+<p>比 4.2 更容易漏掉的是 handler 返回之后。常见写法是 handler 只置一个 flag，主循环看到 flag 进入清理；为了防止清理过程被第二次信号打断，又调用一次 <code>sigprocmask(SIG_BLOCK, ...)</code> 把 SIGTERM 屏蔽上，等清理结束再解除。这段「重新屏蔽」的时间往往比 handler 长得多：落盘、等连接排空、通知注册中心，都是秒级。第二次 SIGTERM 落在这里，同样只留一个 pending 位；清理不结束就不解除阻塞，解除后也只补送一次——而此时进程已经准备退出了，「强退」根本没有机会生效。</p>
+<h3>4.4 多线程：mask 是每线程的，投递给谁由内核挑</h3>
+<p>signal(7) 写：「A process-directed signal may be delivered to any one of the threads that does not currently have the signal blocked. If more than one of the threads has the signal unblocked, then the kernel chooses an arbitrary thread to which to deliver the signal.」所以多线程程序里「本线程没屏蔽这个信号」不等于「这个线程会收到」。常见做法是所有工作线程都屏蔽，只留一个线程或 signalfd 处理；这时任何发往进程的信号都只会落到那个线程的 pending 集合里。发送方自己是否屏蔽不影响产生——屏蔽影响的是投递，不是生成。</p>
+<h3>4.5 signalfd 与 sigwait：读走的是 pending 位，不是计数器</h3>
+<p><a href="https://man7.org/linux/man-pages/man2/signalfd.2.html">signalfd(2)</a> 把信号变成一个可读的 fd：先用 <code>sigprocmask</code> 把关心的信号屏蔽，再 <code>read()</code> 那个 fd，每次读出 <code>struct signalfd_siginfo</code>。手册页提醒「Normally, the set of signals to be received via the file descriptor should be blocked using sigprocmask(2)」；读走之后「the signals are consumed, so that they are no longer pending for the process」。<code>sigwait(3)</code> 的语义类似：从 pending 集合里取走一个。两者都不会改变「标准信号只有一个位」的事实——阻塞期间来 10 个 SIGTERM，fd 上只可读出一个 <code>signalfd_siginfo</code>。另外 signalfd 不能接收 SIGKILL 和 SIGSTOP，写进 mask 会被静默忽略。</p>
+<h3>4.6 SA_RESTART：handler 返回了，阻塞调用还在睡</h3>
+<p>handler 返回不代表主流程立刻看到 flag。若安装 handler 时带了 <code>SA_RESTART</code>，被信号打断的阻塞系统调用会自动重启；signal(7) 把慢设备上的 <code>read</code>、<code>write</code> 这类调用列在自动重启的名单里。结果就是：flag 早就置上了，<code>read()</code> 却接着等下一批数据，直到对端关闭或超时。要让事件循环立刻醒来，可以用 self-pipe、signalfd 或 <code>ppoll</code>，别指望 <code>EINTR</code>。</p>
+<hr />
+<h2>「再发一次就强退」错在哪</h2>
+<h3>5.1 一个看起来合理的实现</h3>
+<pre><code class="language-c">static volatile sig_atomic_t got_term = 0;
+
+static void on_term(int sig) {
+    (void)sig;
+    if (++got_term == 1) {
+        graceful_shutdown();     /* 第一发：排空连接、落盘、退出 */
+    } else {
+        _exit(1);                /* 第二发：不再等，立刻退出 */
+    }
+}
+</code></pre>
+<p>这段代码在「两次信号之间进程都在正常运行」时没问题。问题出在 <code>++got_term</code> 之前：内核可能已经把两次合并成了一次。</p>
+<h3>5.2 两次都落进同一个窗口</h3>
+<p>按时间排一遍：10:00:00 收到第一发 SIGTERM，handler 开始执行 <code>graceful_shutdown()</code>，本信号被自动屏蔽；10:00:00.2 第二发到达，进 pending 位；10:00:03 清理卡在某个连接上；10:00:30 第三发到达，pending 位还是那一个；10:01:00 清理终于结束，handler 返回，内核补送一次 SIGTERM——<code>got_term</code> 从 1 变成 2，<code>_exit(1)</code> 执行。看起来「强退」生效了，实际是清理自己结束后才轮到它，等了整整一分钟。若第一发和第二发都发生在 4.1 的屏蔽窗口里，<code>got_term</code> 只从 0 变到 1，<code>_exit</code> 永远不会被执行。</p>
+<h3>5.3 更隐蔽的一层：强退信号和优雅信号是同一个</h3>
+<p>如果「强退」和「优雅」用的是同一个编号（比如都发 SIGTERM），合并就不可避免。若改用两个编号，比如 SIGTERM 表示优雅、SIGQUIT 表示强退，两个 pending 位互不影响——E 组已经演示了这一点：同时屏蔽两个信号、各发 3 次，解除后各送达一次。代价是投递顺序未指定（signal(7)：「If multiple standard signals are pending for a process, the order in which the signals are delivered is unspecified」），所以处理函数里仍然要靠状态判断先来后到，不能假设先 SIGTERM 后 SIGQUIT。另外 SIGQUIT 的默认动作是 core dump，进程还没装 handler 时，一条 <code>kill -QUIT</code> 会直接产生核心转储；要用它当强退信号，得先把 handler 装上。</p>
+<h3>5.4 把清理放进 handler 里更糟</h3>
+<p>C 组的结果是 2，不是 11：handler 里忙等 300ms，期间 10 发只合并成 1 发。如果清理本身就在 handler 里做，清理时长就等于阻塞窗口时长，窗口内所有同号信号全部合并；若再打开 <code>SA_NODEFER</code>，清理函数会被嵌套重入（D 组 11 次），<code>malloc</code>、<code>stdio</code>、锁这类非异步信号安全的调用在重入下会出问题。所以 handler 只适合置位、写 self-pipe、<code>_exit</code> 这类最小动作。</p>
+<hr />
+<h2>把「第二发」从信号计数里拿出来</h2>
+<h3>6.1 原子状态加时间窗</h3>
+<p>不要数「收到几个信号」，改问「现在处于哪个状态、距第一次过了多久」。状态用 <code>atomic</code> 变量：<code>0</code> 表示还在运行，<code>first_ms</code> 为 <code>0</code>；第一发用 CAS 把 <code>first_ms</code> 从 <code>0</code> 写成当前单调毫秒数；之后每一发都看 <code>first_ms</code> 是否非零、以及时间差是否小于窗口——小于窗口就立即 <code>_exit(2)</code>，否则同样 <code>_exit(3)</code>，不再等。<code>clock_gettime</code> 在 signal-safety(7) 的异步信号安全列表里，handler 里可以调用。</p>
+<h3>6.2 一个最小实现</h3>
+<pre><code class="language-c">#include &lt;signal.h&gt;
+#include &lt;stdatomic.h&gt;
+#include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
+
+static _Atomic long first_ms = 0;
+static long window_ms = 10000;      /* 清理预算：10 秒 */
+static int wake_fd = -1;            /* self-pipe 的写端 */
+
+static long now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return ts.tv_sec * 1000L + ts.tv_nsec / 1000000L;
+}
+
+static void on_term(int sig) {
+    (void)sig;
+    long now = now_ms();
+    long prev = 0;
+    if (atomic_compare_exchange_strong(&amp;first_ms, &amp;prev, now)) {
+        /* 第一发：first_ms 从 0 变成 now；唤醒主循环去做清理 */
+        if (wake_fd &gt;= 0) {
+            char c = 'T';
+            (void)write(wake_fd, &amp;c, 1);   /* write 是异步信号安全的 */
+        }
+        return;
+    }
+    /* 第二发及以后：CAS 失败时 prev 已被更新为 first_ms 的当前值 */
+    if (now - prev &lt; window_ms)
+        _exit(2);                          /* 窗口内：立刻退出 */
+    _exit(3);                              /* 已超窗：同样不再等 */
+}
+</code></pre>
+<p>两个细节：<code>_exit</code> 不执行 <code>atexit</code> 回调和 stdio 缓冲刷新，这正是强退想要的，别在信号处理里用 <code>exit()</code>；CAS 失败时 <code>prev</code> 一定非零，因为期望值是 <code>0</code>，值为 <code>0</code> 的 CAS 不会失败，所以不存在「读到 0 再算出一个巨大时间差」的分支。</p>
+<h3>6.3 时间窗多长：跟 supervisor 对齐</h3>
+<p>推演：窗口要大于「清理最慢能接受多久」，又要小于外部 supervisor 的强杀时间，中间留出余量。例如清理预算 10 秒、<code>TimeoutStopSec=30s</code>：第一发后 10 秒内再来第二发就立刻退；超过 10 秒还没退，再来信号也立刻退；到 30 秒 supervisor 发 SIGKILL。三层时间预算不互相打架。窗口取多少不是正确性问题，是停机体验问题——但必须显式定下来，不能留给「信号会来两次」的假设。</p>
+<h3>6.4 仍然有上限：合并发生在投递之前</h3>
+<p>状态机再严谨也救不回一个从未被投递的信号。如果两发 SIGTERM 都在 4.1 或 4.3 的窗口里到达，内核只投递一次，handler 只执行一次，任何用户态代码都无法知道「本来还有第二发」。所以状态机只能解决「handler 执行期间第二发被合并」这一半，不能解决「两次都落在屏蔽窗口」那一半。后一半要靠 7.4 的第二个编号或第 9 节的 supervisor。</p>
+<hr />
+<h2>真要排队：实时信号与 sigqueue</h2>
+<h3>7.1 SIGRTMIN 为什么是 34</h3>
+<p>3.2 已经说明来源：内核 32 到 64 共 33 个实时信号，glibc 的 NPTL 内部用掉两个，<code>SIGRTMIN</code> 因此是 34。代码里写 <code>SIGRTMIN+0</code>，不要写 34；不同 libc 与线程实现会变。B 组把 SIGUSR1 换成 SIGRTMIN 后，解除阻塞送达 10 次，这就是排队生效的直接证据。</p>
+<h3>7.2 sigqueue 带数据</h3>
+<pre><code class="language-c">static void on_rt(int sig, siginfo_t *info, void *ctx) {
+    (void)sig; (void)ctx;
+    int n = info-&gt;si_value.sival_int;
+    /* 按序号 n 做幂等，而不是按「收到几个」计数 */
+}
+
+struct sigaction sa = {0};
+sa.sa_sigaction = on_rt;
+sa.sa_flags = SA_SIGINFO;
+sigemptyset(&amp;sa.sa_mask);
+sigaction(SIGRTMIN, &amp;sa, NULL);
+
+union sigval v = { .sival_int = 2 };
+if (sigqueue(pid, SIGRTMIN, v) != 0) {
+    /* EAGAIN：队列满了；不能假装发送成功 */
+}
+</code></pre>
+<p><a href="https://man7.org/linux/man-pages/man3/sigqueue.3.html">sigqueue(3)</a> 说明 <code>si_value</code> 会随信号送到，<code>si_code</code> 为 <code>SI_QUEUE</code>；POSIX 要求这种信号在 <code>SA_SIGINFO</code> 下按 FIFO 排队。</p>
+<h3>7.3 RLIMIT_SIGPENDING 与 EAGAIN</h3>
+<p>排队不是无限。signal(7) 写：Linux 2.6.8 之后，排队信号的上限由 <code>RLIMIT_SIGPENDING</code> 控制，是「a per-user limit for queued signals」；<a href="https://man7.org/linux/man-pages/man3/sigqueue.3.html">sigqueue(3)</a> 的 <code>EAGAIN</code> 说明是「The limit of signals which may be queued has been reached.」发送方必须检查返回值。实时信号解决的是「同一信号能排多个」，不是「信号不会丢」：队列满了，<code>sigqueue</code> 返回 -1，信号根本没发出去。</p>
+<h3>7.4 用两个编号比用实时信号更省事</h3>
+<p>如果需求只是「优雅 + 强退」两个动作，不需要 10 个序号，那么用两个不同的标准信号编号（例如 SIGTERM 优雅、SIGQUIT 强退）就够了：各自有独立的 pending 位，互不合并，E 组已经验证。它比实时信号少两处复杂度：不用处理 <code>RLIMIT_SIGPENDING</code>，也不用写 <code>SA_SIGINFO</code> 的解包代码。代价是顺序未指定，以及 SIGQUIT 默认会 core dump——handler 必须先装上。</p>
+<hr />
+<h2>把信号变成 fd：signalfd 与 self-pipe</h2>
+<h3>8.1 signalfd 的标准用法</h3>
+<pre><code class="language-c">sigset_t mask;
+sigemptyset(&amp;mask);
+sigaddset(&amp;mask, SIGTERM);
+sigaddset(&amp;mask, SIGQUIT);
+sigprocmask(SIG_BLOCK, &amp;mask, NULL);        /* 先屏蔽，再建 fd */
+
+int sfd = signalfd(-1, &amp;mask, SFD_NONBLOCK | SFD_CLOEXEC);
+struct signalfd_siginfo si;
+for (;;) {
+    ssize_t n = read(sfd, &amp;si, sizeof si);
+    if (n == sizeof si) {
+        if (si.ssi_signo == SIGTERM) on_term(si.ssi_signo);
+        else on_quit(si.ssi_signo);
+    }
+    /* 其余时间做正常工作，用 poll/epoll 同时监听 sfd 与业务 fd */
+}
+</code></pre>
+<p>signalfd(2) 把「收信号」变成「读 fd」：可以和 socket、timerfd 一起放进 <code>epoll</code>，不用在 handler 里碰任何业务状态。</p>
+<h3>8.2 fd 也不能帮你数</h3>
+<p>8.1 的循环里，如果阻塞期间来了 10 个 SIGTERM，<code>read(sfd, ...)</code> 只会返回一个 <code>signalfd_siginfo</code>。signalfd 消费的是 pending 位，不是计数器；这一点和 handler 完全一样。它带来的好处是线程安全与可集成进事件循环，不是「信号计数变准了」。</p>
+<h3>8.3 self-pipe：最小的事件循环唤醒</h3>
+<pre><code class="language-python">import os, signal, select
+
+r, w = os.pipe()
+os.set_blocking(r, False)
+signal.set_wakeup_fd(w, warn_on_full_buffer=False)
+
+def on_term(signum, frame):
+    pass                      # 真正的清理在主循环，不在 handler 里
+
+signal.signal(signal.SIGTERM, on_term)
+
+while True:
+    ready, _, _ = select.select([r], [], [], 1.0)
+    if ready:
+        os.read(r, 1)
+        break                 # 跳出循环，执行清理
+</code></pre>
+<p><code>signal.set_wakeup_fd</code> 让 C 层 handler 往 fd 里写一个字节，Python 侧用 <code>select</code> 等它。它解决的是 4.6 的 <code>SA_RESTART</code> 问题：主循环能立刻醒来。它同样不解决合并问题。</p>
+<h3>8.4 事件循环里怎么处理第二发</h3>
+<p>把所有线程的 SIGTERM 屏蔽，只在主循环里用 signalfd 读；第一次读到 SIGTERM 后开始清理，清理期间继续 <code>poll</code> 同一个 sfd：读到第二个 SIGTERM（且还在时间窗内）就 <code>_exit(2)</code>。这个结构把「第二发」的判定从 handler 里搬到了主循环，避开 4.2 的 handler 屏蔽窗口——前提是清理代码不重新屏蔽信号。如果清理必须屏蔽，那就回到 5.2 的坑里；这种情况下 7.4 的两个编号或 supervisor 才是兜底。</p>
+<hr />
+<h2>兜底交给 supervisor</h2>
+<h3>9.1 systemd 的 TimeoutStopSec</h3>
+<p><a href="https://man7.org/linux/man-pages/man5/systemd.service.5.html">systemd.service(5)</a> 对 <code>TimeoutStopSec=</code> 的说明：</p>
+<blockquote>
+<p>Second, it configures the time to wait for the service itself to stop. If it does not terminate in the specified time, it will be forcibly terminated by SIGKILL (see KillMode= in systemd.kill(5)).</p>
+</blockquote>
+<p>这里用的是 <code>SIGKILL</code>，不是再发一次 <code>SIGTERM</code>。同一段还说明：没有配置 <code>ExecStop=</code> 时，服务立即收到 SIGTERM。systemd 不依赖应用数信号，它按时间兜底。</p>
+<h3>9.2 一份 unit 片段</h3>
+<pre><code class="language-ini">[Service]
+ExecStart=/usr/local/bin/worker
+# 停止时先发 SIGTERM；超过 30 秒仍未退出则 SIGKILL
+TimeoutStopSec=30s
+</code></pre>
+<p><code>TimeoutStopSec</code> 不写时取 <code>DefaultTimeoutStopSec</code>。应用侧的时间预算要小于它：比如清理预算 10 秒，第二发在 10 秒内直接 <code>_exit</code>，10 秒后无论有没有第二发都退；systemd 的 30 秒是最后一道。</p>
+<h3>9.3 SIGKILL 不可捕获</h3>
+<p>signal(7)：「The signals SIGKILL and SIGSTOP cannot be caught, blocked, or ignored.」<a href="https://man7.org/linux/man-pages/man2/sigprocmask.2.html">sigprocmask(2)</a> 也写「It is not possible to block SIGKILL or SIGSTOP. Attempts to do so are silently ignored.」所以应用不能指望「屏蔽了 SIGKILL 就能慢慢清理」；能做的只有把清理控制在预算内。反过来说，这也是唯一不依赖应用配合的强退路径：即使应用把 SIGTERM 屏蔽到天荒地老，supervisor 的时间一到，进程照样结束。</p>
+<h3>9.4 三层时间预算怎么排</h3>
+<p>推演：第一层，handler 只置位（微秒级）；第二层，应用内时间窗（如 10 秒）内收到第二发就立即退，超窗也退；第三层，supervisor 的 <code>TimeoutStopSec</code>（如 30 秒）到点 SIGKILL。三层的关系是 <code>handler 时间 &lt;&lt; 应用窗口 &lt; TimeoutStopSec</code>，每层都留余量。任何一层都不依赖「信号会来两次」这个假设。</p>
+<hr />
+<h2>验收：怎么确认自己的实现没踩坑</h2>
+<h3>10.1 检查清单</h3>
+<ul>
+<li>清理路径上是否调用 <code>sigprocmask</code>/<code>pthread_sigmask</code> 屏蔽了停机信号？屏蔽了多久？</li>
+<li>handler 里有没有耗时操作？有没有调用非异步信号安全的函数？</li>
+<li>多线程下是否所有线程都屏蔽了停机信号？有没有专门的处理线程或 signalfd？</li>
+<li>安装 handler 时是否带了 <code>SA_RESTART</code>？事件循环靠什么醒来？</li>
+<li>「强退」是否复用了「优雅」的同一个信号编号？</li>
+<li>有没有靠 <code>kill</code> 的返回值判断「对方收到了几次」？（<code>kill</code> 成功只表示信号已生成，不表示被处理）</li>
+<li>supervisor 的 <code>TimeoutStopSec</code> 是否大于应用自己的清理预算？</li>
+<li>是否检查了 <code>sigqueue</code> 的 <code>EAGAIN</code>？</li>
+</ul>
+<h3>10.2 一个可复现的自测</h3>
+<pre><code class="language-bash"># 编译并跑五组对照（探针源码见第 2 节）
+$ gcc -O1 -Wall -o sigprobe sigprobe.c
+$ ./sigprobe block_std        # delivered=1
+$ ./sigprobe block_rt         # delivered=10
+$ ./sigprobe handler_std      # delivered=2
+$ ./sigprobe handler_nodefer  # delivered=11
+$ ./sigprobe block_two        # delivered=2
+</code></pre>
+<p>要测自己的服务，可以在它运行期间用 <code>kill -TERM &lt;pid&gt;</code> 连发两次，同时观察 <code>/proc/&lt;pid&gt;/status</code> 的 <code>ShdPnd</code> 是否只剩一位；或者用 <code>strace -e trace=rt_sigprocmask,rt_sigaction</code> 看它什么时候屏蔽、什么时候解除。注意 <code>strace</code> 会改变时序，结论以「是否合并」为准，不要拿它量微秒级窗口。</p>
+<h3>10.3 什么时候可以直接用信号</h3>
+<p>推演：如果信号只用来「通知有事发生」，不承载次数与顺序（例如 SIGHUP 重载配置、SIGCHLD 回收子进程、SIGWINCH 重绘），标准信号完全够用，合并甚至是好事——重载两次不如重载一次。只有当「次数」本身是语义的一部分（第一发/第二发、每个任务一个信号）时，才需要排队或换编号。把「第二发强退」当成次数语义，是这类设计最常见的起点。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="linux-inode-mechanism-deep-dive.html">
+            <div class="related-post-card-title">Linux inode 机制深入理解：从数据结构到实战排查</div>
+            <div class="related-post-card-tags"><span>Linux</span><span>文件系统</span><span>系统编程</span></div>
+          </a>
+          <a class="related-post-card" href="python-fork-cow-private-dirty.html">
+            <div class="related-post-card-title">Python 的读不是读：fork 之后只遍历一遍，88MB 进程多出 37MB 私有页</div>
+            <div class="related-post-card-tags"><span>Python</span><span>fork</span><span>Linux</span></div>
+          </a>
+          <a class="related-post-card" href="pipe-buffer-two-process-deadlock.html">
+            <div class="related-post-card-title">先 wait 后读：64 KiB 之后父子互等</div>
+            <div class="related-post-card-tags"><span>Linux</span><span>pipe</span><span>subprocess</span></div>
+          </a>
+          <a class="related-post-card" href="arg-max-two-walls.html">
+            <div class="related-post-card-title">2MB 的参数上限是幌子：先撞上的墙在 128KB，还是内核随手定的</div>
+            <div class="related-post-card-tags"><span>Linux</span><span>execve</span><span>内核</span></div>
+          </a>
+          <a class="related-post-card" href="a-lock-file-outlives-its-process.html">
+            <div class="related-post-card-title">锁文件不跟着进程走：进程崩溃后留下的那把锁，没人会来解开</div>
+            <div class="related-post-card-tags"><span>Unix</span><span>并发</span><span>文件锁</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/standard-signals-do-not-queue.html">https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="values-zh-night-qualifier-precedence.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2026-12-26</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">14 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">5666 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">10 节 · 38 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">12 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Linux" class="post-info-link"># Linux</a>
+          <a href="../../blog/index.html?tag=%E4%BF%A1%E5%8F%B7" class="post-info-link"># 信号</a>
+          <a href="../../blog/index.html?tag=%E5%B9%B6%E5%8F%91" class="post-info-link"># 并发</a>
+          <a href="../../blog/index.html?tag=%E7%B3%BB%E7%BB%9F%E7%BC%96%E7%A8%8B" class="post-info-link"># 系统编程</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

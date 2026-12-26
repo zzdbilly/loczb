@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</title>
+      <link>https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</guid>
+      <description>内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。</description>
+      <category>系统编程</category>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh</title>
       <link>https://709527.xyz/blog/posts/values-zh-night-qualifier-precedence.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/values-zh-night-qualifier-precedence.html</guid>
@@ -157,14 +165,6 @@
       <description>跨栈代码塌的往往不是语法，而是两边对进程存活时间的相反假设：一份对照表，和三个最先塌的东西。</description>
       <category>Android</category>
       <pubDate>Tue, 24 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>锁文件不跟着进程走：进程崩溃后留下的那把锁，没人会来解开</title>
-      <link>https://709527.xyz/blog/posts/a-lock-file-outlives-its-process.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/a-lock-file-outlives-its-process.html</guid>
-      <description>锁的所有权决定它能不能自愈：挂在文件系统上的锁没有持有者，进程死了文件还留着；挂在 fd 或进程上的锁由内核代持，异常退出会被回收。</description>
-      <category>系统编程</category>
-      <pubDate>Mon, 23 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>
