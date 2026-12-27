@@ -2,7 +2,7 @@
   "posts": [
     {
       "slug": "bcrypt-72-byte-truncation",
-      "title": "密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节，Python 的 bcrypt 5.0 起才报错；中文密码 24 字就触顶，升级当天老用户集体登录失败",
+      "title": "密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节",
       "date": "2026-12-27",
       "dateTime": "2026-12-27 15:52:00",
       "category": "安全",
