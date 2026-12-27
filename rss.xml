@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节，Python 的 bcrypt 5.0 起才报错；中文密码 24 字就触顶，升级当天老用户集体登录失败</title>
+      <link>https://709527.xyz/blog/posts/bcrypt-72-byte-truncation.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/bcrypt-72-byte-truncation.html</guid>
+      <description>bcrypt 的输入上限是 72 字节，超出部分被静默丢弃；Python 的 bcrypt 包 5.0.0 起改成抛 ValueError，老用户登录与新用户注册同时变成 500。按注册、升级、修复三天，把机制、边界和迁移讲清。</description>
+      <category>安全</category>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</title>
       <link>https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</guid>
@@ -157,14 +165,6 @@
       <description>全量重建是发布正确性的定义，不是性能开销：149 篇 1.78 秒，增量化省的是零头，赔的是基线。</description>
       <category>前端</category>
       <pubDate>Wed, 25 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>移动端写的是「随时会死」，服务端写的是「不会死」</title>
-      <link>https://709527.xyz/blog/posts/process-lifetime-assumptions-across-stacks.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/process-lifetime-assumptions-across-stacks.html</guid>
-      <description>跨栈代码塌的往往不是语法，而是两边对进程存活时间的相反假设：一份对照表，和三个最先塌的东西。</description>
-      <category>Android</category>
-      <pubDate>Tue, 24 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

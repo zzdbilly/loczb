@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "bcrypt-72-byte-truncation",
+      "title": "密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节，Python 的 bcrypt 5.0 起才报错；中文密码 24 字就触顶，升级当天老用户集体登录失败",
+      "date": "2026-12-27",
+      "dateTime": "2026-12-27 15:52:00",
+      "category": "安全",
+      "tags": [
+        "bcrypt",
+        "密码哈希",
+        "Python",
+        "认证"
+      ],
+      "readTime": 13,
+      "url": "blog/posts/bcrypt-72-byte-truncation.html"
+    },
+    {
       "slug": "standard-signals-do-not-queue",
       "title": "标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次",
       "date": "2026-12-26",
@@ -2591,11 +2606,11 @@
     }
   ],
   "categories": [
+    "安全",
     "系统编程",
     "Android",
     "开发",
     "Kotlin",
-    "安全",
     "DevOps",
     "思考",
     "数据库",
@@ -2603,9 +2618,9 @@
     "前端"
   ],
   "stats": {
-    "totalPosts": 168,
-    "totalTags": 414,
-    "latestDate": "2026-12-26",
+    "totalPosts": 169,
+    "totalTags": 417,
+    "latestDate": "2026-12-27",
     "oldestDate": "2026-02-15"
   }
 }
