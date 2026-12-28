@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "edge-to-edge-enforced-insets",
+      "title": "targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡",
+      "date": "2026-12-28",
+      "dateTime": "2026-12-28 16:54:00",
+      "category": "Android",
+      "tags": [
+        "Android",
+        "edge-to-edge",
+        "WindowInsets",
+        "targetSdk"
+      ],
+      "readTime": 14,
+      "url": "blog/posts/edge-to-edge-enforced-insets.html"
+    },
+    {
       "slug": "bcrypt-72-byte-truncation",
       "title": "密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节",
       "date": "2026-12-27",
@@ -2606,9 +2621,9 @@
     }
   ],
   "categories": [
+    "Android",
     "安全",
     "系统编程",
-    "Android",
     "开发",
     "Kotlin",
     "DevOps",
@@ -2618,9 +2633,9 @@
     "前端"
   ],
   "stats": {
-    "totalPosts": 169,
-    "totalTags": 417,
-    "latestDate": "2026-12-27",
+    "totalPosts": 170,
+    "totalTags": 420,
+    "latestDate": "2026-12-28",
     "oldestDate": "2026-02-15"
   }
 }

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡 | 张小猛 - loczb</title>
+    <meta name="description" content="targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡 | 张小猛 - loczb">
+    <meta property="og:description" content="targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡 | 张小猛 - loczb">
+    <meta name="twitter:description" content="targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡",
+      "description": "targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-28T16:54:00+08:00",
+      "dateModified": "2026-12-28T16:54:00+08:00",
+      "url": "https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html"
+      },
+      "keywords": "Android, edge-to-edge, WindowInsets, targetSdk",
+      "articleSection": "Android",
+      "timeRequired": "PT14M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2026-12-28 16:54:00</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">14 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Android</span>
+          <span class="tag">edge-to-edge</span>
+          <span class="tag">WindowInsets</span>
+          <span class="tag">targetSdk</span>
+        </div>
+
+        
+
+        <h2>把标题拆成五个可检验的说法</h2>
+<p>标题那句话读起来像一句结论，其实里面压着五个各自独立、可以单独判真伪的判断：</p>
+<ol>
+<li>有一批 app 被系统强制 edge-to-edge，另一批没有。</li>
+<li>被强制之后，状态栏、导航条、刘海都不再给内容让位。</li>
+<li>以前用来给系统栏上色的那批 API 失效了。</li>
+<li>还能用某个开关退出去。</li>
+<li>要修好遮挡，得处理 insets——而且不止状态栏那一条。</li>
+</ol>
+<p>这五条每一条都能在 Android 官方文档里找到逐字对应的段落，也都能找到反例。本文按顺序逐条判：先给判定，再贴原文，最后给能抄的代码。</p>
+<p>先说清证据的边界：本机没有 Android 构建环境，也没有模拟器，下面所有代码块都是按官方文档片段改写的<strong>示例</strong>，没有编译、没有在设备上跑过；对「页面会变成什么样」的描述是依据官方文档的文字与配图说明作出的<strong>推演</strong>，不是实测截图。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">编号</th>
+<th style="text-align: left;">说法</th>
+<th style="text-align: left;">判定</th>
+<th style="text-align: left;">依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">①</td>
+<td style="text-align: left;">有一批 app 被强制 edge-to-edge</td>
+<td style="text-align: left;">真，但要补两个限定条件</td>
+<td style="text-align: left;">behavior-changes-15「Window inset changes」</td>
+</tr>
+<tr>
+<td style="text-align: left;">②</td>
+<td style="text-align: left;">状态栏 / 导航条 / 刘海不再让位</td>
+<td style="text-align: left;">真，四个栏位各有各的默认值</td>
+<td style="text-align: left;">同上，逐条栏位列表</td>
+</tr>
+<tr>
+<td style="text-align: left;">③</td>
+<td style="text-align: left;">系统栏颜色 API 全废</td>
+<td style="text-align: left;">不准确，三类 API 要分开看</td>
+<td style="text-align: left;">同上，「Deprecated APIs」清单</td>
+</tr>
+<tr>
+<td style="text-align: left;">④</td>
+<td style="text-align: left;">还能退出去</td>
+<td style="text-align: left;">Android 15 能，Android 16 不能；跨版本组合另有例外</td>
+<td style="text-align: left;">behavior-changes-16「Edge to edge opt-out going away」</td>
+</tr>
+<tr>
+<td style="text-align: left;">⑤</td>
+<td style="text-align: left;">处理 insets 就是护住状态栏</td>
+<td style="text-align: left;">不够，至少四类 insets</td>
+<td style="text-align: left;">Edge to Edge Views / Compose insets 指南</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>说法一：被强制的是谁</h2>
+<h3>判定：真，但「targetSdk 35 的 app」这个说法少了两个限定条件</h3>
+<p><code>Behavior changes: Apps targeting Android 15 or higher</code> 这一页开篇就把适用范围写死了：</p>
+<blockquote>
+<p>The following behavior changes apply exclusively to apps that are targeting Android 15 or higher.</p>
+</blockquote>
+<p>「exclusively」这个词把 targetSdk 34 的 app 排除在外。而 <code>Display content edge-to-edge in views</code> 那一页补上了设备维度：</p>
+<blockquote>
+<p>Once you target SDK 35 or higher on a device running Android 15 or higher, your app is displayed edge-to-edge.</p>
+</blockquote>
+<p>两句话合起来才是完整条件：<strong>targetSdk ≥ 35</strong> 且 <strong>设备运行 Android 15 或更高</strong>。缺任何一个，强制就不成立。</p>
+<h3>两个维度拼成一张表</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">targetSdk</th>
+<th style="text-align: left;">设备 Android 14</th>
+<th style="text-align: left;">设备 Android 15</th>
+<th style="text-align: left;">设备 Android 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">34</td>
+<td style="text-align: left;">不强制</td>
+<td style="text-align: left;">不强制</td>
+<td style="text-align: left;">不强制（仍按 targetSdk 34 的旧行为）</td>
+</tr>
+<tr>
+<td style="text-align: left;">35</td>
+<td style="text-align: left;">不强制</td>
+<td style="text-align: left;">强制</td>
+<td style="text-align: left;">强制</td>
+</tr>
+<tr>
+<td style="text-align: left;">36</td>
+<td style="text-align: left;">不强制</td>
+<td style="text-align: left;">强制（退出口仍有效，见说法四）</td>
+<td style="text-align: left;">强制且无退出口</td>
+</tr>
+</tbody>
+</table>
+<p>表里最容易被忽略的是左下角那格：<strong>targetSdk 35 的 app 装在 Android 14 设备上，系统不会替它开 edge-to-edge</strong>。原因是这套默认值写在 Android 15 的窗口管理里，旧系统没有这段逻辑；想让旧系统也铺满，得自己调 <code>WindowCompat.enableEdgeToEdge(window)</code>，这也是官方那句「To enable edge-to-edge on previous Android versions, manually call <code>enableEdgeToEdge</code> in <code>onCreate</code> of your <code>Activity</code>」的由来。</p>
+<h3>升级 targetSdk 才是触发点</h3>
+<p>强制跟的是 <code>targetSdkVersion</code>，不是 <code>compileSdk</code>，也不是 <code>minSdk</code>。把 <code>targetSdk</code> 从 34 提到 35 的那一刻，Android 15 设备上的默认布局就换了。</p>
+<pre><code class="language-kotlin">// app/build.gradle.kts
+android {
+    defaultConfig {
+        minSdk = 24
+        // 触发点在这一行：34 -&gt; 35
+        targetSdk = 35
+    }
+}
+</code></pre>
+<p>一个常见误判是把 <code>compileSdk = 35</code> 当成触发条件。它只决定你能引用哪些 API，不改运行时行为；behavior-changes 那一页说的是「targeting Android 15 or higher」，措辞只指 targetSdk。</p>
+<h3>「强制」改的是默认值，不是新增能力</h3>
+<p>在 Android 14 及以下，窗口的内容区默认避开系统栏：内容从状态栏下沿开始、到导航栏上沿结束，所以 <code>fitsSystemWindows</code> 这类属性显得像「加分项」。到 Android 15，默认值反了过来：窗口跨满整个显示屏，系统栏画在内容上面。<code>Window inset changes</code> 一节的原话是：</p>
+<blockquote>
+<p>There are two changes related to window insets in Android 15: edge-to-edge is enforced by default, and there are also configuration changes, such as the default configuration of system bars.</p>
+</blockquote>
+<p>「enforced by default」——不是新增了一个开关，是把默认值改成了铺满。原来靠默认值活着的那批布局，一夜之间全部暴露在系统栏下面。</p>
+<hr />
+<h2>说法二：哪些栏不再让位</h2>
+<h3>判定：真，而且四个栏位是分开改的</h3>
+<p><code>Window inset changes</code> 下的「Edge-to-edge enforcement」小节，把受影响的 UI 区域列成四组。逐条抄原文。</p>
+<h3>状态栏：透明，顶部 offset 取消</h3>
+<blockquote>
+<ul>
+<li><strong>Status bar</strong></li>
+<li>Transparent by default.</li>
+<li>The top offset is disabled so content draws behind the status bar unless insets are applied.</li>
+<li><code>setStatusBarColor</code> and <code>R.attr#statusBarColor</code> are deprecated and have no effect on Android 15.</li>
+<li><code>setStatusBarContrastEnforced</code> and <code>R.attr#statusBarContrastEnforced</code> are deprecated but still have an effect on Android 15.</li>
+</ul>
+</blockquote>
+<p>四条里最要紧的是第二条：「the top offset is disabled」。以前窗口的顶边被推到状态栏下沿，现在顶边就是屏幕顶边；「unless insets are applied」——不主动处理 insets，内容就画在栏底下。</p>
+<h3>手势导航条：透明，底部 offset 取消</h3>
+<blockquote>
+<ul>
+<li><strong>Gesture handle navigation bar</strong></li>
+<li>Transparent by default.</li>
+<li>Bottom offset is disabled so content draws behind the system navigation bar unless insets are applied.</li>
+<li><code>setNavigationBarColor</code> and <code>R.attr#navigationBarColor</code> are deprecated and don't affect gesture navigation.</li>
+<li><code>setNavigationBarContrastEnforced</code> and <code>R.attr#navigationBarContrastEnforced</code> continue to have no effect on gesture navigation.</li>
+</ul>
+</blockquote>
+<h3>3 键导航：80% 不透明，底部 offset 取消</h3>
+<blockquote>
+<ul>
+<li><strong>3-button navigation</strong></li>
+<li>Opacity set to 80% by default, with color possibly matching the window background.</li>
+<li>Bottom offset disabled so content draws behind the system navigation bar unless insets are applied.</li>
+<li><code>setNavigationBarColor</code> and <code>R.attr#navigationBarColor</code> are set to match the window background by default. The window background must be a color drawable for this default to apply. This API is deprecated but continues to affect 3-button navigation.</li>
+<li><code>setNavigationBarContrastEnforced</code> and <code>R.attr#navigationBarContrastEnforced</code> is true by default, which adds an 80% opaque background across 3-button navigation.</li>
+</ul>
+</blockquote>
+<p>3 键导航是四个栏位里唯一还有「底」的：80% 不透明度 + 对比度强制默认 true。这意味着同一个 app，用户用手势导航时底部是一块透明区域，切成 3 键导航时底部是一条半透明的条——两种模式下底部要留的高度不一样，这是后面「坑四」的来源。</p>
+<h3>display cutout：非浮动窗口一律按 ALWAYS 解释</h3>
+<blockquote>
+<ul>
+<li><strong>Display cutout</strong></li>
+<li><code>layoutInDisplayCutoutMode</code> of non-floating windows must be <code>LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS</code>. <code>SHORT_EDGES</code>, <code>NEVER</code>, and <code>DEFAULT</code> are interpreted as <code>ALWAYS</code> so that users don't see a black bar caused by the display cutout and appear edge-to-edge.</li>
+</ul>
+</blockquote>
+<p>这一条的影响面比前三条窄但更硬：以前在主题里写 <code>shortEdges</code> 想把内容限制在刘海外的 app，在 Android 15 上会被当成 <code>ALWAYS</code>，刘海那块区域不再有黑边兜着，内容直接铺进去。官方在同一节里还提了两个连带场景：用 <code>SHORT_EDGES</code> / <code>NEVER</code> / <code>DEFAULT</code> 的非浮动窗口可能启动崩溃（点名 splashscreen，可升级 core-splashscreen 到 1.2.0-alpha01 或更高，或把 <code>window.attributes.layoutInDisplayCutoutMode</code> 设成 <code>always</code>）；以及「lower-traffic screens」——引导页、登录页、设置页这类不常访问的页面，最容易漏查。</p>
+<h3>四栏并排：谁透明、谁有底</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">栏位</th>
+<th style="text-align: left;">默认外观</th>
+<th style="text-align: left;">内容区 offset</th>
+<th style="text-align: left;">颜色 API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">状态栏</td>
+<td style="text-align: left;">透明</td>
+<td style="text-align: left;">顶部 offset 取消</td>
+<td style="text-align: left;"><code>setStatusBarColor</code> 无效；对比度强制仍有效</td>
+</tr>
+<tr>
+<td style="text-align: left;">手势导航条</td>
+<td style="text-align: left;">透明</td>
+<td style="text-align: left;">底部 offset 取消</td>
+<td style="text-align: left;"><code>setNavigationBarColor</code> 无效；对比度强制本来就无效</td>
+</tr>
+<tr>
+<td style="text-align: left;">3 键导航条</td>
+<td style="text-align: left;">80% 不透明</td>
+<td style="text-align: left;">底部 offset 取消</td>
+<td style="text-align: left;"><code>setNavigationBarColor</code> 仍有效（按 80% alpha）</td>
+</tr>
+<tr>
+<td style="text-align: left;">display cutout</td>
+<td style="text-align: left;">内容可画入</td>
+<td style="text-align: left;">不适用</td>
+<td style="text-align: left;"><code>layoutInDisplayCutoutMode</code> 被按 <code>ALWAYS</code> 解释</td>
+</tr>
+</tbody>
+</table>
+<h3>「offset 取消」取消的到底是什么</h3>
+<p>把这一条翻译成布局语言：以前 <code>decorView</code> 的内容区是一个「被系统栏夹住」的矩形，高度等于屏幕高减去状态栏和导航栏；现在这个矩形等于整个窗口。系统栏从「占据布局空间」变成了「浮在内容上方的图层」。</p>
+<p>所以「遮挡」不是一个新 bug，是坐标系变了：原来所有按「内容区顶边 = 状态栏下沿」写死的布局，现在顶边等于屏幕顶边，多出来的那段正好是状态栏的高度。修法也只有一条路——把这段高度从 insets 里读回来，自己加到 padding 或 margin 上。</p>
+<hr />
+<h2>说法三：系统栏颜色 API 全废</h2>
+<h3>判定：不准确，三类 API 要分开看</h3>
+<p>「Android 15 把系统栏颜色 API 全废了」是流传很广的一句话。官方原文里其实有四种不同的状态：无效果、只对某种导航模式无效、仍然有效、deprecated 但未 disabled。把它们并排放：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">API</th>
+<th style="text-align: left;">Android 15 上的实际效果</th>
+<th style="text-align: left;">文档措辞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Window#setStatusBarColor</code> / <code>R.attr#statusBarColor</code></td>
+<td style="text-align: left;">无效</td>
+<td style="text-align: left;">deprecated and have no effect on Android 15</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Window#setNavigationBarColor</code> / <code>R.attr#navigationBarColor</code></td>
+<td style="text-align: left;">手势导航无效；3 键导航仍有效（按 80% alpha）</td>
+<td style="text-align: left;">deprecated ... don't affect gesture navigation / continues to affect 3-button navigation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Window#setNavigationBarContrastEnforced</code> / <code>R.attr#navigationBarContrastEnforced</code></td>
+<td style="text-align: left;">手势导航本来就无效；3 键导航默认 true</td>
+<td style="text-align: left;">continue to have no effect on gesture navigation / is true by default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Window#setStatusBarContrastEnforced</code> / <code>R.attr#enforceStatusBarContrast</code></td>
+<td style="text-align: left;">仍有效</td>
+<td style="text-align: left;">deprecated but still have an effect on Android 15</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Window#isStatusBarContrastEnforced</code></td>
+<td style="text-align: left;">仍在，读得到值</td>
+<td style="text-align: left;">列在 deprecated but not disabled 清单</td>
+</tr>
+</tbody>
+</table>
+<p>一句话概括：<strong>状态栏的颜色 API 是真废了；导航栏的颜色 API 是半废——手势导航下废，3 键导航下还活着；对比度 API 只有手势导航那条一直无效，其余仍在生效。</strong></p>
+<h3>3 键导航为什么还认颜色</h3>
+<p>原文给了默认值的来源：「<code>setNavigationBarColor</code> and <code>R.attr#navigationBarColor</code> are set to match the window background by default. The window background must be a color drawable for this default to apply.」</p>
+<p>也就是说，3 键导航条那 80% 不透明的底，颜色取自窗口背景，但只认 <strong>color drawable</strong>。窗口背景如果是 <code>@drawable/xxx</code> 这种非纯色 drawable，这个「自动匹配」就不成立，底会退回到别的取值。想稳定控制 3 键导航条的颜色，仍然得走 <code>setNavigationBarColor</code>（或主题里的 <code>navigationBarColor</code>），并且接受它被乘上 80% alpha。</p>
+<h3>官方清单原文</h3>
+<p><code>Window inset changes</code> 节末尾有两份清单，第一份是「deprecated but not disabled」，逐字如下：</p>
+<blockquote>
+<p>The following APIs are deprecated but not disabled:</p>
+<ul>
+<li><code>R.attr#enforceStatusBarContrast</code></li>
+<li><code>R.attr#navigationBarColor</code> (for 3 button navigation, with 80% alpha)</li>
+<li><code>Window#isStatusBarContrastEnforced</code></li>
+<li><code>Window#setNavigationBarColor</code> (for 3 button navigation, with 80% alpha)</li>
+<li><code>Window#setStatusBarContrastEnforced</code></li>
+</ul>
+</blockquote>
+<p>第二份是「deprecated and disabled」，对应状态栏颜色那两条：<code>setStatusBarColor</code> 与 <code>R.attr#statusBarColor</code> 在「Status bar」小节里被明确写成「have no effect on Android 15」。</p>
+<h3>删掉 setStatusBarColor 之后要补什么</h3>
+<p>旧代码里常见的三行，在 Android 15 上只剩第一行还有副作用（会触发系统栏重新布局），后两行对状态栏已经无效：</p>
+<pre><code class="language-kotlin">// 旧写法：Android 15 上状态栏这两行不再生效
+window.statusBarColor = Color.TRANSPARENT
+window.statusBarColor = ContextCompat.getColor(this, R.color.brand_surface)
+window.navigationBarColor = Color.TRANSPARENT
+</code></pre>
+<p>删掉之后要补的是「背景自己画」：把想铺到状态栏下的颜色交给根布局或 AppBar 的背景，再让内容用 insets 让位。</p>
+<pre><code class="language-xml">&lt;!-- 根布局自己承担状态栏区域的底色，不依赖 window 的 statusBarColor --&gt;
+&lt;LinearLayout
+    android:id=&quot;@+id/root&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:orientation=&quot;vertical&quot;
+    android:background=&quot;@color/brand_surface&quot;&gt;
+&lt;!-- 内容 --&gt;
+&lt;/LinearLayout&gt;
+</code></pre>
+<hr />
+<h2>说法四：还能不能退出去</h2>
+<h3>Android 15 的退出口</h3>
+<p><code>Behavior changes: Apps targeting Android 16 or higher</code> 这一页在讲退出口消失时，顺带把 Android 15 的退出口写清楚了：</p>
+<blockquote>
+<p>Android 15 enforced edge-to-edge for apps targeting Android 15 (API level 35), but your app could opt-out by setting <code>R.attr#windowOptOutEdgeToEdgeEnforcement</code> to <code>true</code>.</p>
+</blockquote>
+<p>对应到主题里：</p>
+<pre><code class="language-xml">&lt;!-- res/values-v35/themes.xml --&gt;
+&lt;resources&gt;
+&lt;style name=&quot;Theme.App&quot; parent=&quot;Theme.Material3.DayNight.NoActionBar&quot;&gt;
+&lt;item name=&quot;android:windowOptOutEdgeToEdgeEnforcement&quot;&gt;true&lt;/item&gt;
+&lt;/style&gt;
+&lt;/resources&gt;
+</code></pre>
+<p>放在 <code>values-v35</code> 下，是为了让旧系统不解析这个属性（老平台的资源解析器遇到未知的 <code>android:</code> 属性可能报错）。</p>
+<h3>Android 16：deprecated 且 disabled</h3>
+<blockquote>
+<p>For apps targeting Android 16 (API level 36), <code>R.attr#windowOptOutEdgeToEdgeEnforcement</code> is deprecated and disabled, and your app can't opt-out of going edge-to-edge.</p>
+</blockquote>
+<p>注意措辞是「deprecated <strong>and</strong> disabled」，不是只标废：属性还在，但不再起作用。</p>
+<h3>那个反直觉的例外</h3>
+<p>同一个属性，效果取决于<strong>设备</strong>而不只是 app 的 targetSdk。官方紧接着列了两条：</p>
+<blockquote>
+<ul>
+<li>If your app targets Android 16 (API level 36) and is running on an Android 15 device, <code>R.attr#windowOptOutEdgeToEdgeEnforcement</code> continues to work.</li>
+<li>If your app targets Android 16 (API level 36) and is running on an Android 16 device, <code>R.attr#windowOptOutEdgeToEdgeEnforcement</code> is disabled.</li>
+</ul>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">targetSdk</th>
+<th style="text-align: left;">设备 Android 15</th>
+<th style="text-align: left;">设备 Android 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">35</td>
+<td style="text-align: left;">退出口有效</td>
+<td style="text-align: left;">退出口有效（属性对 targetSdk 35 未被 disabled）</td>
+</tr>
+<tr>
+<td style="text-align: left;">36</td>
+<td style="text-align: left;">退出口<strong>仍有效</strong></td>
+<td style="text-align: left;">退出口被 disabled</td>
+</tr>
+</tbody>
+</table>
+<p>第二行左侧那格是文档明写的，也是「我们升到 targetSdk 36 了，那个属性早没用了」这句话错的地方：同一个 APK，装在 Android 15 设备上还能退，装在 Android 16 设备上才不能退。判断一个开关是否生效，得把 targetSdk 和设备 API 两个维度一起看。</p>
+<h3>用退出口的正确姿势</h3>
+<p>Android 16 那一页给的建议是反着来的：测试时把 <code>windowOptOutEdgeToEdgeEnforcement</code> 的用法<strong>删干净</strong>，这样 app 在 Android 15 设备上也会走 edge-to-edge 路径：</p>
+<blockquote>
+<p>For testing in Android 16, ensure your app supports edge-to-edge and remove any use of <code>R.attr#windowOptOutEdgeToEdgeEnforcement</code> so that your app also supports edge-to-edge on an Android 15 device.</p>
+</blockquote>
+<p>换句话说，退出口是一个有时间上限的缓冲：targetSdk 35 阶段能用，targetSdk 36 阶段只在 Android 15 设备上还能用，再往后就没得退。把它当长期方案，等于把迁移工作攒到没有退路的那一天。</p>
+<hr />
+<h2>说法五：处理 insets 只需要「状态栏高度」</h2>
+<h3>判定：不够，官方把 insets 分成至少四类</h3>
+<p><code>Display content edge-to-edge in views</code> 页在「Handle overlaps using insets」一节列了三类，Compose 的 insets 指南又补上了输入法那一类：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">类型</th>
+<th style="text-align: left;">Views 写法</th>
+<th style="text-align: left;">Compose 写法</th>
+<th style="text-align: left;">用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">系统栏</td>
+<td style="text-align: left;"><code>WindowInsetsCompat.Type.systemBars()</code></td>
+<td style="text-align: left;"><code>WindowInsets.systemBars</code></td>
+<td style="text-align: left;">可点击控件、需要让位的固定栏</td>
+</tr>
+<tr>
+<td style="text-align: left;">刘海</td>
+<td style="text-align: left;"><code>WindowInsetsCompat.Type.displayCutout()</code></td>
+<td style="text-align: left;"><code>WindowInsets.displayCutout</code></td>
+<td style="text-align: left;">刘海/挖孔区域的 padding</td>
+</tr>
+<tr>
+<td style="text-align: left;">系统手势区</td>
+<td style="text-align: left;"><code>WindowInsetsCompat.Type.systemGestures()</code></td>
+<td style="text-align: left;"><code>WindowInsets.systemGestures</code></td>
+<td style="text-align: left;">底部弹层、轮播、游戏滑动区</td>
+</tr>
+<tr>
+<td style="text-align: left;">输入法</td>
+<td style="text-align: left;"><code>WindowInsetsCompat.Type.ime()</code></td>
+<td style="text-align: left;"><code>WindowInsets.ime</code></td>
+<td style="text-align: left;">输入框所在的底部区域</td>
+</tr>
+</tbody>
+</table>
+<p>原文对三类的定位是：system bars insets「best for views that are tappable and that must not be visually obscured by the system bars」；display cutout insets「for areas where there may be a screen cutout due to the shape of the device」；system gesture insets「for gesture-navigational areas used by the system that take priority over your app」。</p>
+<p>只取 <code>systemBars()</code> 的 top，是把四类塌缩成了一类：横屏时刘海跑到侧边（切不到）、键盘弹出时底部遮挡（切不到）、手势区冲突（切不到）。</p>
+<h3>Views 侧：先调 enableEdgeToEdge</h3>
+<pre><code class="language-kotlin">// 示例：按官方「Enable edge-to-edge display」片段改写
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    WindowCompat.enableEdgeToEdge(window)
+    setContentView(R.layout.activity_main)
+}
+</code></pre>
+<p>在 Android 15+ 设备上、targetSdk ≥ 35 时这一步是系统默认做的；显式调用主要是给旧版本补齐同样的行为，让同一套布局逻辑在所有版本上成立。文档描述的默认效果是：</p>
+<blockquote>
+<p>By default, <code>enableEdgeToEdge()</code> makes the system bars transparent, except on 3-button navigation mode where the navigation bar gets a translucent scrim. The colors of the system icons and the scrim are adjusted based on the system light or dark theme.</p>
+</blockquote>
+<h3>监听器：systemBars + margin</h3>
+<pre><code class="language-kotlin">// 示例：官方 system bar insets 片段
+ViewCompat.setOnApplyWindowInsetsListener(fab) { v, windowInsets -&gt;
+    val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+    v.updateLayoutParams&lt;MarginLayoutParams&gt; {
+        leftMargin = insets.left
+        bottomMargin = insets.bottom
+        rightMargin = insets.right
+    }
+    WindowInsetsCompat.CONSUMED
+}
+</code></pre>
+<h3>padding 还是 margin：updatePadding 与 updateLayoutParams</h3>
+<p>官方给这段示例的注释写得很直白：「Apply the insets as a margin to the view ... you can also update the view padding if that's more appropriate.」两者的区别是内容会不会被压缩：</p>
+<ul>
+<li>用 <strong>margin</strong>：控件整体往里挪，自身尺寸不变，适合 FAB、悬浮按钮这类不该被拉伸的元素。</li>
+<li>用 <strong>padding</strong>：控件背景仍铺到屏幕边缘，内容往里缩，适合列表、滚动容器、带背景的整页。</li>
+</ul>
+<h3>系统栏 + 刘海一起取</h3>
+<pre><code class="language-kotlin">// 示例：官方 display cutout insets 片段（RecyclerView）
+ViewCompat.setOnApplyWindowInsetsListener(binding.recyclerView) { v, insets -&gt;
+    val bars = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    )
+    v.updatePadding(
+        left = bars.left,
+        top = bars.top,
+        right = bars.right,
+        bottom = bars.bottom,
+    )
+    WindowInsetsCompat.CONSUMED
+}
+</code></pre>
+<p>原文要求「take the logical <em>or</em> of the system bars and the display cutout types」——用 <code>or</code> 合并两个类型再一次性取，取到的四个方向是两者的并集。</p>
+<h3>手势区：systemGestures</h3>
+<pre><code class="language-kotlin">// 示例：官方 system gesture insets 片段
+ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets -&gt;
+    val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemGestures())
+    v.updatePadding(insets.left, insets.top, insets.right, insets.bottom)
+    WindowInsetsCompat.CONSUMED
+}
+</code></pre>
+<p>文档点名的使用场景是底部弹层、游戏里的滑动、用 <code>ViewPager2</code> 做的轮播；并说明 Android 10 及以上的手势 insets 包含底部的手势条和左右两侧的返回手势区。</p>
+<h3>ime：键盘高度不是 systemBars</h3>
+<pre><code class="language-kotlin">// 示例：ime 与 systemBars 取较大值，避免键盘收起时底部留白
+ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets -&gt;
+    val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+    val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+    v.updatePadding(bottom = maxOf(ime.bottom, bars.bottom))
+    WindowInsetsCompat.CONSUMED
+}
+</code></pre>
+<p><code>systemBars()</code> 不包含输入法；键盘弹起时底部被遮住的是 ime 那一份。取 <code>maxOf</code> 而不是相加，是因为键盘可见时导航栏通常已经被键盘盖住，相加会在键盘上方多出一段空白。</p>
+<h3>CONSUMED 与 API 29 及以下的兄弟派发</h3>
+<p><code>WindowInsetsCompat.CONSUMED</code> 会阻止 insets 继续传给子 view，避免「外层加了 padding、内层又加一次」。但官方专门写了一节提醒它在旧版本上的副作用：</p>
+<blockquote>
+<p>However, on devices that run Android 10 (API level 29 and earlier), insets aren't dispatched to siblings after calling <code>WindowInsetsCompat.CONSUMED</code>, which can cause unintended visual overlap.</p>
+</blockquote>
+<p>也就是说，在 Android 10 及以下，父容器消费掉 insets 之后，同一层级的兄弟 view 收不到 insets，可能直接压到导航栏上。官方给的修法是消费之前先装一层兼容派发，要求 AndroidX Core / Core-ktx 1.16.0-alpha01 或更高：</p>
+<pre><code class="language-kotlin">// 示例：官方 installCompatInsetsDispatch 片段
+val rootView = findViewById&lt;View&gt;(R.id.main)
+// Call before consuming insets
+ViewGroupCompat.installCompatInsetsDispatch(rootView)
+</code></pre>
+<h3>RecyclerView：clipToPadding=false</h3>
+<pre><code class="language-xml">&lt;!-- 示例：官方 RecyclerView 片段 --&gt;
+&lt;androidx.recyclerview.widget.RecyclerView
+    android:id=&quot;@+id/recycler_view&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:clipToPadding=&quot;false&quot;
+    app:layoutManager=&quot;androidx.recyclerview.widget.LinearLayoutManager&quot; /&gt;
+</code></pre>
+<p><code>clipToPadding="false"</code> 的作用是让 padding 跟着列表项一起滚动：静止时首项在状态栏下、末项在导航栏上，滚动起来列表项能滑到系统栏下面去，而不是被 padding 那块区域裁掉。</p>
+<h3>Material 组件：谁自动，谁要 fitsSystemWindows</h3>
+<p><code>Display content edge-to-edge in views</code> 页的「Material components」一节：</p>
+<blockquote>
+<p>Many views-based Android Material Components (com.google.android.material) automatically handle insets, including <code>BottomAppBar</code>, <code>BottomNavigationView</code>, <code>NavigationRailView</code> and <code>NavigationView</code>. However, <code>AppBarLayout</code> doesn't automatically handle insets. Add <code>android:fitsSystemWindows="true"</code> to handle top insets.</p>
+</blockquote>
+<pre><code class="language-xml">&lt;!-- 示例：AppBarLayout 需要显式打开 fitsSystemWindows --&gt;
+&lt;com.google.android.material.appbar.AppBarLayout
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;wrap_content&quot;
+    android:fitsSystemWindows=&quot;true&quot;&gt;
+&lt;com.google.android.material.appbar.MaterialToolbar
+        android:id=&quot;@+id/toolbar&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;?attr/actionBarSize&quot; /&gt;
+&lt;/com.google.android.material.appbar.AppBarLayout&gt;
+</code></pre>
+<p>同一节还点了 <code>BottomSheet</code>、<code>SideSheet</code> 和自定义容器：这些要自己用 <code>ViewCompat.setOnApplyWindowInsetsListener</code> 加 padding；<code>RecyclerView</code> 除了监听器还要 <code>clipToPadding="false"</code>。</p>
+<h3>Compose 侧：Scaffold 的 contentWindowInsets</h3>
+<pre><code class="language-kotlin">// 示例：Scaffold 把 insets 换算成 innerPadding 交给内容
+Scaffold(
+    contentWindowInsets = WindowInsets.systemBars,
+) { innerPadding -&gt;
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = innerPadding,
+    ) {
+        items(items) { item -&gt; ListItemRow(item) }
+    }
+}
+</code></pre>
+<p><code>Scaffold</code> 的 <code>contentWindowInsets</code> 决定它把哪些 insets 折算进 <code>innerPadding</code>；不显式传时用它的默认值。内容拿到 <code>innerPadding</code> 后，滚动容器应当把它当 <code>contentPadding</code>，这样列表项能滚到栏下面。</p>
+<h3>Compose 侧：consumeWindowInsets 与 imePadding</h3>
+<p>外层已经按 <code>innerPadding</code> 让过位之后，内层再取一次同样的 insets 就会重复让位。<code>consumeWindowInsets</code> 的作用是把已经用掉的那份从后续的 insets 里扣掉：</p>
+<pre><code class="language-kotlin">// 示例：外层让位后声明「这部分已经消费」，内层不重复加
+Scaffold { innerPadding -&gt;
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding),
+    ) {
+        SearchField()
+        ResultList()
+    }
+}
+</code></pre>
+<pre><code class="language-kotlin">// 示例：windowInsetsPadding 与 imePadding 的两种写法
+Box(
+    modifier = Modifier
+        .fillMaxSize()
+        .windowInsetsPadding(WindowInsets.safeDrawing),
+) {
+    Content()
+}
+
+Column(
+    modifier = Modifier
+        .fillMaxSize()
+        .imePadding(),
+) {
+    MessageList(modifier = Modifier.weight(1f))
+    InputBar()
+}
+</code></pre>
+<p><code>WindowInsets.safeDrawing</code> 是 Compose 指南里定义的「安全」组合类型之一，另外两个是 <code>safeGestures</code>（防手势冲突）和 <code>safeContent</code>（两者并集）。原文对 <code>safeDrawing</code> 的描述是「protect content that shouldn't be drawn underneath any system UI」。</p>
+<h3>M3 自动，M2 手动</h3>
+<p><code>Window inset changes</code> 一节把 Compose 侧分成两档：</p>
+<blockquote>
+<p>If your app uses Material 3 Components (<code>androidx.compose.material3</code>) in compose, such as <code>TopAppBar</code>, <code>BottomAppBar</code>, and <code>NavigationBar</code>, these components are likely <em>not</em> impacted because they automatically handle insets.</p>
+<p>If your app is using Material 2 Components (<code>androidx.compose.material</code>) in Compose, these components don't automatically handle insets. However, you can get access to the insets and apply them manually. In androidx.compose.material 1.6.0 and later, use the <code>windowInsets</code> parameter to apply the insets manually for <code>BottomAppBar</code>, <code>TopAppBar</code>, <code>BottomNavigation</code>, and <code>NavigationRail</code>. Likewise, use the <code>contentWindowInsets</code> parameter for <code>Scaffold</code>.</p>
+</blockquote>
+<hr />
+<h2>常见坑</h2>
+<h3>坑一：双重 padding</h3>
+<p>外层用 <code>fitsSystemWindows</code> 或 <code>Scaffold</code> 的 <code>innerPadding</code> 让过一次，内层又调一次 <code>getInsets(systemBars())</code>，结果是两倍的状态栏高度。表现是标题栏下方多出一块空白，或者底部导航上方多出一条空白带。判断方法：把内层监听器临时改成直接返回 <code>WindowInsetsCompat.CONSUMED</code>，看空白是否消失。</p>
+<h3>坑二：只护状态栏，忘了 ime 与 cutout</h3>
+<p><code>getInsets(Type.systemBars()).top</code> 只解决顶部遮挡。底部有输入框的页面，键盘弹起时输入框被盖住；横屏时刘海在侧边，内容被切掉一角。这两处都得单独取 <code>ime()</code> 和 <code>displayCutout()</code>。</p>
+<h3>坑三：横屏时 cutout 在侧边</h3>
+<p><code>Display content edge-to-edge in views</code> 明确写了：「When the device screen is in landscape mode, the cutout may be on the vertical edge.」只处理 <code>top</code> 的代码在横屏下等于没处理。取 cutout 时要把 <code>left</code> / <code>right</code> 一起用上。</p>
+<h3>坑四：手势条与 3 键导航高度不同</h3>
+<p>手势导航下底部是透明区域，3 键导航下是 80% 不透明的条，两者的 inset 高度并不相同；而且同一台设备上用户随时可以切换导航方式。写死一个「48dp 底部留白」的代码，在另一种模式下要么留多了、要么还是被遮。正确做法是每次 insets 回调都重新取 <code>systemBars().bottom</code>。</p>
+<h3>坑五：状态栏图标深浅</h3>
+<p>状态栏变透明之后，图标颜色不再由系统按背景自动兜底。官方在「System bar icons」一节给的写法：</p>
+<pre><code class="language-kotlin">// 示例：浅色状态栏图标（深色背景时用）
+WindowCompat.getInsetsController(window, window.decorView)
+    .isAppearanceLightStatusBars = false
+</code></pre>
+<p>同一节还说明 <code>enableEdgeToEdge</code> 会让图标颜色跟着系统明暗主题走；<code>androidx.activity</code> 里接受 <code>SystemBarStyle</code> 的重载，就是用来在「浅色页面 + 深色图标」这类自定义场景下覆盖默认判断的。深色背景配深色图标，是 edge-to-edge 之后最常见的「看起来像图标消失了」的原因。</p>
+<h3>坑六：自定义背景保护</h3>
+<p>如果要在 3 键导航条或状态栏后面自己铺一层保护色，官方给的取高度方式是：3 键导航用 <code>WindowInsets.Type#tappableElement()</code>，状态栏用 <code>WindowInsets.Type#statusBars</code>。想要渐变保护，可以用 <code>androidx.core.view.insets.ProtectionLayout</code> 包住布局再 <code>setProtections(listOf(GradientProtection(...)))</code>，要求 androidx-core 1.16.0-beta01 或更高；文档还专门提醒「Don't create a translucent gesture navigation bar」。</p>
+<hr />
+<h2>逐条判完：五句话的结论</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">说法</th>
+<th style="text-align: left;">判定</th>
+<th style="text-align: left;">一句话依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">① 被强制的是谁</td>
+<td style="text-align: left;">真，要补条件</td>
+<td style="text-align: left;">targetSdk ≥ 35 且设备 Android 15+；targetSdk 34 不受影响，旧设备也不受影响</td>
+</tr>
+<tr>
+<td style="text-align: left;">② 哪些栏不再让位</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">状态栏/手势条透明、3 键条 80%、cutout 按 ALWAYS 解释，四者的 offset 全取消</td>
+</tr>
+<tr>
+<td style="text-align: left;">③ 系统栏颜色 API 全废</td>
+<td style="text-align: left;">不准确</td>
+<td style="text-align: left;"><code>setStatusBarColor</code> 无效；<code>setNavigationBarColor</code> 只对手势导航无效；对比度 API 仍有效</td>
+</tr>
+<tr>
+<td style="text-align: left;">④ 还能退出去</td>
+<td style="text-align: left;">有条件</td>
+<td style="text-align: left;">Android 15 可用 <code>windowOptOutEdgeToEdgeEnforcement</code>；Android 16 上对 targetSdk 36 deprecated and disabled；但同 app 跑在 Android 15 设备上仍有效</td>
+</tr>
+<tr>
+<td style="text-align: left;">⑤ 处理 insets 只要状态栏</td>
+<td style="text-align: left;">不够</td>
+<td style="text-align: left;">systemBars / displayCutout / systemGestures / ime 四类，各有各的取法</td>
+</tr>
+</tbody>
+</table>
+<p>把五行合起来，标题那句话的准确版本是：<strong>targetSdk 升到 35 的 app 在 Android 15 及以上设备上会被系统强制 edge-to-edge——状态栏、手势导航条、display cutout 都不再让位，3 键导航条还留着 80% 的底；状态栏颜色 API 失效、导航栏颜色 API 只对手势导航失效；Android 15 上还有退出口，Android 16 起对 targetSdk 36 关闭；要修好遮挡，得按类型取 systemBars、displayCutout、systemGestures、ime 四类 insets。</strong></p>
+<hr />
+<h2>没有设备时怎么自查</h2>
+<p>本机没有 Android 构建环境，下面这些是能静态做的检查，按顺序跑：</p>
+<pre><code class="language-bash"># 1. 找出所有给系统栏上色的调用（Android 15 上状态栏那两条已无效）
+grep -rn &quot;setStatusBarColor\|statusBarColor\|setNavigationBarColor\|navigationBarColor&quot; app/src/main --include=*.kt --include=*.java --include=*.xml
+
+# 2. 找出主题里的退出口与刘海模式
+grep -rn &quot;windowOptOutEdgeToEdgeEnforcement\|layoutInDisplayCutoutMode&quot; app/src/main/res
+
+# 3. 找出可能自动让位的容器，确认是不是需要手动补
+grep -rn &quot;fitsSystemWindows\|clipToPadding\|contentWindowInsets\|consumeWindowInsets\|imePadding&quot; app/src/main
+</code></pre>
+<p>检查完再对照三处原文，别照二手总结改代码：</p>
+<ul>
+<li><a href="https://developer.android.com/about/versions/15/behavior-changes-15">Behavior changes: Apps targeting Android 15 or higher</a>（「Window inset changes」节，栏位默认值、废弃 API 清单、cutout）</li>
+<li><a href="https://developer.android.com/about/versions/16/behavior-changes-16">Behavior changes: Apps targeting Android 16 or higher</a>（「Edge to edge opt-out going away」节）</li>
+<li><a href="https://developer.android.com/develop/ui/views/layout/edge-to-edge">Display content edge-to-edge in views</a>（enableEdgeToEdge、三类 insets、Material 组件、clipToPadding、ProtectionLayout）</li>
+<li><a href="https://developer.android.com/develop/ui/compose/layouts/insets">About window insets（Compose）</a>（WindowInsets 类型表、safeDrawing / safeGestures / safeContent）</li>
+</ul>
+<p>真机验证这一步本文没做，留给有设备的环境。要做的话，最小矩阵是：Android 15 与 Android 16 各一台，手势导航与 3 键导航各切一次，竖屏与横屏各一次，浅色与深色主题各一次，键盘弹起一次；每个组合看四个位置——顶部标题是否被状态栏压住、底部按钮是否被导航条压住、横屏时左右是否被刘海切掉、输入框是否被键盘盖住。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="values-zh-night-qualifier-precedence.html">
+            <div class="related-post-card-title">深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh</div>
+            <div class="related-post-card-tags"><span>Android</span><span>资源限定符</span><span>深色模式</span></div>
+          </a>
+          <a class="related-post-card" href="binder-buffer-is-a-shared-budget.html">
+            <div class="related-post-card-title">1MB 不是建议值，是同一个进程里所有 Binder 事务共享的顶</div>
+            <div class="related-post-card-tags"><span>Android</span><span>Binder</span><span>IPC</span></div>
+          </a>
+          <a class="related-post-card" href="process-lifetime-assumptions-across-stacks.html">
+            <div class="related-post-card-title">移动端写的是「随时会死」，服务端写的是「不会死」</div>
+            <div class="related-post-card-tags"><span>Android</span><span>跨栈</span><span>进程生命周期</span></div>
+          </a>
+          <a class="related-post-card" href="android-testing-playbook.html">
+            <div class="related-post-card-title">别再从 Espresso 开始：Android 测试分层实战手册</div>
+            <div class="related-post-card-tags"><span>Android</span><span>测试</span><span>Kotlin</span></div>
+          </a>
+          <a class="related-post-card" href="jetpack-compose-性能优化实战从卡顿到丝滑的-12-个技巧.html">
+            <div class="related-post-card-title">Jetpack Compose 性能优化实战：从卡顿到丝滑的 12 个技巧</div>
+            <div class="related-post-card-tags"><span>Jetpack Compose</span><span>Android</span><span>性能优化</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html">https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="bcrypt-72-byte-truncation.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2026-12-28</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">14 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">6064 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">9 节 · 38 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">17 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Android" class="post-info-link"># Android</a>
+          <a href="../../blog/index.html?tag=edge-to-edge" class="post-info-link"># edge-to-edge</a>
+          <a href="../../blog/index.html?tag=WindowInsets" class="post-info-link"># WindowInsets</a>
+          <a href="../../blog/index.html?tag=targetSdk" class="post-info-link"># targetSdk</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

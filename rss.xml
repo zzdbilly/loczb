@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡</title>
+      <link>https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</guid>
+      <description>targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。</description>
+      <category>Android</category>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节</title>
       <link>https://709527.xyz/blog/posts/bcrypt-72-byte-truncation.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/bcrypt-72-byte-truncation.html</guid>
@@ -157,14 +165,6 @@
       <description>保留两条发布路径不是兼容，而是把一份保证拆成两档：原子写、前置自检、下游一致性与回滚，弱的那条都接不住。</description>
       <category>开发</category>
       <pubDate>Thu, 26 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>149 篇全量重编只要一点八秒：增量化省的是零头，赔的是基线</title>
-      <link>https://709527.xyz/blog/posts/full-rebuild-is-cheap-incremental-is-not.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/full-rebuild-is-cheap-incremental-is-not.html</guid>
-      <description>全量重建是发布正确性的定义，不是性能开销：149 篇 1.78 秒，增量化省的是零头，赔的是基线。</description>
-      <category>前端</category>
-      <pubDate>Wed, 25 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>
