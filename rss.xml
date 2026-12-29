@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%</title>
+      <link>https://709527.xyz/blog/posts/roediger-2006-testing-effect.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/roediger-2006-testing-effect.html</guid>
+      <description>2006 年一篇心理学实验把「读了多少遍」「自评记得多好」「一周后真的记得多少」三张表并排放：三个名次几乎反着来。</description>
+      <category>思考</category>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡</title>
       <link>https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</guid>
@@ -157,14 +165,6 @@
       <description>跨进程传参不是单次限额，而是按进程共享的预算：一个进程的在途事务共用一块缓冲，报错却总落在最后一个请求上。</description>
       <category>Android</category>
       <pubDate>Fri, 27 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>留着那条更弱的路，它就一定会被走到</title>
-      <link>https://709527.xyz/blog/posts/the-weak-path-always-gets-taken.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/the-weak-path-always-gets-taken.html</guid>
-      <description>保留两条发布路径不是兼容，而是把一份保证拆成两档：原子写、前置自检、下游一致性与回滚，弱的那条都接不住。</description>
-      <category>开发</category>
-      <pubDate>Thu, 26 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

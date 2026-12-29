@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "roediger-2006-testing-effect",
+      "title": "重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%",
+      "date": "2026-12-29",
+      "dateTime": "2026-12-29 22:05:00",
+      "category": "思考",
+      "tags": [
+        "学习",
+        "记忆",
+        "测试效应",
+        "认知心理学"
+      ],
+      "readTime": 12,
+      "url": "blog/posts/roediger-2006-testing-effect.html"
+    },
+    {
       "slug": "edge-to-edge-enforced-insets",
       "title": "targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡",
       "date": "2026-12-28",
@@ -2621,21 +2636,21 @@
     }
   ],
   "categories": [
+    "思考",
     "Android",
     "安全",
     "系统编程",
     "开发",
     "Kotlin",
     "DevOps",
-    "思考",
     "数据库",
     "AI",
     "前端"
   ],
   "stats": {
-    "totalPosts": 170,
-    "totalTags": 420,
-    "latestDate": "2026-12-28",
+    "totalPosts": 171,
+    "totalTags": 423,
+    "latestDate": "2026-12-29",
     "oldestDate": "2026-02-15"
   }
 }
