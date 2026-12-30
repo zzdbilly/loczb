@@ -1,0 +1,15 @@
+{
+  "slug": "host-cookie-prefix-subdomain",
+  "title": "不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain",
+  "description": "cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。",
+  "date": "2026-12-30",
+  "dateTime": "2026-12-30 15:22:45",
+  "category": "安全",
+  "tags": [
+    "Cookie",
+    "会话安全",
+    "HTTP",
+    "子域"
+  ],
+  "readTime": 13
+}

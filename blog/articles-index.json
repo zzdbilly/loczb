@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "host-cookie-prefix-subdomain",
+      "title": "不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain",
+      "date": "2026-12-30",
+      "dateTime": "2026-12-30 15:22:45",
+      "category": "安全",
+      "tags": [
+        "Cookie",
+        "会话安全",
+        "HTTP",
+        "子域"
+      ],
+      "readTime": 13,
+      "url": "blog/posts/host-cookie-prefix-subdomain.html"
+    },
+    {
       "slug": "roediger-2006-testing-effect",
       "title": "重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%",
       "date": "2026-12-29",
@@ -2636,9 +2651,9 @@
     }
   ],
   "categories": [
+    "安全",
     "思考",
     "Android",
-    "安全",
     "系统编程",
     "开发",
     "Kotlin",
@@ -2648,9 +2663,9 @@
     "前端"
   ],
   "stats": {
-    "totalPosts": 171,
-    "totalTags": 423,
-    "latestDate": "2026-12-29",
+    "totalPosts": 172,
+    "totalTags": 426,
+    "latestDate": "2026-12-30",
     "oldestDate": "2026-02-15"
   }
 }

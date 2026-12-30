@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</title>
+      <link>https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</guid>
+      <description>cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。</description>
+      <category>安全</category>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%</title>
       <link>https://709527.xyz/blog/posts/roediger-2006-testing-effect.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/roediger-2006-testing-effect.html</guid>
@@ -157,14 +165,6 @@
       <description>机器一换，旧环境里那一整层绕行配置就整体作废。迁移真正的工作不是搬运，是清点每条配置要解决的问题是否还成立。</description>
       <category>DevOps</category>
       <pubDate>Sat, 28 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>1MB 不是建议值，是同一个进程里所有 Binder 事务共享的顶</title>
-      <link>https://709527.xyz/blog/posts/binder-buffer-is-a-shared-budget.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/binder-buffer-is-a-shared-budget.html</guid>
-      <description>跨进程传参不是单次限额，而是按进程共享的预算：一个进程的在途事务共用一块缓冲，报错却总落在最后一个请求上。</description>
-      <category>Android</category>
-      <pubDate>Fri, 27 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

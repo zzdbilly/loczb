@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain | 张小猛 - loczb</title>
+    <meta name="description" content="cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain | 张小猛 - loczb">
+    <meta property="og:description" content="cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain | 张小猛 - loczb">
+    <meta name="twitter:description" content="cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain",
+      "description": "cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-30T15:22:45+08:00",
+      "dateModified": "2026-12-30T15:22:45+08:00",
+      "url": "https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html"
+      },
+      "keywords": "Cookie, 会话安全, HTTP, 子域",
+      "articleSection": "安全",
+      "timeRequired": "PT13M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2026-12-30 15:22:45</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">13 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Cookie</span>
+          <span class="tag">会话安全</span>
+          <span class="tag">HTTP</span>
+          <span class="tag">子域</span>
+        </div>
+
+        
+
+        <h2>两层门，中间夹着一个洞</h2>
+<p>一个站点把会话 token 放进 cookie，浏览器每次请求自动带上。直觉上，能到服务器手里的只有站点自己签发的那个值。实际链路里有两个决策点，中间还夹着一个没有名字的洞。第一个决策点在浏览器存 cookie 的时候：这条 Set-Cookie 能不能进 cookie store、存成 host-only 还是父域作用域。第二个决策点在服务器读 cookie 的时候：一个 Cookie 头里出现两条同名 cookie，框架取哪一条。</p>
+<p>洞在两者之间。cookie 没有「谁设的」这个字段，只有 domain 和 path。<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie">MDN 的 Set-Cookie 页面</a>对 Domain 属性的说明是：它的值可以是发 Set-Cookie 的那个服务器自己的域名，也可以是它的父域。于是 sub.example.com 发一条 <code>Domain=example.com</code> 的 cookie，浏览器会把它存成 example.com 的 cookie，之后 example.com 以及所有子域（包括 app.example.com）的请求都会带上它。</p>
+<p>先把这个洞说清楚，再看两层门各自挡什么、为什么只靠服务器那一层守不住，最后是迁移、自查和边界。文中所有代码块与行为描述都是按规范原文做的示例与推演，没有在本地起服务跑过；标了「示例」的地方，不要当成实测结果。</p>
+<h3>第一层门：存的时候</h3>
+<p>浏览器收到 Set-Cookie 后走 <a href="https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis">RFC 6265bis</a> 第 5.7 节的存储模型：解析属性、检查 domain 是否匹配请求 host、检查 Secure、检查前缀，任何一步不过就整条忽略。<code>__Host-</code> 前缀的检查就在这里，第 21 步。</p>
+<h3>第二层门：读的时候</h3>
+<p>服务器收到的是 <code>Cookie: name=value; name=value</code> 这样一串。同名两条同时出现时，浏览器按第 5.8.3 节排了个序，但排序只是 SHOULD；服务器框架把它解析成映射时，取第一条还是最后一条，各框架不一样。这一层门能不能守住，取决于两件你都不完全控制的事：用户浏览器的排序实现，和框架的解析实现。</p>
+<h2>洞在哪：cookie 只记 domain 和 path</h2>
+<h3>Set-Cookie 里没有「签发者」字段</h3>
+<p>Set-Cookie 是一组属性：name=value、Domain、Path、Expires、Max-Age、Secure、HttpOnly、SameSite、Partitioned。没有一个是「这条 cookie 由哪个 host 签发」。请求回来时，Cookie 头只带 name=value，连 Domain 和 Path 都不带。服务器看到 <code>session=abc</code>，无法从语法上判断它是 app.example.com 自己设的，还是 sub.example.com 替它设的。</p>
+<p>RFC 6265bis 第 4.1.3 节开头把这件事写成了设计前提：服务器无法对「某条 cookie 是以某组特定属性设置的」建立信心，原文是 it is impossible for a server to have confidence that a given cookie was set with a particular set of attributes。前缀机制就是为补这个缺口加的。</p>
+<h3>Domain 可以写成自己的父域</h3>
+<p>MDN 给的规则是：Domain 的值必须是发 Set-Cookie 的服务器域名本身，或者它的父域；不能是子域，也不能是公共后缀。原文举的例子：api.example.com 可以设 <code>Domain=api.example.com</code> 或 <code>Domain=example.com</code>，不能设 <code>Domain=beta.api.example.com</code>、<code>Domain=other.example.com</code>、<code>Domain=com</code>。</p>
+<p>换句话说，子域把自己的作用域放大到父域，是规范允许的。下面的响应头来自 sub.example.com，是示例：</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: text/html
+Set-Cookie: session=ATTACKER_TOKEN; Domain=example.com; Path=/; Secure; SameSite=Lax
+</code></pre>
+<p>浏览器会把这条 cookie 记在 example.com 名下（host-only 标志为假）。之后访问 app.example.com 时，请求头里就会同时出现它和站点自己设的那条：</p>
+<pre><code class="language-http">GET /app/dashboard HTTP/1.1
+Host: app.example.com
+Cookie: session=ATTACKER_TOKEN; session=LEGIT_TOKEN
+</code></pre>
+<p>这里两条都叫 session。服务器拿到的一行字符串里没有任何标记说明哪条来自子域。</p>
+<h3>任何子域都能替主域写</h3>
+<p>能发这条 Set-Cookie 的不止是「攻击者控制的子域」。按常见部署形态，至少这几类都够用：被接管的子域、给客户做自定义域的子域、多年没升级的老子系统、某个页面被 XSS 的子域、允许用户上传内容的子域。它们不需要能读主域的 cookie，只要能发响应头，就能往父域写一条。</p>
+<p>OWASP 的 <a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">Session Management Cheat Sheet</a> 在 Domain 属性一节点了同一个机制：把 Domain 设成过于宽松的值（例如 example.com），会让攻击者可以在同一域名下不同 host 的会话 ID 之间发起攻击，并把它归为 cross-subdomain cookies；它同时建议不要把安全等级不同的 Web 应用放在同一个域名下。同一节还有一句更直白的：any web application can set cookies for any path on that host，路径隔离也不是安全边界。</p>
+<h3>应用自己设了 Domain=父域时，连排序都不用争</h3>
+<p>如果应用本来就把会话 cookie 设成 <code>Domain=example.com</code>（为了在多个子域共享登录态），情况更直接。RFC 6265bis 第 5.7 节第 23 步规定：cookie store 里已有同名、同 domain、同 host-only 标志、同 path 的 cookie 时，新 cookie 替换旧的，并把创建时间继承下来。子域发一条一样的 <code>Domain=example.com</code>、<code>Path=/</code>、同名 cookie，直接覆盖，不会出现两条。</p>
+<h2>第二层门：同名 cookie 是排队，不是覆盖</h2>
+<h3>同名两条会同时存在</h3>
+<p>第 23 步的替换条件里包含 host-only 标志。站点自己设的那条不带 Domain，host-only 为真、domain 是 app.example.com；子域塞进来的那条带 Domain，host-only 为假、domain 是 example.com。两者对不上，所以同时留在 store 里：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">字段</th>
+<th style="text-align: left;">站点自己设的那条</th>
+<th style="text-align: left;">子域塞进来的那条</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">name</td>
+<td style="text-align: left;">session</td>
+<td style="text-align: left;">session</td>
+</tr>
+<tr>
+<td style="text-align: left;">value</td>
+<td style="text-align: left;">LEGIT_TOKEN</td>
+<td style="text-align: left;">ATTACKER_TOKEN</td>
+</tr>
+<tr>
+<td style="text-align: left;">domain</td>
+<td style="text-align: left;">app.example.com</td>
+<td style="text-align: left;">example.com</td>
+</tr>
+<tr>
+<td style="text-align: left;">host-only</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">假</td>
+</tr>
+<tr>
+<td style="text-align: left;">path</td>
+<td style="text-align: left;">/</td>
+<td style="text-align: left;">/</td>
+</tr>
+<tr>
+<td style="text-align: left;">secure</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">真</td>
+</tr>
+<tr>
+<td style="text-align: left;">创建时间</td>
+<td style="text-align: left;">用户登录时</td>
+<td style="text-align: left;">攻击者先访问子域时</td>
+</tr>
+</tbody>
+</table>
+<h3>排序规则：长路径在前，同长先建的在前</h3>
+<p>RFC 6265bis 第 5.8.3 节第 4 步规定：路径更长的 cookie 排在前面；路径等长时，创建时间更早的排在前面。<a href="https://www.rfc-editor.org/rfc/rfc6265">RFC 6265</a>（2011 年的旧版）第 5.4 节是同一段文字。</p>
+<p>这两个排序键都对攻击者有利。路径键：子域塞一条 <code>Path=/app</code> 的同名 cookie，比站点的 <code>Path=/</code> 长，排到前面。创建时间键：攻击者在用户登录之前先访问过子域、先把 <code>Path=/</code> 的那条种下，等站点登录时再种自己的，攻击者的创建时间更早，还是排前面。两条路都不需要篡改站点自己的 cookie。</p>
+<h3>排序只是 SHOULD，解析器各取各的</h3>
+<p>规范原文在排序规则后面跟了一句注：Not all user agents sort the cookie-list in this order, but this order reflects common practice when this document was written。排序是 SHOULD，不是 MUST；文档自己承认有 UA 不这么排。</p>
+<p>服务器这一端也不统一。框架把 Cookie 头解析成 name→value 映射时，常见的两种做法是保留先出现的那条或保留后出现的那条，也有的直接把重复项丢掉或拼接。哪一种取决于框架、语言和版本，不取决于安全意图。</p>
+<pre><code class="language-text">RFC 6265bis §5.8.3, step 4 原文（示例引用）
+
+   The user agent SHOULD sort the cookie-list in the following order:
+
+   *  Cookies with longer paths are listed before cookies with
+      shorter paths.
+
+   *  Among cookies that have equal-length path fields, cookies with
+      earlier creation-times are listed before cookies with later
+      creation-times.
+
+   Note: Not all user agents sort the cookie-list in this order, but
+   this order reflects common practice when this document was
+   written...
+</code></pre>
+<p>结论：第二层门靠「取第一条」来认合法的会话，等于把判断权交给了浏览器排序和框架解析。两处都不保证，一处是 SHOULD，一处是实现细节。所以只靠服务器守不住，得让浏览器在存的时候就拒绝替主域写的同名 cookie，这就是第一层门要做的事。</p>
+<h2>第一层门：__Host- 把「谁能写」写进名字</h2>
+<h3>三条硬条件</h3>
+<p>MDN 的前缀规则：以 <code>__Host-</code> 开头的 cookie 必须带 Secure、必须从 HTTPS 页面设置、不得带 Domain 属性、Path 必须是 <code>/</code>。RFC 6265bis 第 5.7 节第 21 步把它写成存储模型里的三个判断：secure-only-flag 为真、host-only-flag 为真、cookie-attribute-list 里有 Path 属性且 path 是 <code>/</code>。</p>
+<p>第三个条件有个容易漏的细节：Path 属性必须显式出现。请求 URL 恰好是 <code>https://example.com/</code> 时，不写 Path 默认路径也会算成 <code>/</code>，但存储模型查的是属性列表里有没有 Path 这个属性，没有就不过。</p>
+<pre><code class="language-http"># 示例：以下四条都会被支持前缀的浏览器拒绝
+Set-Cookie: __Host-session=abc
+Set-Cookie: __Host-session=abc; Secure
+Set-Cookie: __Host-session=abc; Secure; Path=/app
+Set-Cookie: __Host-session=abc; Secure; Path=/; Domain=example.com
+
+# 示例：这条才会被接受（从 HTTPS 响应发出）
+Set-Cookie: __Host-session=abc; Secure; Path=/; HttpOnly; SameSite=Lax
+</code></pre>
+<h3>禁止 Domain 之后，子域写的只能落在自己头上</h3>
+<p>RFC 第 4.1.3.2 节解释得很清楚：没有 Domain 属性意味着 host-only 标志为真，cookie 被锁在某个 host 上，不会跨子域；<code>Path=/</code> 意味着这条 cookie 对整个 host 生效，不会被某个具体路径覆盖；Secure 保证它不会被非安全来源改动，也不跨协议。</p>
+<p>所以 sub.example.com 想设 <code>__Host-session</code> 时只有两条路：带 <code>Domain=example.com</code> 会被存储模型拒绝；不带 Domain 则只能存成 sub.example.com 的 host-only cookie，浏览器不会把它发给 app.example.com。攻击者拿不到主域的这个名字。</p>
+<h3>Path=/ 让长路径覆盖失效</h3>
+<p>第二层门里的路径技巧要求攻击者能设 <code>Path=/app</code> 或更长的路径。<code>__Host-</code> 要求 Path 必须是 <code>/</code>，这条路径技巧在第一层就被挡住了。合法 cookie 也固定在 <code>/</code>，不会出现「合法的是 <code>/</code>、攻击者的是 <code>/app</code>」这种长短竞争。</p>
+<h3>__Secure- 只挡了 Secure 这一半</h3>
+<p><code>__Secure-</code> 的要求只有一条：必须带 Secure。它不禁止 Domain。所以 sub.example.com 仍然可以发 <code>__Secure-session=...; Secure; Domain=example.com</code>，被所有子域带上。OWASP 的 Cheat Sheet 也是这么分的：<code>__Host-</code> 用于会话 ID，<code>__Secure-</code> 只在确实需要子域共享时用。</p>
+<h2>前缀不是建议：存储模型里直接丢掉</h2>
+<h3>5.7 节第 20、21 步</h3>
+<pre><code class="language-text">RFC 6265bis §5.7（存储模型），第 20、21 步原文
+
+   20.  If the cookie-name begins with a case-insensitive match for the
+        string &quot;__Secure-&quot;, abort this algorithm and ignore the cookie
+        entirely unless the cookie's secure-only-flag is true.
+
+   21.  If the cookie-name begins with a case-insensitive match for the
+        string &quot;__Host-&quot;, abort this algorithm and ignore the cookie
+        entirely unless the cookie meets all the following criteria:
+
+        1.  The cookie's secure-only-flag is true.
+        2.  The cookie's host-only-flag is true.
+        3.  The cookie-attribute-list contains an attribute with an
+            attribute-name of &quot;Path&quot;, and the cookie's path is /.
+</code></pre>
+<p>注意措辞是 abort this algorithm and ignore the cookie entirely：整条 cookie 不进入 store，不是存下来但降级。服务器后面再检查属性也没用，因为浏览器已经不收了。</p>
+<h3>前缀匹配大小写不敏感</h3>
+<p>第 5.4 节规定 UA 必须大小写不敏感地匹配前缀（UAs MUST match the prefix string case-insensitively）。理由是有些服务器会大小写不敏感地处理 cookie，如果 UA 按大小写敏感匹配，服务器可能误以为自己拿到了前缀保证。</p>
+<pre><code class="language-http"># 示例：RFC 5.4 描述的场景
+# 站点已有一条：__Secure-SID=12345
+# 攻击者设法让 UA 收到：
+Set-Cookie: __SeCuRe-SID=evil
+
+# 如果 UA 大小写敏感地匹配前缀，这条会被收下；
+# 之后 UA 发出的请求头同时带两条：
+Cookie: __Secure-SID=12345; __SeCuRe-SID=evil
+</code></pre>
+<h3>大小写混写为什么危险</h3>
+<p>如果服务器按大小写不敏感解析 cookie 名，两条都叫 <code>__secure-sid</code>，取值时可能先拿到 evil。RFC 5.4 的结论是 UA 必须大小写不敏感匹配，所以上面这条没有 Secure 的混写会被 UA 直接拒绝；但不同大小写仍是不同的 cookie 名，<code>__Secure-foo</code> 和 <code>__secure-foo</code> 可以同时存在，都受前缀规则约束。服务器这边最好按大小写精确比较 cookie 名，不要给混写留解释空间。</p>
+<h2>新一点的前缀：__Http- 与 __Host-Http-</h2>
+<h3>MDN 现在列了四个前缀</h3>
+<p>MDN 的 Set-Cookie 页面前缀一节列了四个：<code>__Secure-</code>、<code>__Host-</code>、<code>__Http-</code>、<code>__Host-Http-</code>。后两个要求额外带 HttpOnly，用来证明这条 cookie 只能由 Set-Cookie 设置，不能由 Document.cookie 或 Cookie Store API 写。<code>__Host-Http-</code> 相当于 <code>__Host-</code> 加 HttpOnly。</p>
+<pre><code class="language-http"># 示例（MDN 的写法）
+Set-Cookie: __Http-ID=123; Secure; Domain=example.com
+Set-Cookie: __Host-Http-ID=123; Secure; Path=/
+</code></pre>
+<h3>6265bis-22 里还没有这两个</h3>
+<p>核对 2025 年 12 月的 draft-ietf-httpbis-rfc6265bis-22 原文，第 5.7 节的存储模型只检查 <code>__Secure-</code> 与 <code>__Host-</code> 两种前缀，全文没有 <code>__Http-</code> 或 <code>__Host-Http-</code>。这两个前缀目前只出现在 MDN 文档里，尚未进入这份草案。用它们之前先确认目标浏览器的支持情况；把 <code>__Host-</code> 作为基线、<code>__Host-Http-</code> 作为加固更稳妥。</p>
+<h2>迁移：改名分四步，老用户不能掉线</h2>
+<p>前缀改的是 cookie 的名字。名字一换，所有读它的地方都要跟着换；用户浏览器里已经存着旧名字的 cookie，直接切会全员掉线。</p>
+<h3>第一步：新旧两个名字都读</h3>
+<pre><code class="language-js">// 示例：解析 Cookie 头时保留重复项，别在解析阶段就悄悄合并
+function parseCookieHeader(header = '') {
+  const jar = new Map(); // name -&gt; string[]
+  for (const part of header.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq &lt; 0) continue;
+    const name = part.slice(0, eq).trim();
+    const value = part.slice(eq + 1).trim();
+    if (!jar.has(name)) jar.set(name, []);
+    jar.get(name).push(value);
+  }
+  return jar;
+}
+
+// 示例：迁移期双读，新名字优先；任一同名出现多条就拒绝
+function readSessionToken(header) {
+  const jar = parseCookieHeader(header);
+  for (const values of jar.values()) {
+    if (values.length &gt; 1) return null; // 交给上层返回 400
+  }
+  return jar.get('__Host-session')?.[0] ?? jar.get('session')?.[0] ?? null;
+}
+</code></pre>
+<p><code>??</code> 只在值为 null 或 undefined 时回退，空字符串也会被当成有效值；生产代码里要把空值一并判掉。</p>
+<h3>第二步：只写新名字</h3>
+<pre><code class="language-http"># 示例：登录成功时写新名字
+Set-Cookie: __Host-session=NEW_TOKEN; Secure; Path=/; HttpOnly; SameSite=Lax
+</code></pre>
+<p>HttpOnly 意味着前端 JS 读不到这条 cookie。如果现有前端从 <code>document.cookie</code> 里取会话 token 再塞进请求头，这条路径要一起改：要么改成由浏览器自动带 cookie，要么把需要读的值挪到服务端渲染。</p>
+<h3>第三步：删掉旧 cookie</h3>
+<pre><code class="language-http"># 示例：删除旧名字。删除用的 name/domain/path 必须和旧 cookie 一致
+Set-Cookie: session=; Max-Age=0; Secure; Path=/; HttpOnly; SameSite=Lax
+</code></pre>
+<p>如果旧 cookie 当初带 <code>Domain=example.com</code>，删除时也要带 <code>Domain=example.com</code>；只按 host-only 删，浏览器会留下那条 domain cookie，store 里出现两条不同作用域的旧 cookie。第 23 步的替换键包含 domain 和 host-only 标志，删除本质上是写一条同键、已过期的 cookie。</p>
+<h3>第四步：停读旧名字</h3>
+<p>过渡窗口按旧 cookie 的 Max-Age 来定。旧 cookie 没有 Max-Age 时是会话 cookie，关浏览器通常会清掉，但 MDN 提醒很多浏览器有会话恢复功能，会把会话 cookie 一起恢复；所以窗口不能只按「关浏览器」算，要么按旧 cookie 的实际存活期，要么看线上旧名字的出现比例再决定。</p>
+<pre><code class="language-js">// 示例：过渡窗口结束后只认新名字
+function readSessionToken(header) {
+  const jar = parseCookieHeader(header);
+  for (const values of jar.values()) {
+    if (values.length &gt; 1) return null;
+  }
+  return jar.get('__Host-session')?.[0] ?? null;
+}
+</code></pre>
+<h2>工程侧：怎么写、怎么查</h2>
+<h3>写对这一条响应头</h3>
+<pre><code class="language-http"># 示例：会话 cookie 的目标形态
+Set-Cookie: __Host-session=NEW_TOKEN; Secure; Path=/; HttpOnly; SameSite=Lax
+</code></pre>
+<ul>
+<li>Secure：前缀硬性要求，也让 cookie 只在 HTTPS 上发。</li>
+<li><code>Path=/</code>：前缀硬性要求。</li>
+<li>不带 Domain：前缀硬性要求，也是 host-only 的来源。</li>
+<li>HttpOnly：JS 读不到，Document.cookie 也覆盖不了（第 5.7 节第 23 步对非 HTTP API 覆盖 HttpOnly cookie 的处理是忽略新 cookie）。</li>
+<li>SameSite=Lax 或 Strict：OWASP 建议显式写，不要依赖浏览器默认值。</li>
+<li>如果还需要「只能由 Set-Cookie 设置」，考虑 <code>__Host-Http-</code> 前缀（先确认浏览器支持）。</li>
+</ul>
+<h3>DevTools 与 curl 各看一处</h3>
+<p>DevTools：Application → Storage → Cookies → 选中站点，看 Domain 列。host-only 的 cookie 在 Domain 列显示的是确切 host；如果显示父域（有些浏览器带前导点），说明它不是 host-only，会发给子域。同时看 Path、Secure、HttpOnly、SameSite 四列。</p>
+<pre><code class="language-bash"># 示例：看响应头里实际发出的 Set-Cookie（把 URL 换成你的登录请求）
+curl -sS -D - -o /dev/null -A 'Mozilla/5.0' \
+  -X POST https://app.example.com/login \
+  -d 'user=demo&amp;pass=demo' | grep -i '^set-cookie:'
+</code></pre>
+<h3>grep 出代码里所有 cookie 名</h3>
+<pre><code class="language-bash"># 示例：先找出所有设置和读取 cookie 的位置
+rg -n --glob '!node_modules' \
+  -e 'Set-Cookie' -e 'setCookie' -e 'res\.cookie' -e 'document\.cookie' \
+  -e '__Host-' -e '__Secure-' -e 'session'
+</code></pre>
+<p>这段输出是清单，不是结论：每一处都要判是写 cookie、读 cookie，还是只在日志里出现。</p>
+<h2>前缀挡不住的四种情况</h2>
+<h3>主域自己 XSS</h3>
+<p>前缀管的是「不同 host 之间谁能写」。如果脚本已经跑在 app.example.com 上，它和站点自己同源，<code>__Host-</code> 不构成隔离。没带 HttpOnly 的 <code>__Host-</code> cookie，同源脚本可以用 document.cookie 按同名同 path 覆盖；带了 HttpOnly，脚本读不到也覆盖不了（第 5.7 节第 23 步会忽略非 HTTP API 对 HttpOnly cookie 的覆盖），但仍然能以用户身份发请求。要挡这一层得靠 XSS 防护和 CSP，不是前缀。<code>__Host-Http-</code> 把 HttpOnly 变成前缀的硬性条件。</p>
+<h3>不支持前缀的旧浏览器</h3>
+<p>MDN 的警告：不能指望不支持 cookie 前缀的浏览器提供这些保证；在这类浏览器里，带前缀的 cookie 会被照常接受。前缀是渐进增强，不是所有客户端都执行的硬约束。</p>
+<h3>应用读的是无前缀名字</h3>
+<p>前缀只约束以该前缀开头的 cookie 名。如果应用读的是 <code>session</code>，攻击者塞的也是 <code>session</code>（无前缀），前缀规则管不到。改名的意义就在于：让「应用读的名字」和「只有这个 host 能写的名字」是同一个。</p>
+<h3>合法但属于攻击者的 token</h3>
+<p>服务器校验 token（查库、验签）能挡住伪造值，但挡不住一个真实的、属于攻击者的 token。攻击者可以在自己的浏览器里登录，拿到一条合法 token，再用子域的 <code>Domain=example.com</code> 把它种到受害者浏览器里。受害者之后的请求带的是攻击者的会话；如果站点在登录时没有重新生成会话 ID，这就会滑向会话固定。防御在服务端：登录和权限变化时重新生成会话 ID，校验会话与用户的绑定，拒绝同名多条。</p>
+<h2>代价：路径作用域和端口</h2>
+<h3>不能按路径限定作用域</h3>
+<p>Path 必须是 <code>/</code>，意味着 cookie 会发给这个 host 的所有路径，包括静态资源、错误页、不该看到它的接口。想用 <code>Path=/admin</code> 缩小暴露面，和 <code>__Host-</code> 互斥。这是拿作用域换「子域不能替你写」。对会话 cookie 来说通常是划算的；对只需要在某个子路径用的 cookie，不一定。</p>
+<h3>端口仍在边界之外</h3>
+<p>RFC 第 4.1.3.2 节有一句：端口是 origin 模型里 <code>__Host-</code> cookie 仍然忽略的唯一一块。cookie 不按端口隔离，同一 host 上不同端口的服务共享 cookie。如果同一域名不同端口跑着安全等级不同的服务，前缀不会把它们隔开。</p>
+<h2>怎么验证自己改对了</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">检查点</th>
+<th style="text-align: left;">期望</th>
+<th style="text-align: left;">在哪看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Set-Cookie 名字</td>
+<td style="text-align: left;"><code>__Host-session=...</code></td>
+<td style="text-align: left;">响应头</td>
+</tr>
+<tr>
+<td style="text-align: left;">Secure</td>
+<td style="text-align: left;">存在</td>
+<td style="text-align: left;">响应头 / DevTools</td>
+</tr>
+<tr>
+<td style="text-align: left;">Path</td>
+<td style="text-align: left;"><code>/</code></td>
+<td style="text-align: left;">响应头 / DevTools</td>
+</tr>
+<tr>
+<td style="text-align: left;">Domain</td>
+<td style="text-align: left;">不出现</td>
+<td style="text-align: left;">响应头 / DevTools 的 Domain 列</td>
+</tr>
+<tr>
+<td style="text-align: left;">HttpOnly</td>
+<td style="text-align: left;">存在</td>
+<td style="text-align: left;">响应头 / DevTools</td>
+</tr>
+<tr>
+<td style="text-align: left;">子域伪造</td>
+<td style="text-align: left;">带 <code>Domain=example.com</code> 的 <code>__Host-session</code> 被拒</td>
+<td style="text-align: left;">在 sub.example.com 页面尝试设置后看 cookie store</td>
+</tr>
+<tr>
+<td style="text-align: left;">同名多条</td>
+<td style="text-align: left;">服务端拒绝或只认新名字</td>
+<td style="text-align: left;">服务端日志 / 单测</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python"># 示例：简化检查器，只判 __Host- 的三个硬条件
+def host_prefix_problems(set_cookie: str) -&gt; list[str]:
+    attrs = [a.strip() for a in set_cookie.split(&quot;;&quot;)]
+    name = attrs[0].split(&quot;=&quot;, 1)[0]
+    kv = {}
+    for a in attrs[1:]:
+        k, _, v = a.partition(&quot;=&quot;)
+        kv[k.lower()] = v
+    problems = []
+    if not name.lower().startswith(&quot;__host-&quot;):
+        problems.append(&quot;名字不是 __Host- 开头&quot;)
+    if &quot;secure&quot; not in kv:
+        problems.append(&quot;缺 Secure&quot;)
+    if &quot;domain&quot; in kv:
+        problems.append(&quot;带了 Domain&quot;)
+    if kv.get(&quot;path&quot;) != &quot;/&quot;:
+        problems.append(&quot;Path 不是 /&quot;)
+    return problems
+
+# 示例输出（推演）：
+# host_prefix_problems(&quot;__Host-session=abc; Secure; Path=/; HttpOnly&quot;) -&gt; []
+# host_prefix_problems(&quot;__Host-session=abc; Secure; Path=/; Domain=example.com&quot;) -&gt; [&quot;带了 Domain&quot;]
+</code></pre>
+<h2>参考原文</h2>
+<ul>
+<li>MDN, Set-Cookie：<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie</a></li>
+<li>RFC 6265bis（draft-ietf-httpbis-rfc6265bis-22，2025 年 12 月）：<a href="https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis">https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis</a></li>
+<li>RFC 6265（2011 年，旧版）：<a href="https://www.rfc-editor.org/rfc/rfc6265">https://www.rfc-editor.org/rfc/rfc6265</a></li>
+<li>OWASP Session Management Cheat Sheet：<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html</a></li>
+</ul>
+<h2>收尾：两层门各管一段</h2>
+<p>第一层门管的是「谁能写这个名字」：<code>__Host-</code> 要求 Secure、<code>Path=/</code>、无 Domain，存储模型在第 21 步把不合条件的整条丢掉。它把「子域替父域写同名会话 cookie」这条路封死，代价是名字换了、路径作用域没了、旧浏览器不认。</p>
+<p>第二层门管的是「一个 Cookie 头里有多条同名时信哪条」。规范只给了 SHOULD 的排序，解析器各有各的取法，所以它守不住「哪条是合法的」这个问题；它能做的是不装作能分清：遇到同名多条就拒绝，校验 token 的签名或库记录，登录时重新生成会话 ID。</p>
+<blockquote>
+<p>前缀不是服务端授权的替代品。它只是让浏览器在存 cookie 的那一刻替你守住「这个名字只有这个 host 能写」。剩下的那半扇门，仍然在服务器代码里。</p>
+</blockquote>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="token-in-url-cannot-be-revoked.html">
+            <div class="related-post-card-title">令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</div>
+            <div class="related-post-card-tags"><span>OAuth</span><span>HTTP</span><span>安全</span></div>
+          </a>
+          <a class="related-post-card" href="bcrypt-72-byte-truncation.html">
+            <div class="related-post-card-title">密码第 73 个字节没进入哈希：bcrypt 只取前 72 字节</div>
+            <div class="related-post-card-tags"><span>bcrypt</span><span>密码哈希</span><span>Python</span></div>
+          </a>
+          <a class="related-post-card" href="backup-is-not-a-copy-without-a-drill.html">
+            <div class="related-post-card-title">备份不是副本：没做过恢复演练的那份，只是一堆还在的字节</div>
+            <div class="related-post-card-tags"><span>备份</span><span>容灾</span><span>运维</span></div>
+          </a>
+          <a class="related-post-card" href="redact-at-write-time.html">
+            <div class="related-post-card-title">脱敏要做在写入端：落盘之后打码，等于没打码</div>
+            <div class="related-post-card-tags"><span>隐私</span><span>日志</span><span>密钥管理</span></div>
+          </a>
+          <a class="related-post-card" href="sanitizer-is-a-filter-not-a-defense.html">
+            <div class="related-post-card-title">净化器不是防线，是过滤器：渲染第三方内容的两道门</div>
+            <div class="related-post-card-tags"><span>XSS</span><span>CSP</span><span>内容净化</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html">https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="roediger-2006-testing-effect.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2026-12-30</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">13 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">5355 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">13 节 · 31 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">15 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Cookie" class="post-info-link"># Cookie</a>
+          <a href="../../blog/index.html?tag=%E4%BC%9A%E8%AF%9D%E5%AE%89%E5%85%A8" class="post-info-link"># 会话安全</a>
+          <a href="../../blog/index.html?tag=HTTP" class="post-info-link"># HTTP</a>
+          <a href="../../blog/index.html?tag=%E5%AD%90%E5%9F%9F" class="post-info-link"># 子域</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>
