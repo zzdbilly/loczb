@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱</title>
+      <link>https://709527.xyz/blog/posts/value-class-boxing-escapes.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/value-class-boxing-escapes.html</guid>
+      <description>value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。</description>
+      <category>Kotlin</category>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</title>
       <link>https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</guid>
@@ -157,14 +165,6 @@
       <description>容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。</description>
       <category>AI</category>
       <pubDate>Sun, 29 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>换机砍掉的那一半配置，本来就不该存在</title>
-      <link>https://709527.xyz/blog/posts/configs-that-outlived-their-reason.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/configs-that-outlived-their-reason.html</guid>
-      <description>机器一换，旧环境里那一整层绕行配置就整体作废。迁移真正的工作不是搬运，是清点每条配置要解决的问题是否还成立。</description>
-      <category>DevOps</category>
-      <pubDate>Sat, 28 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

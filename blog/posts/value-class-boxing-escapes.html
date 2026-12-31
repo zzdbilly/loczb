@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱 | 张小猛 - loczb</title>
+    <meta name="description" content="value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱 | 张小猛 - loczb">
+    <meta property="og:description" content="value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/value-class-boxing-escapes.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱 | 张小猛 - loczb">
+    <meta name="twitter:description" content="value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱",
+      "description": "value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2026-12-31T16:02:00+08:00",
+      "dateModified": "2026-12-31T16:02:00+08:00",
+      "url": "https://709527.xyz/blog/posts/value-class-boxing-escapes.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/value-class-boxing-escapes.html"
+      },
+      "keywords": "Kotlin, value class, 字节码, 泛型",
+      "articleSection": "Kotlin",
+      "timeRequired": "PT14M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/value-class-boxing-escapes.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2026-12-31 16:02:00</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">14 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Kotlin</span>
+          <span class="tag">value class</span>
+          <span class="tag">字节码</span>
+          <span class="tag">泛型</span>
+        </div>
+
+        
+
+        <h2>一句话结论</h2>
+<p>value class 不分配，是因为编译器在每一个使用点把包装类型替换成底层值；只要那个使用点必须拿去当另一个类型用——集合的元素、泛型的类型实参、可空位置、<code>Any</code>、接口、数组元素、<code>is</code> 检查——编译器就会调用 <code>box-impl</code> 造一个包装对象出来，用完再 <code>unbox-impl</code> 拆回去。</p>
+<p>官方文档在 Representation 一节的原话是：</p>
+<blockquote>
+<p>The Kotlin compiler will prefer using underlying types instead of wrappers to produce the most performant and optimized code. However, sometimes it is necessary to keep wrappers around. As a rule of thumb, inline classes are boxed whenever they are used as another type.</p>
+</blockquote>
+<p>所以「零分配」不是 value class 这个类型的属性，而是每个使用点各自成立的条件。把 <code>UserId</code> 放进 <code>List&lt;UserId&gt;</code>，条件就不成立了，分配原样还回去。</p>
+<p>本文假设你写过 Kotlin，知道 <code>@JvmInline value class</code> 是什么；不需要你熟悉字节码，文中每一段输出都可以照着命令复现。工具版本：kotlinc 2.5.0、JDK 17。</p>
+<h2>两个函数，两种签名</h2>
+<p>先看最小的例子，一个包 <code>Long</code> 的 value class，配两个函数：一个收非空的 <code>UserId</code>，一个收可空的 <code>UserId?</code>。</p>
+<pre><code class="language-kotlin">@JvmInline
+value class UserId(val v: Long)
+
+fun plain(x: UserId): Long = x.v
+fun nullable(x: UserId?): UserId? = x
+</code></pre>
+<p>编译后看签名（<code>-s</code> 让 javap 打出描述符）：</p>
+<pre><code class="language-bash">kotlinc E.kt -include-runtime -d e.jar
+javap -p -s -classpath e.jar EKt | grep -A1 -E 'plain|nullable'
+</code></pre>
+<pre><code class="language-text">public static final long plain-Bu7z9Ig(long);
+    descriptor: (J)J
+public static final UserId nullable-EbZ85Aw(UserId);
+    descriptor: (LUserId;)LUserId;
+</code></pre>
+<h3>非空参数：类型在签名里消失了</h3>
+<p><code>plain</code> 的 JVM 描述符是 <code>(J)J</code>：参数是 <code>long</code>，返回值也是 <code>long</code>，<code>UserId</code> 这个类在调用边界上根本不存在。函数体里对 <code>x.v</code> 的读取没有任何拆箱动作，因为传进来的本来就是 <code>long</code>。</p>
+<p>这也是 value class 省分配的机制所在——不是运行时有什么魔法，是编译期把它换掉了。</p>
+<h3>可空参数：类型回到了签名里</h3>
+<p><code>nullable</code> 的描述符是 <code>(LUserId;)LUserId;</code>，参数和返回值都是引用。为什么？<code>null</code> 不是 <code>long</code> 能表示的值，<code>UserId?</code> 的取值集合比 <code>UserId</code> 多一个元素，这个多出来的元素只能靠引用的空值来表达。所以从 <code>UserId</code> 到 <code>UserId?</code> 的这一步，必然要经过一个对象。</p>
+<p>注意 <code>nullable</code> 函数体本身只是 <code>aload_0</code> 加 <code>areturn</code>，它自己一个字节都不分配；分配发生在调用点：<code>main</code> 里调 <code>nullable(a)</code> 之前，先有一条 <code>invokestatic UserId."box-impl":(J)LUserId;</code> 把 <code>long</code> 包成对象。</p>
+<h3>名字后面的哈希是 Mangling</h3>
+<p>函数名从 <code>plain</code> 变成 <code>plain-Bu7z9Ig</code>，依据是文档 Mangling 一节：</p>
+<blockquote>
+<p>To mitigate such issues, functions using inline classes are mangled by adding some stable hashcode to the function name. Therefore, <code>fun compute(x: UInt)</code> will be represented as <code>public final void compute-&lt;hashcode&gt;(int x)</code>, which solves the clash problem.</p>
+</blockquote>
+<p>为什么要加后缀？因为 <code>UserId</code> 被编译成了 <code>long</code>，<code>fun plain(x: UserId): Long</code> 在 JVM 上就是 <code>(J)J</code>，会和 <code>fun plain(x: Long): Long</code> 撞签名。加一个由签名算出来的稳定后缀，两个函数就能共存。同一份输出里，<code>plain</code> 和 <code>viaGeneric</code>（下一段会看到它也是 <code>(J)J</code>）后缀同为 <code>Bu7z9Ig</code>，<code>viaMap</code> 的描述符不同，后缀就是 <code>hR9rMU0</code>。</p>
+<p>这个后缀对调试有直接好处：在堆栈里看到 <code>plain-Bu7z9Ig</code>，就知道这个函数在边界上收的是裸 <code>long</code>，而不是包装对象。</p>
+<h2>逃逸位置一：泛型</h2>
+<p>先看四个签名，把 <code>UserId</code> 分别放进 <code>List</code>、<code>Array</code>、<code>Map</code> 和泛型函数：</p>
+<pre><code class="language-kotlin">fun viaListSum(ids: List&lt;UserId&gt;): Long { var s = 0L; for (id in ids) s += id.v; return s }
+fun viaArraySum(ids: Array&lt;UserId&gt;): Long { var s = 0L; for (id in ids) s += id.v; return s }
+fun viaMap(m: Map&lt;UserId, String&gt;, k: UserId): String? = m[k]
+
+fun &lt;T&gt; genericIdentity(x: T): T = x
+fun viaGeneric(x: UserId): UserId = genericIdentity(x)
+
+inline fun &lt;T&gt; inlineIdentity(x: T): T = x
+fun viaInline(x: UserId): UserId = inlineIdentity(x)
+</code></pre>
+<pre><code class="language-text">public static final long viaListSum(java.util.List&lt;UserId&gt;);
+    descriptor: (Ljava/util/List;)J
+public static final long viaArraySum(UserId[]);
+    descriptor: ([LUserId;)J
+public static final java.lang.String viaMap-hR9rMU0(java.util.Map&lt;UserId, java.lang.String&gt;, long);
+    descriptor: (Ljava/util/Map;J)Ljava/lang/String;
+public static final &lt;T&gt; T genericIdentity(T);
+public static final long viaGeneric-Bu7z9Ig(long);
+public static final long viaInline-Bu7z9Ig(long);
+</code></pre>
+<p>两个细节值得先记下来：<code>viaListSum</code> 的描述符里只剩 <code>java/util/List</code>，<code>UserId</code> 的泛型参数在字节码层被擦除；<code>viaMap</code> 的 <code>k</code> 参数依然是 <code>long</code>（非空参数不箱），但它的 <code>Map</code> 里存着的 key 只能是对象。</p>
+<h3>List 的循环体：checkcast 加 unbox-impl</h3>
+<p><code>viaListSum</code> 的函数体是这套机制最直白的证据：</p>
+<pre><code class="language-text"> 15: aload_3
+ 16: invokeinterface #40,  1   // InterfaceMethod java/util/Iterator.hasNext:()Z
+ 24: aload_3
+ 25: invokeinterface #44,  1   // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+ 30: checkcast     #46         // class UserId
+ 33: invokevirtual #50         // Method UserId.&quot;unbox-impl&quot;:()J
+ 36: lstore        4
+</code></pre>
+<p><code>Iterator.next()</code> 返回的是 <code>Object</code>——泛型被擦除后，<code>List&lt;UserId&gt;</code> 的元素在运行时就是 <code>Object</code>。取出一个元素后，<code>checkcast UserId</code> 确认它是 <code>UserId</code> 的包装对象，再 <code>invokevirtual UserId."unbox-impl"</code> 把里面的 <code>long</code> 读出来。整个循环里每个元素都要走一遍「取引用 → 判类型 → 拆箱」。</p>
+<h3>listOf 的调用点：每个元素先 box-impl</h3>
+<p>分配发生在把元素装进列表的那一刻。<code>main</code> 里 <code>listOf(a, b)</code> 那一段的字节码：</p>
+<pre><code class="language-text"> 12: iconst_2
+ 13: anewarray     #46         // class UserId
+ 18: aload         5
+ 20: iconst_0
+ 21: lload_0
+ 22: invokestatic  #65         // Method UserId.&quot;box-impl&quot;:(J)LUserId;
+ 25: aastore
+ 26: aload         5
+ 28: iconst_1
+ 29: lload_2
+ 30: invokestatic  #65         // Method UserId.&quot;box-impl&quot;:(J)LUserId;
+ 33: aastore
+ 36: invokestatic  #110        // Method kotlin/collections/CollectionsKt.listOf:([Ljava/lang/Object;)Ljava/util/List;
+</code></pre>
+<p>先 <code>anewarray UserId</code> 造一个引用数组，然后每个元素各来一次 <code>invokestatic UserId."box-impl"</code> 再 <code>aastore</code>。两个元素两次装箱。<code>listOf</code> 最后收的是 <code>Object[]</code>——<code>UserId[]</code> 只是它擦除前的样子。</p>
+<h3>数组没有变成 long[]</h3>
+<p><code>Array&lt;UserId&gt;</code> 的 JVM 类型是 <code>[LUserId;</code>，也就是 <code>UserId[]</code>，元素是引用。<code>long[]</code> 对应的描述符是 <code>[J</code>，那是 <code>LongArray</code>。这两个不是一回事：往 <code>Array&lt;UserId&gt;</code> 里放东西，每个位置都要装箱；往 <code>LongArray</code> 里放，一个位置 8 字节，没有对象。</p>
+<p>把 <code>Array&lt;UserId&gt;</code> 换成 <code>LongArray</code>，是把「一列 user id」翻译成「一列 long」最省的一次改动，代价是边界上要自己写一遍 <code>UserId(raw[i])</code> 和 <code>raw[i] = id.v</code>。</p>
+<h3>Map 的 key 与泛型函数 T</h3>
+<p><code>viaMap</code> 里调 <code>Map.get</code> 之前有一条 <code>box-impl</code>：</p>
+<pre><code class="language-text"> 6: aload_0
+ 7: lload_1
+ 8: invokestatic  #65         // Method UserId.&quot;box-impl&quot;:(J)LUserId;
+11: invokeinterface #70,  2   // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+16: checkcast     #72         // class java/lang/String
+</code></pre>
+<p><code>Map.get</code> 的形状是 <code>get(Object)</code>，key 必须是对象，所以 <code>k</code> 虽然以 <code>long</code> 进函数，查表前还是被包了一次。而 <code>Map&lt;UserId, String&gt;</code> 里已经存着的那些 key，在 <code>put</code> 的时候就各箱过一次了。<code>HashSet&lt;UserId&gt;</code>、<code>HashMap&lt;UserId, *&gt;</code> 同理。</p>
+<p>泛型函数是同一个道理，只是形态更显眼：</p>
+<h3>普通泛型函数必箱，inline 泛型函数被内联</h3>
+<pre><code class="language-text">public static final long viaGeneric-Bu7z9Ig(long);
+       0: lload_0
+       1: invokestatic  #65         // Method UserId.&quot;box-impl&quot;:(J)LUserId;
+       4: invokestatic  #79         // Method genericIdentity:(Ljava/lang/Object;)Ljava/lang/Object;
+       7: checkcast     #46         // class UserId
+      10: invokevirtual #50         // Method UserId.&quot;unbox-impl&quot;:()J
+      13: lreturn
+</code></pre>
+<p><code>genericIdentity</code> 是普通函数，<code>T</code> 在 JVM 上是 <code>Object</code>，所以调用前 <code>box-impl</code>、返回后 <code>checkcast</code> 加 <code>unbox-impl</code>，一次调用一次分配。这不是编译器不够聪明，是 <code>genericIdentity</code> 只编译一份，它必须能收任何 <code>T</code>。</p>
+<p>对照 <code>inline fun &lt;T&gt; inlineIdentity(x: T): T = x</code> 的调用结果：</p>
+<pre><code class="language-text">public static final long viaInline-Bu7z9Ig(long);
+       0: lload_0
+       1: lstore_2
+       2: iconst_0
+       3: istore        4
+       5: lload_2
+       6: lreturn
+</code></pre>
+<p>函数体被贴进了调用点，<code>T</code> 已经替换成 <code>UserId</code>，<code>x</code> 的类型就是 <code>long</code>，<code>box-impl</code> 没了。<code>inline</code> 加泛型参数，在这里确实把那次分配省掉了。</p>
+<p>但 <code>inline</code> 不是万能钥匙：它省掉的是「这个泛型函数自己的边界」，不是「泛型容器」。你把 <code>listOf(a, b)</code> 的结果交给一个 <code>inline</code> 函数，列表在造出来的时候已经箱过了；内联改变不了容器里元素的形态。</p>
+<h3>泛型类字段同理</h3>
+<pre><code class="language-kotlin">class HolderList(val ids: List&lt;UserId&gt;)
+</code></pre>
+<p>它的字段类型是 <code>java.util.List&lt;UserId&gt;</code>，和 <code>HolderPlain</code> 的 <code>private final long id</code> 是两种完全不同的东西。后者的类型参数在类这一层被消掉了，前者的元素一个不少全是对象。</p>
+<h2>逃逸位置二：可空</h2>
+<p>可空是「多一个 <code>null</code> 取值」带来的必然结果。<code>long</code> 没有 <code>null</code>，所以 <code>UserId?</code> 只能以引用的形态存在，哪怕它永远不为空、哪怕调用点刚刚 <code>box-impl</code> 完。</p>
+<h3>字段：long 还是 UserId</h3>
+<p>两个只有一个属性的类，只差一个 <code>?</code>：</p>
+<pre><code class="language-kotlin">class HolderPlain(val id: UserId)
+class HolderNull(val id: UserId?)
+</code></pre>
+<pre><code class="language-text">public final class HolderPlain {
+  private final long id;
+  public final long getId-w0BlNpU();
+}
+public final class HolderNull {
+  private final UserId id;
+  public final UserId getId-XxaBecQ();
+}
+</code></pre>
+<p><code>HolderPlain</code> 的字段就是 <code>long</code>，对象里一个引用都没有；<code>HolderNull</code> 的字段是 <code>UserId</code> 引用。<code>HolderNull</code> 实例里那个 <code>UserId</code> 是 <code>box-impl</code> 出来的，所以每造一个 <code>HolderNull</code>，就多一个包装对象。</p>
+<p>同样，<code>List&lt;UserId?&gt;</code>、<code>Map&lt;UserId, UserId?&gt;</code>、<code>Array&lt;UserId?&gt;</code> 里每个元素都是可空形态，装箱规则和上文一致。</p>
+<h3>分不清空与非空的地方都要箱</h3>
+<p><code>getId-XxaBecQ()</code> 的返回类型是 <code>UserId</code> 引用而不是 <code>long</code>，调用方拿到之后要 <code>.v</code> 就得先判空再 <code>unbox-impl</code>。<code>nullable()</code> 的调用点那段：</p>
+<pre><code class="language-text"> 82: invokestatic  #65         // Method UserId.&quot;box-impl&quot;:(J)LUserId;
+ 85: invokestatic  #126        // Method &quot;nullable-EbZ85Aw&quot;:(LUserId;)LUserId;
+ 88: dup
+ 89: ifnull        101
+ 92: invokevirtual #50         // Method UserId.&quot;unbox-impl&quot;:()J
+</code></pre>
+<p>传进去 <code>box-impl</code>，取出来 <code>ifnull</code> 分支，非空分支 <code>unbox-impl</code>。一次可空往返，一箱一拆。</p>
+<h3>空安全不是免费的</h3>
+<p><code>?.</code>、<code>?:</code>、<code>let</code> 这些写法让空值处理读起来干净，但它们的底层前提是「这个值有引用可以判空」。value class 一旦可空，这个前提就要靠包装对象提供。想让热路径不装箱，可空就得在 API 边界上消化掉：调用方先判空，非空分支进去的类型是 <code>UserId</code> 而不是 <code>UserId?</code>。</p>
+<pre><code class="language-kotlin">fun score(id: UserId?): Long {
+    val nonNull = id ?: return 0L
+    return heavy(nonNull)   // heavy 收非空 UserId，边界上不箱
+}
+</code></pre>
+<h2>逃逸位置三：Any、接口与 is 检查</h2>
+<p>前面两类逃逸还带着类型信息（<code>List&lt;UserId&gt;</code> 至少还认得 <code>UserId</code>），这一类连类型信息都丢了：<code>Any</code> 就是 <code>Object</code>，接口调用走的是虚方法表，<code>is</code> 走的是 <code>instanceof</code>——这三件事都需要一个真实的对象。</p>
+<h3>传给 Any：调用点装箱</h3>
+<pre><code class="language-kotlin">fun viaAny(x: Any): Any = x
+</code></pre>
+<pre><code class="language-text">public static final java.lang.Object viaAny(java.lang.Object);
+       0: aload_0
+       1: ldc           #16        // String x
+       3: invokestatic  #22        // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: areturn
+</code></pre>
+<p><code>viaAny</code> 自己连拆箱都不需要，它收到已经是对象了。<code>main</code> 里调用它的地方是 <code>box-impl</code> 在前：</p>
+<pre><code class="language-text">110: lload_0
+111: invokestatic  #65         // Method UserId.&quot;box-impl&quot;:(J)LUserId;
+114: invokestatic  #137        // Method viaAny:(Ljava/lang/Object;)Ljava/lang/Object;
+120: swap
+121: invokevirtual #135        // Method java/io/PrintStream.println:(Ljava/lang/Object;)V
+</code></pre>
+<p><code>println</code>、日志、<code>toString()</code> 的字符串拼接、<code>Pair</code>/<code>Triple</code> 的泛型字段、事件总线——这些位置都要求 <code>Any</code>，经过它们就要箱。</p>
+<h3>实现接口的 value class：按引用传</h3>
+<p>value class 可以实现接口（文档 Inheritance 节：<code>Inline classes are allowed to inherit from interfaces</code>），但实现接口意味着它得有方法表，方法表挂在对象头上。</p>
+<pre><code class="language-kotlin">interface Named { fun name(): String }
+
+@JvmInline
+value class Name(val s: String) : Named {
+    override fun name(): String = s
+}
+
+fun callNamed(n: Named): String = n.name()
+</code></pre>
+<pre><code class="language-text">public final class Name implements Named {
+  private final java.lang.String s;
+  public static java.lang.String name-impl(java.lang.String);
+  public java.lang.String name();
+  public static final Name box-impl(java.lang.String);
+  public final java.lang.String unbox-impl();
+}
+</code></pre>
+<p><code>Name</code> 编译出来是一个普通的 <code>final class</code>，<code>implements Named</code>，实例方法 <code>name()</code> 把调用转给静态的 <code>name-impl(String)</code>。而 <code>callNamed(Named)</code> 的参数类型是 <code>Named</code> 引用，调用点的字节码是：</p>
+<pre><code class="language-text">222: ldc           #90         // String n
+224: invokestatic  #169        // Method Name.&quot;constructor-impl&quot;:(Ljava/lang/String;)Ljava/lang/String;
+227: invokestatic  #172        // Method Name.&quot;box-impl&quot;:(Ljava/lang/String;)LName;
+230: invokestatic  #174        // Method callNamed:(LNamed;)Ljava/lang/String;
+</code></pre>
+<p><code>constructor-impl</code> 只是算一下值，<code>box-impl</code> 才是造对象。哪怕 <code>Name</code> 包的底层类型是 <code>String</code>、拆箱零成本，为了按接口传，还是得先包一次。</p>
+<h3>is 检查：instanceof 只能查对象</h3>
+<pre><code class="language-kotlin">fun isUserId(x: Any): Boolean = x is UserId
+</code></pre>
+<pre><code class="language-text">public static final boolean isUserId(java.lang.Object);
+       6: aload_0
+       7: instanceof    #46         // class UserId
+      10: ireturn
+</code></pre>
+<p><code>instanceof</code> 的右边必须是类，所以 <code>x</code> 必须是对象。你在 <code>main</code> 里调 <code>isUserId(a)</code>，<code>a</code> 从 <code>long</code> 被 <code>box-impl</code> 成 <code>UserId</code> 再传进去。</p>
+<p><code>as UserId</code>、<code>as? UserId</code> 同理。反过来说，<code>x is UserId</code> 之所以能对 <code>Any</code> 用、能在 <code>when</code> 里当条件，恰恰是因为那个位置已经箱过了。</p>
+<h3>一个不箱的例外：==</h3>
+<p>同样是「比较两个值」，<code>==</code> 走的是 <code>equals-impl0</code>，不经过对象：</p>
+<pre><code class="language-text">public static final boolean eq-e1K5Vjg(long, long);
+       0: lload_0
+       1: lload_2
+       2: invokestatic  #11         // Method UserId.&quot;equals-impl0&quot;:(JJ)Z
+       5: ireturn
+</code></pre>
+<p><code>==</code> 被编译成两个 <code>long</code> 的静态比较，不分配。<code>===</code> 则被编译器直接禁掉（下一节的报错原文），文档的说法是引用相等对 value class 没有意义，所以被禁止。</p>
+<h2>不装箱的正面清单</h2>
+<p>把上面看过的位置对一遍，不分配的那些有共同特征：编译器知道这里要的就是 <code>UserId</code> 本身，没有任何「当成另一个类型用」的要求。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">位置</th>
+<th style="text-align: left;">JVM 上的形态</th>
+<th style="text-align: left;">每次是否分配</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">非空参数</td>
+<td style="text-align: left;"><code>long</code></td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;">非空返回值</td>
+<td style="text-align: left;"><code>long</code></td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;">非空字段</td>
+<td style="text-align: left;"><code>long</code></td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;">局部变量</td>
+<td style="text-align: left;"><code>long</code></td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;">构造调用 <code>UserId(x)</code></td>
+<td style="text-align: left;"><code>constructor-impl(J)J</code>，静态方法</td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>==</code> 比较</td>
+<td style="text-align: left;"><code>equals-impl0(JJ)Z</code>，静态方法</td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;">inline 函数体内联后的调用点</td>
+<td style="text-align: left;">底层值</td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;">泛型类型实参（<code>List&lt;UserId&gt;</code>、<code>T</code>、<code>Any</code>）</td>
+<td style="text-align: left;"><code>Object</code> / 引用</td>
+<td style="text-align: left;">是</td>
+</tr>
+<tr>
+<td style="text-align: left;">可空位置（<code>UserId?</code>）</td>
+<td style="text-align: left;"><code>UserId</code> 引用</td>
+<td style="text-align: left;">是</td>
+</tr>
+<tr>
+<td style="text-align: left;">接口 / <code>Any</code> 参数</td>
+<td style="text-align: left;">引用</td>
+<td style="text-align: left;">是</td>
+</tr>
+<tr>
+<td style="text-align: left;">数组元素 <code>Array&lt;UserId&gt;</code></td>
+<td style="text-align: left;"><code>UserId[]</code> 引用数组</td>
+<td style="text-align: left;">是</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>is</code> / <code>as</code> 检查</td>
+<td style="text-align: left;"><code>instanceof UserId</code></td>
+<td style="text-align: left;">是</td>
+</tr>
+</tbody>
+</table>
+<p>注意最后一行不是「<code>is</code> 自己分配」，是编译器为了让你写 <code>is</code>，在调用点把值包成了对象。这张表里所有的「是」，拆开看都是同一个动作：<code>box-impl</code>。</p>
+<h2>代价：每个元素多 20 字节</h2>
+<p>字节码能说明「有没有分配」，说明不了「分配多少」。用 <code>ThreadMXBean.getThreadAllocatedBytes()</code> 把线程的累计分配字节数读出来，对同样一列 10 万个 id，分别用 <code>ArrayList&lt;UserId&gt;</code> 和 <code>LongArray</code>：</p>
+<pre><code class="language-kotlin">@JvmInline value class UserId(val v: Long)
+
+fun buildList(n: Int): Long {
+    val l = ArrayList&lt;UserId&gt;(n)
+    for (i in 0 until n) l.add(UserId(4010000000L + i))
+    var s = 0L
+    for (u in l) s += u.v
+    return s
+}
+
+fun buildLongArray(n: Int): Long {
+    val a = LongArray(n)
+    for (i in 0 until n) a[i] = 4010000000L + i
+    var s = 0L
+    for (x in a) s += x
+    return s
+}
+
+fun main() {
+    val bean = java.lang.management.ManagementFactory.getThreadMXBean() as ThreadMXBean
+    bean.isThreadAllocatedMemoryEnabled = true
+    val n = 100_000
+    val rounds = 20
+    repeat(5) { buildList(n); buildLongArray(n) }        // 预热
+    val l0 = bean.currentThreadAllocatedBytes
+    var lsum = 0L
+    repeat(rounds) { lsum += buildList(n) }
+    val l1 = bean.currentThreadAllocatedBytes
+    val a0 = bean.currentThreadAllocatedBytes
+    var asum = 0L
+    repeat(rounds) { asum += buildLongArray(n) }
+    val a1 = bean.currentThreadAllocatedBytes
+    println(&quot;bytesPerListElement=&quot; + (l1 - l0).toDouble() / (n * rounds))
+    println(&quot;bytesPerLongArrayElement=&quot; + (a1 - a0).toDouble() / (n * rounds))
+}
+</code></pre>
+<p>输出:</p>
+<pre><code class="language-text">bytesPerListElement=28.00072
+bytesPerLongArrayElement=8.00016
+allocatedBytesPerRound_list=2800072
+allocatedBytesPerRound_longArray=800016
+</code></pre>
+<p><code>ArrayList</code> 的容量已经按 <code>n</code> 预分配，扩容不计在内，所以 28 字节可以拆成两部分：一个只含单个 <code>long</code> 的对象，在 64 位 HotSpot 默认的压缩指针布局下占 24 字节（对象头 12 字节加 <code>long</code> 8 字节，对齐到 8 的倍数）；剩下 4 字节是 <code>ArrayList</code> 内部 <code>Object[]</code> 里存一个引用槽的成本。<code>LongArray</code> 则是一个位置 8 字节，没有任何对象。2,800,072 除以 100,000 得 28.00072，0.00072 那点零头是数组头，按元素摊下来可以忽略。</p>
+<p>换算成一轮 10 万个元素，包装版本 2.8 MB、原始数组 0.8 MB，比值 3.5。这不是说 value class 没省到——<code>plain(UserId)</code> 那个调用确实一个字节都不分配——是说「省下来的」在进集合的那一刻又花出去了。</p>
+<p>测量口径：HotSpot 的每线程分配字节计数，数为字节；两次测量之间只跑了对应函数，<code>lsum</code> / <code>asum</code> 用来防止循环被优化掉。具体数字跟 JVM 版本和指针压缩设置有关，但 24 字节的对象头和引用槽的结构在 64 位 HotSpot 上是稳定的。</p>
+<h2>想避开分配，改容器而不是改类</h2>
+<p><code>UserId</code> 这个类型没有问题，问题在它被要求以对象形态出现。下面三种写法按成本从低到高。</p>
+<h3>用 LongArray 替代 List<UserId></h3>
+<p>热路径上的一列 id，直接存 <code>LongArray</code>，边界处再转换：</p>
+<pre><code class="language-kotlin">fun total(raw: LongArray): Long {
+    var s = 0L
+    for (v in raw) s += v
+    return s
+}
+
+fun addAll(raw: LongArray, id: UserId) { /* 扩容略 */ }
+</code></pre>
+<p>循环体里 <code>v</code> 就是 <code>long</code>，没有 <code>checkcast</code>，没有 <code>unbox-impl</code>，也没有 <code>box-impl</code>。代价是失去类型安全：<code>LongArray</code> 里也能存别的东西。写一层薄的 <code>@JvmInline value class Ids(val raw: LongArray)</code> 或者几条扩展函数把值约束住，就能把「类型安全」和「不分配」分开拿。</p>
+<h3>把校验放在边界，内部用原始类型穿越</h3>
+<p>value class 最适合的用法是 API 边界：<code>fun withdraw(id: UserId, amount: Money)</code> 这样的签名，参数不箱，编译器帮你挡住「把 <code>amount</code> 当 <code>id</code> 传」的错误。边界内需要批量处理时，先 <code>map { it.v }</code> 转成 <code>LongArray</code>，在内部用原始数组跑，最后需要结果了再包回 <code>List&lt;UserId&gt;</code>。转换只发生一次，比在每个元素上反复箱拆便宜。</p>
+<pre><code class="language-kotlin">fun process(ids: List&lt;UserId&gt;): Long {
+    val raw = LongArray(ids.size) { ids[it].v }   // 这里拆箱一次
+    var s = 0L
+    for (v in raw) s += v * 31
+    return s
+}
+</code></pre>
+<h3>什么时候可以放心用</h3>
+<ul>
+<li>参数和返回值都是非空 <code>UserId</code>，函数体里只读写 <code>.v</code>；</li>
+<li>字段非空，比如 <code>class Account(val owner: UserId)</code>；</li>
+<li>值只在一个函数内部流转，不经过集合、不赋给 <code>Any</code>、不参与 <code>is</code>；</li>
+<li>需要 <code>inline</code> 泛型函数（<code>reified</code>、<code>inline fun &lt;T&gt; ...</code>）时，内联掉的是它自己的边界。</li>
+</ul>
+<p>标准库里 <code>kotlin.time.Duration</code> 就是这个模式：<code>javap</code> 看 <code>kotlin.time.Duration</code>，字段是 <code>private final long rawValue</code>，单位和数值都编码进这个 <code>long</code>。<code>Duration</code> 本身不分配，但 <code>List&lt;Duration&gt;</code> 里的每个 <code>Duration</code> 依然是包装对象，规则完全一样。</p>
+<h2>限制：能做什么，不能做什么</h2>
+<p>这些约束一部分来自文档，一部分可以直接让编译器报错。</p>
+<h3>只能一个主构造属性</h3>
+<p>文档写得很明确：<code>An inline class must have a single property initialized in the primary constructor.</code> 值 class 只能有一个「值」，这就是它能被内联的前提。<code>value class Point(val x: Int, val y: Int)</code> 编译不过——两个 <code>Int</code> 合起来可以塞进一个 <code>long</code>，但编译器不做这件打包的事。</p>
+<h3>额外属性不能有 backing field</h3>
+<p>文档 Members 一节：<code>Inline class properties cannot have backing fields. They can only have simple computable properties (no lateinit/delegated properties).</code> 也就是说，除了主构造那一个属性，其他属性只能是 <code>get()</code> 现算的：</p>
+<pre><code class="language-kotlin">@JvmInline
+value class UserId(val v: Long) {
+    val isPositive: Boolean get() = v &gt; 0    // 可以
+    // val label = &quot;id:$v&quot;                   // 不行：要 backing field
+}
+</code></pre>
+<h3>不能继承类，可以实现接口</h3>
+<p>文档 Inheritance 一节：<code>It is forbidden for inline classes to participate in a class hierarchy. This means that inline classes cannot extend other classes and are always final.</code> 编译产物也印证了这点：<code>public final class Name implements Named</code>，实现接口可以，继承类不行，且永远是 <code>final</code>。</p>
+<h3>没有 ===，不能 lateinit</h3>
+<p>把这两件事写进一个文件，编译器的原文报错是：</p>
+<pre><code class="language-kotlin">@JvmInline value class UserId(val v: Long)
+fun refEq(a: UserId, b: UserId) = a === b
+lateinit var g: UserId
+</code></pre>
+<pre><code class="language-text">neg.kt:2:35: error: identity equality for arguments of types 'UserId' and 'UserId' is prohibited.
+neg.kt:3:1: error: 'lateinit' modifier is not allowed on properties of inline class types.
+</code></pre>
+<p>两条报错对应的是同一件事：value class 没有对象身份，而 <code>===</code> 和 <code>lateinit</code> 都是在问「这个引用指向哪个对象」。文档的说法是 <code>referential equality is pointless for them and is therefore prohibited</code>。既然没有身份，<code>synchronized(id)</code> 这种「拿它当锁」的写法同样不成立——锁需要对象身份。</p>
+<h3>泛型底层类型会擦到上界</h3>
+<p>文档还有一句：<code>Inline classes can also have a generic type parameter as the underlying type. In this case, the compiler maps it to Any? or, generally, to the upper bound of the type parameter.</code></p>
+<pre><code class="language-kotlin">@JvmInline
+value class Boxed&lt;T&gt;(val value: T)
+</code></pre>
+<p><code>Boxed&lt;String&gt;</code> 的 <code>value</code> 字段类型就是 <code>Object</code>，<code>Boxed&lt;T&gt;</code> 不能靠内联省掉 <code>String</code> 的引用，它省掉的只是外层那个包装。<code>T</code> 是什么，字段就是什么的引用；到了 <code>Boxed&lt;Int&gt;</code>，<code>Int</code> 本身可能被箱成 <code>Integer</code>。</p>
+<h3>从 Java 调用要关掉 Mangling</h3>
+<p><code>plain-Bu7z9Ig</code> 这种名字 Java 代码没法直接写。文档 Calling from Java code 一节说明：加 <code>@JvmName</code> 可以手动关掉 mangling；默认情况下 value class 以不装箱的形态编译，Java 侧访问困难，需要专门的方式让它以装箱形态编译。跨语言 API 用 value class 之前先确认这点。</p>
+<h2>自己验证一次</h2>
+<p>不需要建工程，一个文件、一条 <code>kotlinc</code> 命令就能看完整条链路：</p>
+<pre><code class="language-bash"># 1. 编译（带运行时，方便 java -jar 直接跑）
+kotlinc E.kt -include-runtime -d e.jar
+
+# 2. 看类成员：包装类长什么样、字段是什么类型
+javap -p -classpath e.jar UserId HolderPlain HolderNull
+
+# 3. 看签名与描述符：非空参数变成什么、哪个位置还是引用
+javap -p -s -classpath e.jar EKt
+
+# 4. 看字节码：找 box-impl / unbox-impl / checkcast
+javap -p -c -classpath e.jar EKt | grep -nE 'box-impl|unbox-impl|checkcast|instanceof'
+</code></pre>
+<p>读输出时的三条判据：</p>
+<ul>
+<li>签名里参数或返回值是 <code>J</code> 而不是 <code>LUserId;</code>，这个位置不箱；</li>
+<li>字节码里出现 <code>box-impl</code>，这个位置逃逸了，当场分配；</li>
+<li>字节码里出现 <code>checkcast UserId</code> 后跟 <code>unbox-impl</code>，这是泛型擦除后把 <code>Object</code> 还原成 <code>UserId</code> 的那条固定路径。</li>
+</ul>
+<p>如果你想确认自己重构后有没有变好，不用读字节码：拿 <code>ThreadMXBean</code> 的 <code>getThreadAllocatedBytes</code> 量一轮，前后对比字节数即可。前面的分配测量就是这么来的。</p>
+<h2>结论</h2>
+<p>value class 省下的分配，是在「编译器能看见底层值」的每一个位置上省下的。位置一换、要求它当一个普通对象用，<code>box-impl</code> 就补回来了：</p>
+<ul>
+<li>泛型位置（<code>List</code>、<code>Map</code>、<code>Array</code>、泛型函数 <code>T</code>、泛型类字段）：<code>T</code> 擦除成 <code>Object</code>，每个元素是一个 <code>UserId</code> 包装对象，读的时候还要 <code>unbox-impl</code>；</li>
+<li>可空位置（<code>UserId?</code>）：多出来的 <code>null</code> 只能由引用表达，参数、返回值、字段全变成引用；</li>
+<li><code>Any</code>、接口、<code>is</code> 检查：<code>Object</code>、虚方法表、<code>instanceof</code> 都要对象身份，调用点先箱。</li>
+</ul>
+<p>这不是叫你别用 value class。它是把「参数、返回值、非空字段」从约定升级成类型的好工具，边界上少一次分配、多一层约束，价值实在。要记住的是：<strong>别把它放进热路径的集合、可空或 <code>Any</code> 位置</strong>——要装一列值，用 <code>LongArray</code> 或专用容器；要处理可空，在 API 边界上判完空再进热路径。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="catching-cancellationexception-breaks-structured-concurrency.html">
+            <div class="related-post-card-title">catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>结构化并发</span></div>
+          </a>
+          <a class="related-post-card" href="extension-functions-are-statically-bound.html">
+            <div class="related-post-card-title">扩展函数不参与多态：你以为的重写，编译期就被定成了重载</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>静态分派</span><span>多态</span></div>
+          </a>
+          <a class="related-post-card" href="suspend-does-not-switch-threads.html">
+            <div class="related-post-card-title">suspend 不切线程：你以为的后台，只是换了个队列在等</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>并发</span></div>
+          </a>
+          <a class="related-post-card" href="exhaustiveness-is-scoped-to-a-compilation-unit.html">
+            <div class="related-post-card-title">穷尽性只在同一个编译单元里成立：跨模块加分支，你的 when 不会红</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>sealed class</span><span>二进制兼容</span></div>
+          </a>
+          <a class="related-post-card" href="kotlin-coroutines-并发实战从入门到优雅的并发编程.html">
+            <div class="related-post-card-title">Kotlin Coroutines 并发实战：从入门到优雅的并发编程</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>并发</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/value-class-boxing-escapes.html">https://709527.xyz/blog/posts/value-class-boxing-escapes.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="host-cookie-prefix-subdomain.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2026-12-31</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">14 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">5466 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">11 节 · 25 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">33 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Kotlin" class="post-info-link"># Kotlin</a>
+          <a href="../../blog/index.html?tag=value%20class" class="post-info-link"># value class</a>
+          <a href="../../blog/index.html?tag=%E5%AD%97%E8%8A%82%E7%A0%81" class="post-info-link"># 字节码</a>
+          <a href="../../blog/index.html?tag=%E6%B3%9B%E5%9E%8B" class="post-info-link"># 泛型</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>

@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "value-class-boxing-escapes",
+      "title": "value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱",
+      "date": "2026-12-31",
+      "dateTime": "2026-12-31 16:02:00",
+      "category": "Kotlin",
+      "tags": [
+        "Kotlin",
+        "value class",
+        "字节码",
+        "泛型"
+      ],
+      "readTime": 14,
+      "url": "blog/posts/value-class-boxing-escapes.html"
+    },
+    {
       "slug": "host-cookie-prefix-subdomain",
       "title": "不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain",
       "date": "2026-12-30",
@@ -2651,21 +2666,21 @@
     }
   ],
   "categories": [
+    "Kotlin",
     "安全",
     "思考",
     "Android",
     "系统编程",
     "开发",
-    "Kotlin",
     "DevOps",
     "数据库",
     "AI",
     "前端"
   ],
   "stats": {
-    "totalPosts": 172,
-    "totalTags": 426,
-    "latestDate": "2026-12-30",
+    "totalPosts": 173,
+    "totalTags": 429,
+    "latestDate": "2026-12-31",
     "oldestDate": "2026-02-15"
   }
 }
