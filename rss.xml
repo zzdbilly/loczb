@@ -7,7 +7,7 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱</title>
+      <title>value class 省下的那次分配，放进 List 就还回去了</title>
       <link>https://709527.xyz/blog/posts/value-class-boxing-escapes.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/value-class-boxing-escapes.html</guid>
       <description>value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。</description>
@@ -15,7 +15,7 @@
       <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</title>
+      <title>不加 __Host- 前缀，子域就能替你写会话 cookie</title>
       <link>https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</guid>
       <description>cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。</description>
@@ -23,7 +23,7 @@
       <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%</title>
+      <title>重读会让人觉得自己已经掌握，隔周再测才见真章</title>
       <link>https://709527.xyz/blog/posts/roediger-2006-testing-effect.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/roediger-2006-testing-effect.html</guid>
       <description>2006 年一篇心理学实验把「读了多少遍」「自评记得多好」「一周后真的记得多少」三张表并排放：三个名次几乎反着来。</description>
@@ -31,7 +31,7 @@
       <pubDate>Tue, 29 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡</title>
+      <title>targetSdk 35 之后，状态栏不再替你让位</title>
       <link>https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</guid>
       <description>targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。</description>
@@ -47,7 +47,7 @@
       <pubDate>Sun, 27 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</title>
+      <title>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次</title>
       <link>https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</guid>
       <description>内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。</description>
@@ -55,7 +55,7 @@
       <pubDate>Sat, 26 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh</title>
+      <title>深色模式没变黑：values-zh 和 values-night 是筛不是兜底</title>
       <link>https://709527.xyz/blog/posts/values-zh-night-qualifier-precedence.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/values-zh-night-qualifier-precedence.html</guid>
       <description>中文设备开了深色模式，界面还是亮的。res 里同时有 values/、values-zh/、values-night/ 时，直觉会以为后者盖在前者上；官方算法却是按 Table 2 的优先级逐级筛——语言排第 2 位、night 排第 14 位，走到语言这一级，values-night 就已经被剪掉了。</description>
@@ -63,7 +63,7 @@
       <pubDate>Fri, 25 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页</title>
+      <title>作品集里编的指标，比没写指标更早穿帮</title>
       <link>https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/fabricated-metrics-in-portfolio.html</guid>
       <description>一份作品集的项目页曾挂着 60 FPS 满帧、100% 兼容、0ms 预加载、100% 定时准达率、小于 50ms 全球响应。本文从面试官的一句追问倒推：一个指标要站住，必须补齐测量点、基线、边界与复现路径，并给出指标卡片写法与实测、推演、示例三档表述。</description>
@@ -71,7 +71,7 @@
       <pubDate>Thu, 24 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</title>
+      <title>catch (e: Exception) 吞掉 CancellationException</title>
       <link>https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/catching-cancellationexception-breaks-structured-concurrency.html</guid>
       <description>跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。</description>
@@ -79,7 +79,7 @@
       <pubDate>Wed, 23 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</title>
+      <title>令牌放进 URL 就撤不回了</title>
       <link>https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/token-in-url-cannot-be-revoked.html</guid>
       <description>把 access_token 放进查询参数，RFC 6750 §2.3 的措辞是 SHOULD NOT，RFC 9700 又把它收紧成 MUST NOT。本文把「令牌放进 URL 就撤不回了」拆成六条可检验的子命题，逐条判真伪：规范原文、撤销的作用点、副本落在哪里、授权码为什么不算反例、替代方案各自的代价，以及已经放出去之后的止损顺序。</description>
@@ -87,7 +87,7 @@
       <pubDate>Tue, 22 Dec 2026 00:00:00 +0800</pubDate>
     </item>
     <item>
-      <title>发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退</title>
+      <title>发布能回滚代码，回滚不了跑完的迁移</title>
       <link>https://709527.xyz/blog/posts/expand-contract-schema-migration.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/expand-contract-schema-migration.html</guid>
       <description>把一次拆列做成 expand 与 contract 两次发布：每个站点都问「此刻回滚代码会怎样、数据在什么状态」，并补齐回填、双写、切读、加约束与删列的锁和恢复路径。</description>

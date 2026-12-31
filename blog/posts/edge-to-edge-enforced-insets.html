@@ -6,18 +6,18 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡 | 张小猛 - loczb</title>
+    <title>targetSdk 35 之后，状态栏不再替你让位 | 张小猛 - loczb</title>
     <meta name="description" content="targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡 | 张小猛 - loczb">
+    <meta property="og:title" content="targetSdk 35 之后，状态栏不再替你让位 | 张小猛 - loczb">
     <meta property="og:description" content="targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。">
     <meta property="og:url" content="https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
     <meta property="og:site_name" content="loczb">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡 | 张小猛 - loczb">
+    <meta name="twitter:title" content="targetSdk 35 之后，状态栏不再替你让位 | 张小猛 - loczb">
     <meta name="twitter:description" content="targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。">
     <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
 
@@ -25,7 +25,7 @@
 {
       "@context": "https://schema.org",
       "@type": "Article",
-      "headline": "targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡",
+      "headline": "targetSdk 35 之后，状态栏不再替你让位",
       "description": "targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。",
       "image": "https://709527.xyz/assets/images/og-image.png",
       "author": {
@@ -113,7 +113,7 @@
       </a>
 
       <article class="post-content">
-        <h1>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡</h1>
+        <h1>targetSdk 35 之后，状态栏不再替你让位</h1>
 
         <div class="post-meta">
           <span class="meta-item">2026-12-28 16:54:00</span>
@@ -746,7 +746,7 @@ grep -rn &quot;fitsSystemWindows\|clipToPadding\|contentWindowInsets\|consumeWin
           <div class="related-posts-title">📌 相关文章</div>
           <div class="related-posts-list">
           <a class="related-post-card" href="values-zh-night-qualifier-precedence.html">
-            <div class="related-post-card-title">深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh</div>
+            <div class="related-post-card-title">深色模式没变黑：values-zh 和 values-night 是筛不是兜底</div>
             <div class="related-post-card-tags"><span>Android</span><span>资源限定符</span><span>深色模式</span></div>
           </a>
           <a class="related-post-card" href="binder-buffer-is-a-shared-budget.html">
@@ -785,7 +785,7 @@ grep -rn &quot;fitsSystemWindows\|clipToPadding\|contentWindowInsets\|consumeWin
             </button>
           </div>
           <div class="copyright-list">
-            <div class="copyright-item"><strong>文章标题：</strong>targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡</div>
+            <div class="copyright-item"><strong>文章标题：</strong>targetSdk 35 之后，状态栏不再替你让位</div>
             <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
             <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html">https://709527.xyz/blog/posts/edge-to-edge-enforced-insets.html</a></div>
             <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
@@ -806,7 +806,7 @@ grep -rn &quot;fitsSystemWindows\|clipToPadding\|contentWindowInsets\|consumeWin
         </a>
         <a href="roediger-2006-testing-effect.html" class="post-nav-card post-nav-next" rel="next">
           <span class="post-nav-label">下一篇 →</span>
-          <span class="post-nav-title">重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%</span>
+          <span class="post-nav-title">重读会让人觉得自己已经掌握，隔周再测才见真章</span>
         </a>
       </nav>
       <!-- /Post Nav Prev Next -->

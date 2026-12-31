@@ -1,5 +1,5 @@
 ---
-title: "targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡"
+title: "targetSdk 35 之后，状态栏不再替你让位"
 description: "targetSdk 升到 35，Android 15 上的窗口默认铺满整屏，状态栏、导航条、刘海都不再给内容留位置。把标题那句话拆成五条可检验的子命题，逐条拿官方 behavior-changes 原文裁决：谁被强制、哪些栏不再让位、哪些系统栏 API 还活着、退出口什么时候消失、处理 insets 到底要取哪几类。"
 date: 2026-12-28 16:54:00
 category: Android

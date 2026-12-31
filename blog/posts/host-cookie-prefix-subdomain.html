@@ -6,18 +6,18 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain | 张小猛 - loczb</title>
+    <title>不加 __Host- 前缀，子域就能替你写会话 cookie | 张小猛 - loczb</title>
     <meta name="description" content="cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain | 张小猛 - loczb">
+    <meta property="og:title" content="不加 __Host- 前缀，子域就能替你写会话 cookie | 张小猛 - loczb">
     <meta property="og:description" content="cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。">
     <meta property="og:url" content="https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
     <meta property="og:site_name" content="loczb">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain | 张小猛 - loczb">
+    <meta name="twitter:title" content="不加 __Host- 前缀，子域就能替你写会话 cookie | 张小猛 - loczb">
     <meta name="twitter:description" content="cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。">
     <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
 
@@ -25,7 +25,7 @@
 {
       "@context": "https://schema.org",
       "@type": "Article",
-      "headline": "不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain",
+      "headline": "不加 __Host- 前缀，子域就能替你写会话 cookie",
       "description": "cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。",
       "image": "https://709527.xyz/assets/images/og-image.png",
       "author": {
@@ -113,7 +113,7 @@
       </a>
 
       <article class="post-content">
-        <h1>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</h1>
+        <h1>不加 __Host- 前缀，子域就能替你写会话 cookie</h1>
 
         <div class="post-meta">
           <span class="meta-item">2026-12-30 15:22:45</span>
@@ -471,7 +471,7 @@ def host_prefix_problems(set_cookie: str) -&gt; list[str]:
           <div class="related-posts-title">📌 相关文章</div>
           <div class="related-posts-list">
           <a class="related-post-card" href="token-in-url-cannot-be-revoked.html">
-            <div class="related-post-card-title">令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份</div>
+            <div class="related-post-card-title">令牌放进 URL 就撤不回了</div>
             <div class="related-post-card-tags"><span>OAuth</span><span>HTTP</span><span>安全</span></div>
           </a>
           <a class="related-post-card" href="bcrypt-72-byte-truncation.html">
@@ -510,7 +510,7 @@ def host_prefix_problems(set_cookie: str) -&gt; list[str]:
             </button>
           </div>
           <div class="copyright-list">
-            <div class="copyright-item"><strong>文章标题：</strong>不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</div>
+            <div class="copyright-item"><strong>文章标题：</strong>不加 __Host- 前缀，子域就能替你写会话 cookie</div>
             <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
             <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html">https://709527.xyz/blog/posts/host-cookie-prefix-subdomain.html</a></div>
             <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
@@ -527,11 +527,11 @@ def host_prefix_problems(set_cookie: str) -&gt; list[str]:
       <nav class="post-nav" aria-label="文章翻页导航">
         <a href="roediger-2006-testing-effect.html" class="post-nav-card post-nav-prev" rel="prev">
           <span class="post-nav-label">← 上一篇</span>
-          <span class="post-nav-title">重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%</span>
+          <span class="post-nav-title">重读会让人觉得自己已经掌握，隔周再测才见真章</span>
         </a>
         <a href="value-class-boxing-escapes.html" class="post-nav-card post-nav-next" rel="next">
           <span class="post-nav-label">下一篇 →</span>
-          <span class="post-nav-title">value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱</span>
+          <span class="post-nav-title">value class 省下的那次分配，放进 List 就还回去了</span>
         </a>
       </nav>
       <!-- /Post Nav Prev Next -->

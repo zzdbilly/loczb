@@ -1,5 +1,5 @@
 ---
-title: "catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了"
+title: "catch (e: Exception) 吞掉 CancellationException"
 description: "跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。"
 date: 2026-12-23 21:18:22
 category: Kotlin

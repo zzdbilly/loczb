@@ -6,18 +6,18 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次 | 张小猛 - loczb</title>
+    <title>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 | 张小猛 - loczb</title>
     <meta name="description" content="内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次 | 张小猛 - loczb">
+    <meta property="og:title" content="标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 | 张小猛 - loczb">
     <meta property="og:description" content="内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。">
     <meta property="og:url" content="https://709527.xyz/blog/posts/standard-signals-do-not-queue.html">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
     <meta property="og:site_name" content="loczb">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次 | 张小猛 - loczb">
+    <meta name="twitter:title" content="标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 | 张小猛 - loczb">
     <meta name="twitter:description" content="内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。">
     <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
 
@@ -25,7 +25,7 @@
 {
       "@context": "https://schema.org",
       "@type": "Article",
-      "headline": "标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次",
+      "headline": "标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次",
       "description": "内核给标准信号只留一个 pending 位：阻塞期间连发 10 个 SIGUSR1，解除阻塞后只送达 1 次。把「第二发强退」建在这个计数上，两次落进同一个阻塞窗口就永远不会触发。三组对照实验、五处阻塞窗口、三层兜底方案。",
       "image": "https://709527.xyz/assets/images/og-image.png",
       "author": {
@@ -113,7 +113,7 @@
       </a>
 
       <article class="post-content">
-        <h1>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</h1>
+        <h1>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次</h1>
 
         <div class="post-meta">
           <span class="meta-item">2026-12-26 16:47:30</span>
@@ -541,7 +541,7 @@ $ ./sigprobe block_two        # delivered=2
             </button>
           </div>
           <div class="copyright-list">
-            <div class="copyright-item"><strong>文章标题：</strong>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次</div>
+            <div class="copyright-item"><strong>文章标题：</strong>标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次</div>
             <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
             <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/standard-signals-do-not-queue.html">https://709527.xyz/blog/posts/standard-signals-do-not-queue.html</a></div>
             <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
@@ -558,7 +558,7 @@ $ ./sigprobe block_two        # delivered=2
       <nav class="post-nav" aria-label="文章翻页导航">
         <a href="values-zh-night-qualifier-precedence.html" class="post-nav-card post-nav-prev" rel="prev">
           <span class="post-nav-label">← 上一篇</span>
-          <span class="post-nav-title">深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh</span>
+          <span class="post-nav-title">深色模式没变黑：values-zh 和 values-night 是筛不是兜底</span>
         </a>
         <a href="bcrypt-72-byte-truncation.html" class="post-nav-card post-nav-next" rel="next">
           <span class="post-nav-label">下一篇 →</span>

@@ -2,7 +2,7 @@
   "posts": [
     {
       "slug": "value-class-boxing-escapes",
-      "title": "value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱",
+      "title": "value class 省下的那次分配，放进 List 就还回去了",
       "date": "2026-12-31",
       "dateTime": "2026-12-31 16:02:00",
       "category": "Kotlin",
@@ -17,7 +17,7 @@
     },
     {
       "slug": "host-cookie-prefix-subdomain",
-      "title": "不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain",
+      "title": "不加 __Host- 前缀，子域就能替你写会话 cookie",
       "date": "2026-12-30",
       "dateTime": "2026-12-30 15:22:45",
       "category": "安全",
@@ -32,7 +32,7 @@
     },
     {
       "slug": "roediger-2006-testing-effect",
-      "title": "重读会让人觉得自己已经掌握，隔周再测才见真章 —— Roediger 2006 实验二：学四次留 40%，学一次测三次留 61%",
+      "title": "重读会让人觉得自己已经掌握，隔周再测才见真章",
       "date": "2026-12-29",
       "dateTime": "2026-12-29 22:05:00",
       "category": "思考",
@@ -47,7 +47,7 @@
     },
     {
       "slug": "edge-to-edge-enforced-insets",
-      "title": "targetSdk 35 之后，状态栏不再替你让位 —— 系统强制 edge-to-edge：内容铺到栏下，不处理 insets 就遮挡",
+      "title": "targetSdk 35 之后，状态栏不再替你让位",
       "date": "2026-12-28",
       "dateTime": "2026-12-28 16:54:00",
       "category": "Android",
@@ -77,7 +77,7 @@
     },
     {
       "slug": "standard-signals-do-not-queue",
-      "title": "标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次 —— 靠「再发一次就强退」做优雅停机，两次落进阻塞窗口就只剩一次",
+      "title": "标准信号不排队：阻塞期间连发 10 个 SIGUSR1 只送达 1 次",
       "date": "2026-12-26",
       "dateTime": "2026-12-26 16:47:30",
       "category": "系统编程",
@@ -92,7 +92,7 @@
     },
     {
       "slug": "values-zh-night-qualifier-precedence",
-      "title": "深色模式没变黑：values-zh 和 values-night 是筛不是兜底 —— 语言先于 night 筛完，中文夜间落到 values-zh",
+      "title": "深色模式没变黑：values-zh 和 values-night 是筛不是兜底",
       "date": "2026-12-25",
       "dateTime": "2026-12-25 15:44:00",
       "category": "Android",
@@ -107,7 +107,7 @@
     },
     {
       "slug": "fabricated-metrics-in-portfolio",
-      "title": "作品集里编的指标，比没写指标更早穿帮 —— 删掉两个虚构案例：面试官一句「这数怎么测的」，能顺带否掉整页",
+      "title": "作品集里编的指标，比没写指标更早穿帮",
       "date": "2026-12-24",
       "dateTime": "2026-12-24 15:30:17",
       "category": "开发",
@@ -122,7 +122,7 @@
     },
     {
       "slug": "catching-cancellationexception-breaks-structured-concurrency",
-      "title": "catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了",
+      "title": "catch (e: Exception) 吞掉 CancellationException",
       "date": "2026-12-23",
       "dateTime": "2026-12-23 21:18:22",
       "category": "Kotlin",
@@ -137,7 +137,7 @@
     },
     {
       "slug": "token-in-url-cannot-be-revoked",
-      "title": "令牌放进 URL 就撤不回了 —— RFC 6750 写明在查询参数里带 access_token 是 SHOULD NOT：访问日志和代理缓存各存一份",
+      "title": "令牌放进 URL 就撤不回了",
       "date": "2026-12-22",
       "dateTime": "2026-12-22 15:16:18",
       "category": "安全",
@@ -152,7 +152,7 @@
     },
     {
       "slug": "expand-contract-schema-migration",
-      "title": "发布能回滚代码，回滚不了跑完的迁移 —— 破坏性改表拆成两次上线：先加后删，每一步都能单独退",
+      "title": "发布能回滚代码，回滚不了跑完的迁移",
       "date": "2026-12-21",
       "dateTime": "2026-12-21 15:03:34",
       "category": "DevOps",

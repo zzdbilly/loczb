@@ -6,18 +6,18 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱 | 张小猛 - loczb</title>
+    <title>value class 省下的那次分配，放进 List 就还回去了 | 张小猛 - loczb</title>
     <meta name="description" content="value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱 | 张小猛 - loczb">
+    <meta property="og:title" content="value class 省下的那次分配，放进 List 就还回去了 | 张小猛 - loczb">
     <meta property="og:description" content="value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。">
     <meta property="og:url" content="https://709527.xyz/blog/posts/value-class-boxing-escapes.html">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
     <meta property="og:site_name" content="loczb">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱 | 张小猛 - loczb">
+    <meta name="twitter:title" content="value class 省下的那次分配，放进 List 就还回去了 | 张小猛 - loczb">
     <meta name="twitter:description" content="value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。">
     <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
 
@@ -25,7 +25,7 @@
 {
       "@context": "https://schema.org",
       "@type": "Article",
-      "headline": "value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱",
+      "headline": "value class 省下的那次分配，放进 List 就还回去了",
       "description": "value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。",
       "image": "https://709527.xyz/assets/images/og-image.png",
       "author": {
@@ -113,7 +113,7 @@
       </a>
 
       <article class="post-content">
-        <h1>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱</h1>
+        <h1>value class 省下的那次分配，放进 List 就还回去了</h1>
 
         <div class="post-meta">
           <span class="meta-item">2026-12-31 16:02:00</span>
@@ -576,7 +576,7 @@ javap -p -c -classpath e.jar EKt | grep -nE 'box-impl|unbox-impl|checkcast|insta
           <div class="related-posts-title">📌 相关文章</div>
           <div class="related-posts-list">
           <a class="related-post-card" href="catching-cancellationexception-breaks-structured-concurrency.html">
-            <div class="related-post-card-title">catch (e: Exception) 吞掉 CancellationException —— 结构化并发靠异常传播，接住它取消就传不出去了</div>
+            <div class="related-post-card-title">catch (e: Exception) 吞掉 CancellationException</div>
             <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>结构化并发</span></div>
           </a>
           <a class="related-post-card" href="extension-functions-are-statically-bound.html">
@@ -615,7 +615,7 @@ javap -p -c -classpath e.jar EKt | grep -nE 'box-impl|unbox-impl|checkcast|insta
             </button>
           </div>
           <div class="copyright-list">
-            <div class="copyright-item"><strong>文章标题：</strong>value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱</div>
+            <div class="copyright-item"><strong>文章标题：</strong>value class 省下的那次分配，放进 List 就还回去了</div>
             <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
             <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/value-class-boxing-escapes.html">https://709527.xyz/blog/posts/value-class-boxing-escapes.html</a></div>
             <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
@@ -632,7 +632,7 @@ javap -p -c -classpath e.jar EKt | grep -nE 'box-impl|unbox-impl|checkcast|insta
       <nav class="post-nav" aria-label="文章翻页导航">
         <a href="host-cookie-prefix-subdomain.html" class="post-nav-card post-nav-prev" rel="prev">
           <span class="post-nav-label">← 上一篇</span>
-          <span class="post-nav-title">不加 __Host- 前缀，子域就能替你写会话 cookie —— 子域可塞同名 cookie；前缀强制 Secure、Path=/、无 Domain</span>
+          <span class="post-nav-title">不加 __Host- 前缀，子域就能替你写会话 cookie</span>
         </a>
         <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
           <span class="post-nav-label">下一篇 →</span>

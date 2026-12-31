@@ -1,6 +1,6 @@
 {
   "slug": "value-class-boxing-escapes",
-  "title": "value class 省下的那次分配，放进 List 就还回去了 —— 泛型擦除后 T 是 Object，集合与可空位置都会装箱",
+  "title": "value class 省下的那次分配，放进 List 就还回去了",
   "description": "value class 的零分配是在每一个使用点上分别成立的：进了 List、Map、数组、可空位置或 Any/接口，编译器就会用 box-impl 把底层值包成对象。附 Kotlin 2.5.0 编译产物的字节码，以及每元素 28 字节对 8 字节的分配实测。",
   "date": "2026-12-31",
   "dateTime": "2026-12-31 16:02:00",
