@@ -1,0 +1,15 @@
+{
+  "slug": "object-init-failure-erroneous-class",
+  "title": "object 初始化失败就废了",
+  "description": "object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 <clinit>，以及 lazy 为什么能重试。",
+  "date": "2027-01-01",
+  "dateTime": "2027-01-01 15:26:00",
+  "category": "Kotlin",
+  "tags": [
+    "Kotlin",
+    "JVM",
+    "类初始化",
+    "异常处理"
+  ],
+  "readTime": 11
+}

@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "object-init-failure-erroneous-class",
+      "title": "object 初始化失败就废了",
+      "date": "2027-01-01",
+      "dateTime": "2027-01-01 15:26:00",
+      "category": "Kotlin",
+      "tags": [
+        "Kotlin",
+        "JVM",
+        "类初始化",
+        "异常处理"
+      ],
+      "readTime": 11,
+      "url": "blog/posts/object-init-failure-erroneous-class.html"
+    },
+    {
       "slug": "value-class-boxing-escapes",
       "title": "value class 省下的那次分配，放进 List 就还回去了",
       "date": "2026-12-31",
@@ -2678,9 +2693,9 @@
     "前端"
   ],
   "stats": {
-    "totalPosts": 173,
-    "totalTags": 429,
-    "latestDate": "2026-12-31",
+    "totalPosts": 174,
+    "totalTags": 430,
+    "latestDate": "2027-01-01",
     "oldestDate": "2026-02-15"
   }
 }

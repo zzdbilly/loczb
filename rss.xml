@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>object 初始化失败就废了</title>
+      <link>https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html</guid>
+      <description>object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 &lt;clinit&gt;，以及 lazy 为什么能重试。</description>
+      <category>Kotlin</category>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>value class 省下的那次分配，放进 List 就还回去了</title>
       <link>https://709527.xyz/blog/posts/value-class-boxing-escapes.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/value-class-boxing-escapes.html</guid>
@@ -157,14 +165,6 @@
       <description>篇数度量的是阻力，不是能力；把频次和单位成本乘起来，缺口才显形——审计的产出不是分数，是下一批选题的配额。</description>
       <category>思考</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>长期记忆是有配额的：写到 95% 之后不是记得更多，是开始替换</title>
-      <link>https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/memory-quota-is-a-replacement-problem.html</guid>
-      <description>容量只决定你什么时候开始替换，替换规则才决定替换得对不对——写到 95% 之后，每一次记住都在忘记。</description>
-      <category>AI</category>
-      <pubDate>Sun, 29 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

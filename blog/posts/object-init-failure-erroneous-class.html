@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://loczb-comments.billymust.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://loczb-comments.billymust.workers.dev https://dashscope.aliyuncs.com https://709527.xyz https://www.709527.xyz https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <script>/* 反点击劫持兜底：GitHub Pages 无法下发 X-Frame-Options / CSP frame-ancestors */(function(){if(self===top)return;try{top.location=self.location}catch(e){}setTimeout(function(){if(self!==top){document.documentElement.style.display='none';}},400);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>object 初始化失败就废了 | 张小猛 - loczb</title>
+    <meta name="description" content="object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 &lt;clinit&gt;，以及 lazy 为什么能重试。">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="object 初始化失败就废了 | 张小猛 - loczb">
+    <meta property="og:description" content="object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 &lt;clinit&gt;，以及 lazy 为什么能重试。">
+    <meta property="og:url" content="https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://709527.xyz/assets/images/og-image.png">
+    <meta property="og:site_name" content="loczb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="object 初始化失败就废了 | 张小猛 - loczb">
+    <meta name="twitter:description" content="object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 &lt;clinit&gt;，以及 lazy 为什么能重试。">
+    <meta name="twitter:image" content="https://709527.xyz/assets/images/og-image.png">
+
+        <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "object 初始化失败就废了",
+      "description": "object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 \u003cclinit\u003e，以及 lazy 为什么能重试。",
+      "image": "https://709527.xyz/assets/images/og-image.png",
+      "author": {
+            "@type": "Person",
+            "name": "张小猛",
+            "url": "https://709527.xyz/about/"
+      },
+      "publisher": {
+            "@type": "Organization",
+            "name": "loczb",
+            "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://709527.xyz/assets/images/favicon.svg"
+            }
+      },
+      "datePublished": "2027-01-01T15:26:00+08:00",
+      "dateModified": "2027-01-01T15:26:00+08:00",
+      "url": "https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html",
+      "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html"
+      },
+      "keywords": "Kotlin, JVM, 类初始化, 异常处理",
+      "articleSection": "Kotlin",
+      "timeRequired": "PT11M",
+      "inLanguage": "zh-CN"
+}
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3d845cd2a4">
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+    <link rel="alternate icon" href="../../assets/images/favicon.ico">
+    <link rel="canonical" href="https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html">
+</head>
+<body>
+  <!-- PARTIAL:SKIP_LINK -->
+  <a href="#main-content" class="skip-link">跳至主要内容</a>
+  <!-- /PARTIAL:SKIP_LINK -->
+
+  <!-- Navigation -->
+<!-- PARTIAL:NAV -->
+  <nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      loc<span>zb</span>
+    </a>
+    <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-overlay"></div>
+    <ul class="nav-links" id="nav-links-menu">
+      <li><a href="/" class="nav-link" data-nav="home">首页</a></li>
+      <li><a href="/projects/" class="nav-link" data-nav="projects">项目</a></li>
+      <li><a href="/blog/" class="nav-link active" data-nav="blog">博客</a></li>
+      <li><a href="/about/" class="nav-link" data-nav="about">关于</a></li>
+    </ul>
+    <button class="theme-toggle" aria-label="切换主题" title="切换亮/暗模式">
+      <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+  <!-- /PARTIAL:NAV -->
+  <main class="section" id="main-content" style="padding-bottom: 0; padding-top: var(--space-4xl);">
+    <div class="container container-narrow">
+      <a href="../index.html" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        返回博客列表
+      </a>
+
+      <article class="post-content">
+        <h1>object 初始化失败就废了</h1>
+
+        <div class="post-meta">
+          <span class="meta-item">2027-01-01 15:26:00</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">11 min read</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-item">张小猛</span>
+        </div>
+
+        <div class="post-tags">
+          <span class="tag">Kotlin</span>
+          <span class="tag">JVM</span>
+          <span class="tag">类初始化</span>
+          <span class="tag">异常处理</span>
+        </div>
+
+        
+
+        <h2>object 初始化失败就废了</h2>
+<p><code>object</code> 的 <code>init</code> 块里抛一次异常，这个 object 在当前类加载器里就作废了。第一次访问它，拿到的是 <code>ExceptionInInitializerError</code>，message 是 <code>null</code>，原始异常藏在 <code>cause</code> 里；从第二次开始，拿到的是 <code>NoClassDefFoundError: Could not initialize class Boom</code>——原始异常的类型不在 message 里，堆栈顶部只指向这一次的访问点。再往后每次访问都是同一个结果：不重试，也不恢复。</p>
+<p>这不是 Kotlin 的规则，是 JVM 的规则。JLS §12.4.2 把「初始化失败」写成了类的一个终态：Class 对象被标成 erroneous，之后的初始化请求在第一步就抛 <code>NoClassDefFoundError</code>。Kotlin 的 <code>object</code>、<code>companion object</code>、顶层 <code>val</code> 落到字节码里都是某个类的 <code>&lt;clinit&gt;</code>，所以这条规则原样适用。Java 的 <code>static {}</code> 块也一样。</p>
+<p>下面把「一次初始化 vs 可重试」和「第一次访问 vs 再次访问」摆成 2×2，四个格子各给一段真实输出，再回头看 JLS 的条文、<code>javap</code> 的字节码，以及修法。复现环境：Temurin JDK 17.0.21.1+2、kotlinc 2.5.0，命令与输出都在文中。</p>
+<h2>四格表：两轴定住所有情况</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">初始化方式</th>
+<th style="text-align: left;">第一次访问</th>
+<th style="text-align: left;">再次访问</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">一次初始化（<code>object</code> / <code>companion object</code> / 顶层 <code>val</code>）</td>
+<td style="text-align: left;"><code>ExceptionInInitializerError</code>，message 为 <code>null</code>，cause 是原始异常</td>
+<td style="text-align: left;"><code>NoClassDefFoundError: Could not initialize class X</code>，cause 里还挂着第一次那个 <code>ExceptionInInitializerError</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">可重试（<code>val x by lazy</code>）</td>
+<td style="text-align: left;">原始异常，如 <code>IllegalStateException</code></td>
+<td style="text-align: left;">还是原始异常；每次访问都重新执行一次初始化 lambda</td>
+</tr>
+</tbody>
+</table>
+<p>四格的差别只有一处：失败之后，那个类有没有被标成 erroneous。一次初始化走的路径会在失败时打上标记，之后所有访问都在第一步被挡下；<code>by lazy</code> 不存在类初始化这回事，初始化 lambda 只是一个普通函数，<code>_value</code> 没写成之前，每次 <code>getValue()</code> 都会再调用它一次。</p>
+<h3>四格从哪来：一份源码，一次编译</h3>
+<pre><code class="language-kotlin">// Probe.kt
+package p
+
+object Boom {
+    init { throw IllegalStateException(&quot;init failed&quot;) }
+    val x = 1
+}
+
+class HasCompanion {
+    companion object {
+        init { throw IllegalStateException(&quot;companion init failed&quot;) }
+        val y = 2
+    }
+}
+
+class MyError(msg: String) : Error(msg)
+
+object ErrBoom {
+    init { throw MyError(&quot;error subclass in init&quot;) }
+    val z = 3
+}
+
+val lazyVal: Int by lazy { throw IllegalStateException(&quot;lazy failed&quot;) }
+</code></pre>
+<pre><code class="language-kotlin">// TopLevel.kt —— 顶层 val 单独放一个文件，原因见后文「同一文件里的顶层 val」
+package p
+
+val topLevel: Int = throw IllegalStateException(&quot;top-level init failed&quot;)
+</code></pre>
+<p>探针外壳只做一件事：逐个调用、把异常类名、message 和整条 cause 链打印出来。</p>
+<pre><code class="language-kotlin">fun tryCall(name: String, block: () -&gt; Unit) {
+    try {
+        block()
+        println(&quot;$name -&gt; ok&quot;)
+    } catch (t: Throwable) {
+        val chain = StringBuilder()
+        var c: Throwable? = t
+        var count = 0
+        while (c != null &amp;&amp; count &lt; 5) {
+            chain.append(&quot; &lt;- &quot;).append(c.javaClass.name).append(&quot;: &quot;).append(c.message)
+            c = c.cause
+            count++
+        }
+        val top = t.stackTrace.firstOrNull()?.toString() ?: &quot;&quot;
+        println(&quot;$name -&gt; ${t.javaClass.simpleName} | msg=${t.message}&quot;)
+        println(&quot;    chain:$chain&quot;)
+        println(&quot;    topFrame=$top&quot;)
+    }
+}
+</code></pre>
+<p>外壳抓的是 <code>Throwable</code>，不是 <code>Exception</code>——四个格子里有三种异常都直接或间接继承 <code>Error</code>，写 <code>catch (e: Exception)</code> 一行都抓不到，后面单开一节。</p>
+<pre><code class="language-bash">kotlinc Probe.kt TopLevel.kt -include-runtime -d probe.jar
+java -jar probe.jar
+</code></pre>
+<p>编译约 7 秒（kotlinc 2.5.0，JRE 17.0.21.1+2）。下面四格是这份程序输出的节选（每个格子去掉了一两行空白）。</p>
+<h3>第一格：object，第一次访问 → ExceptionInInitializerError</h3>
+<pre><code class="language-text">object 1st -&gt; ExceptionInInitializerError | msg=null
+    chain: &lt;- java.lang.ExceptionInInitializerError: null &lt;- java.lang.IllegalStateException: init failed
+    topFrame=p.ProbeKt.main$lambda$0(Probe.kt:65)
+</code></pre>
+<p>message 是 <code>null</code>，<code>init failed</code> 在 cause 里。<code>topFrame</code> 指向访问点（<code>main</code> 里读 <code>Boom.x</code> 的那行），不是 <code>Boom.&lt;clinit&gt;</code>——排查时直接看堆栈，看到的是「谁在访问 Boom」，真正的抛出点在 <code>Caused by</code> 的下一层。</p>
+<h3>第二格：object，再次访问 → NoClassDefFoundError</h3>
+<pre><code class="language-text">object 2nd -&gt; NoClassDefFoundError | msg=Could not initialize class p.Boom
+    chain: &lt;- java.lang.NoClassDefFoundError: Could not initialize class p.Boom &lt;- java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: init failed [in thread &quot;main&quot;]
+    topFrame=p.ProbeKt.main$lambda$1(Probe.kt:66)
+</code></pre>
+<p><code>Could not initialize class &lt;全限定名&gt;</code> 是 HotSpot 的文案：JLS 只要求抛 <code>NoClassDefFoundError</code>，不规定 message，JDK 17 的这个 message 带包名。</p>
+<p>cause 链上还有内容：HotSpot 把第一次的 <code>ExceptionInInitializerError</code> 存了下来，第二次的 <code>NoClassDefFoundError</code> 把它挂在 <code>cause</code> 上，message 文本里带原来的异常类型和线程名。信息没有真的丢光，但默认的异常打印只看最外层这一条；很多日志采集只取 <code>getMessage()</code>，端上就只剩 <code>Could not initialize class p.Boom</code>。<code>[in thread "main"]</code> 是 HotSpot 拼进去的字符串，不是 cause 的 message。</p>
+<h3>第三格：by lazy，第一次访问 → 原始异常</h3>
+<pre><code class="language-text">lazy 1st -&gt; IllegalStateException | msg=lazy failed
+    chain: &lt;- java.lang.IllegalStateException: lazy failed
+    topFrame=p.ProbeKt$lazyVal$2.invoke(Probe.kt:15)
+</code></pre>
+<p>不包装，不经过类初始化，堆栈直接落在 lambda 里；<code>IllegalStateException</code> 原样抛出，message 原样保留。</p>
+<h3>第四格：by lazy，再次访问 → 还是原始异常</h3>
+<pre><code class="language-text">lazy 2nd -&gt; IllegalStateException | msg=lazy failed
+lazy 3rd -&gt; IllegalStateException | msg=lazy failed
+</code></pre>
+<p>连读三次，三次都失败、三次都是同一条异常，每次都要重新走 lambda。也就是说 <code>lazy</code> 的初始化块如果有副作用（打日志、发一次 HTTP、写临时文件），失败时这些副作用会跟着每次访问重放。这一点在后面用 <code>javap</code> 说明。</p>
+<h2>报错落在哪个类上：object、companion、顶层 val 各不相同</h2>
+<h3>object：错误类名就是它自己</h3>
+<p><code>Could not initialize class p.Boom</code>，类名就是那个 object 的名字，和直觉一致。</p>
+<h3>companion：错误类名是外层类</h3>
+<pre><code class="language-text">companion 1st -&gt; ExceptionInInitializerError | msg=null
+    chain: &lt;- java.lang.ExceptionInInitializerError: null &lt;- java.lang.IllegalStateException: companion init failed
+companion 2nd -&gt; NoClassDefFoundError | msg=Could not initialize class p.HasCompanion
+    chain: &lt;- java.lang.NoClassDefFoundError: Could not initialize class p.HasCompanion &lt;- java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: companion init failed [in thread &quot;main&quot;]
+</code></pre>
+<p>报的是 <code>p.HasCompanion</code>，不是 <code>HasCompanion$Companion</code>。原因在字节码里：companion 的 <code>init</code> 块被编进外层类的 <code>&lt;clinit&gt;</code>，erroneous 标记也打在外层类的 Class 对象上。所以 companion 初始化失败等于整个外层类废掉，哪怕这个类的构造函数从来没被调用过。</p>
+<h3>顶层 val：错误类名是文件类</h3>
+<pre><code class="language-text">topLevel 1st -&gt; ExceptionInInitializerError | msg=null
+    chain: &lt;- java.lang.ExceptionInInitializerError: null &lt;- java.lang.IllegalStateException: top-level init failed
+topLevel 2nd -&gt; NoClassDefFoundError | msg=Could not initialize class p.TopLevelKt
+</code></pre>
+<p>顶层声明没有自己的类，Kotlin 把它放进 <code>TopLevelKt</code>（文件名 + <code>Kt</code>）。一个文件里所有顶层 <code>val</code> 共享这个类的 <code>&lt;clinit&gt;</code>，按文本顺序赋值；其中一条抛异常，整个类就被标成 erroneous。那些在它之前已经赋值成功的兄弟属性同样读不出来——访问它们要走 <code>getstatic</code>，而 JLS 的初始化检查看到 erroneous 就直接抛 <code>NoClassDefFoundError</code>，连字段里那点已写好的值都不给读。</p>
+<h3>同一文件里的顶层 val，会让 main 都进不去</h3>
+<p>第一次编译时，<code>val topLevel</code> 就写在 <code>Probe.kt</code> 里，而 <code>main</code> 也在 <code>Probe.kt</code> 里——同一个类 <code>ProbeKt</code>。运行结果不是四格表，而是：</p>
+<pre><code class="language-text">Exception in thread &quot;main&quot; java.lang.ExceptionInInitializerError
+Caused by: java.lang.IllegalStateException: top-level init failed
+    at p.ProbeKt.&lt;clinit&gt;(Probe.kt:15)
+</code></pre>
+<p>JVM 启动要先初始化主类、再进 <code>main</code>，<code>&lt;clinit&gt;</code> 一抛，<code>main</code> 一行都没执行，进程直接退出。把顶层 val 挪到 <code>TopLevel.kt</code> 之后（上面那一版），<code>main</code> 才跑得起来，四格才被打出来。这不是测试技巧：CLI 小工具、脚本化入口、<code>main</code> 与顶层常量同文件的项目，都会遇到「什么都没干进程就退出，栈顶是 <code>&lt;clinit&gt;</code>」。</p>
+<h2>JLS 12.4.2 的判定表：抛一次，标一次，之后一律 NoClassDefFoundError</h2>
+<p>§12.4.2 给类初始化定义了一张状态机：未初始化、正在初始化（记着是哪个线程）、已初始化、erroneous。下面四段原文对应四个动作。</p>
+<h3>先看包装：只有非 Error 才包</h3>
+<blockquote>
+<p>If the class of E is not <code>Error</code> or one of its subclasses, then create a new instance of the class <code>ExceptionInInitializerError</code>, with E as the argument, and use this object in place of E in the following step.</p>
+</blockquote>
+<p>抛出的 E 不是 <code>Error</code> 子类，就新建一个 <code>ExceptionInInitializerError</code> 并以 E 为参数，在下一步里替换掉 E；是 <code>Error</code> 子类，就原样带着走。这解释了第一格里 message 为 <code>null</code> 的 <code>ExceptionInInitializerError</code>：构造时传的是 cause，没有 message。</p>
+<h3>再看标记：无论包不包，都标 erroneous</h3>
+<blockquote>
+<p>Acquire <code>LC</code>, label the <code>Class</code> object for C as erroneous, notify all waiting threads, release <code>LC</code>, and complete this procedure abruptly with reason E or its replacement as determined in the previous step.</p>
+</blockquote>
+<p><code>LC</code> 是这个类的初始化锁。包装与否都不影响后果：这次初始化失败，类就被打上 erroneous 标记，并通知所有等待中的线程。抛自定义 <code>Error</code> 的那一组验证见「边界」。</p>
+<h3>之后再访问：第一步就抛 NoClassDefFoundError</h3>
+<blockquote>
+<p>If the <code>Class</code> object for C is in an erroneous state, then initialization is not possible. Release <code>LC</code> and throw a <code>NoClassDefFoundError</code>.</p>
+</blockquote>
+<p>这条在过程里排第 5 步，位置在「是否正在初始化」「是否已初始化」之后、执行任何初始化代码之前。所以再次访问不会再执行 <code>&lt;clinit&gt;</code> 里的任何一行，也不会重新产生原始异常；想靠「重试一次就好了」的逻辑写在 <code>&lt;clinit&gt;</code> 里，一行都轮不到它跑。</p>
+<h3>第三次、第四次：没有「再来一次」的窗口</h3>
+<p>JLS 给类定义的状态里没有「失败但可重试」这一格，只有 erroneous，而且没有从 erroneous 回到未初始化的路径。因此第二次和第一百次的行为没有区别；能重置的只有换一个类加载器，或者重启 JVM。</p>
+<h3>并发：后来的线程在锁上等，等到的是别人的失败</h3>
+<pre><code class="language-kotlin">object SlowThread {
+    init {
+        Thread.sleep(600)
+        throw IllegalStateException(&quot;slow init failed&quot;)
+    }
+    val w = 4
+}
+</code></pre>
+<p>两个线程：A 在 t0 立即读 <code>SlowThread.w</code>，B 在 t0+100ms 读同一个属性（时间以 <code>System.nanoTime()</code> 计，取整到毫秒）：</p>
+<pre><code class="language-text">A: started@3ms ended@604ms ExceptionInInitializerError
+B: started@104ms ended@604ms NoClassDefFoundError
+</code></pre>
+<p>A 走完整个 600ms 的 sleep 才抛 <code>ExceptionInInitializerError</code>；B 在 104ms 进入，卡在初始化锁上等到 604ms，拿到的却是 <code>NoClassDefFoundError</code>。按 §12.4.2 的过程：B 检查状态时发现「别的线程正在初始化」，释放锁并阻塞等待；醒来回到第 1 步，看到 erroneous，第 5 步直接抛。</p>
+<p>多线程不改变结局，只改变谁拿到哪一种异常：先到的线程拿到带原因的那份，被阻塞的线程拿到类名那份，而且堆栈顶是它自己的访问点。这也是为什么线上偶发「同一处代码两拨人报不同错」——不是两处 bug，是同一个类初始化失败了两次。</p>
+<h2>字节码：object 只是一个带 INSTANCE 和 static {} 的普通类</h2>
+<h3>javap -p 看字段与方法</h3>
+<pre><code class="language-bash">javap -p -classpath probe.jar p.Boom
+</code></pre>
+<pre><code class="language-text">Compiled from &quot;Probe.kt&quot;
+public final class p.Boom {
+  public static final p.Boom INSTANCE;
+  private static final int x;
+  private p.Boom();
+  public final int getX();
+  static {};
+}
+</code></pre>
+<p><code>object</code> 被编译成 <code>final class</code>，单例放在 <code>public static final</code> 字段 <code>INSTANCE</code> 上，构造函数是 <code>private</code>，<code>init</code> 块和属性初始化一起进了 <code>static {}</code>。没有匿名类、没有代理、没有运行时注册表——就是一个普通的类加一个静态初始化块。</p>
+<h3><clinit> 里先建 INSTANCE，再跑 init 块</h3>
+<pre><code class="language-text">  static {};
+    Code:
+       0: new           #2                  // class p/Boom
+       3: dup
+       4: invokespecial #18                 // Method &quot;&lt;init&gt;&quot;:()V
+       7: putstatic     #21                 // Field INSTANCE:Lp/Boom;
+      10: new           #23                 // class java/lang/IllegalStateException
+      13: dup
+      14: ldc           #25                 // String init failed
+      16: invokespecial #28                 // Method java/lang/IllegalStateException.&quot;&lt;init&gt;&quot;:(Ljava/lang/String;)V
+      19: athrow
+</code></pre>
+<p>三件事在同一个 <code>&lt;clinit&gt;</code> 里：<code>new</code> + <code>&lt;init&gt;</code> 造对象、<code>putstatic INSTANCE</code> 存引用、然后才是 <code>init { throw ... }</code> 对应的几条字节码。注意 <code>putstatic</code> 在 <code>athrow</code> 之前：异常抛出时 <code>INSTANCE</code> 字段里已经有一个对象了。但这对后续访问没有意义——任何读 <code>Boom.x</code> 的代码编译出来都是 <code>getstatic Boom.INSTANCE; invokevirtual getX()</code>，<code>getstatic</code> 触发初始化检查，直接 <code>NoClassDefFoundError</code>。所以不要指望能通过各种绕路拿到一个「半成品但能用」的单例。</p>
+<h3>companion 的 <clinit> 挂在外层类上</h3>
+<pre><code class="language-text">$ javap -p -classpath probe.jar p.HasCompanion
+public final class p.HasCompanion {
+  public static final p.HasCompanion$Companion Companion;
+  private static final int y;
+  public p.HasCompanion();
+  public static final int access$getY$cp();
+  static {};
+}
+</code></pre>
+<pre><code class="language-text">  static {};
+       0: new           #19                 // class p/HasCompanion$Companion
+       3: dup
+       4: aconst_null
+       5: invokespecial #22                 // Method p/HasCompanion$Companion.&quot;&lt;init&gt;&quot;:(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+       8: putstatic     #26                 // Field Companion:Lp/HasCompanion$Companion;
+      11: new           #28                 // class java/lang/IllegalStateException
+      14: dup
+      15: ldc           #30                 // String companion init failed
+      17: invokespecial #33                 // Method java/lang/IllegalStateException.&quot;&lt;init&gt;&quot;:(Ljava/lang/String;)V
+      20: athrow
+</code></pre>
+<p>companion 实例放在外层类的 <code>Companion</code> 字段里，它的 <code>init</code> 与外层类的静态初始化是同一段代码（编译器还产出了 <code>HasCompanion$Companion</code> 这个类，但其中的初始化代码已经被提到外层类的 <code>&lt;clinit&gt;</code>）。<code>y</code> 也被提到外层类的 <code>private static final int</code>，另有一个合成的 <code>access$getY$cp()</code> 访问器。这解释了第二格里为什么错误类名是 <code>p.HasCompanion</code>。</p>
+<h3>顶层 val 挂在 FileKt 上</h3>
+<pre><code class="language-text">$ javap -p -classpath probe.jar p.TopLevelKt
+Compiled from &quot;TopLevel.kt&quot;
+public final class p.TopLevelKt {
+  private static final int topLevel;
+  public static final int getTopLevel();
+  static {};
+}
+</code></pre>
+<p>顶层 val 变成 <code>FileKt</code> 类里的私有静态字段加一个公有 getter，读属性一律走 getter，getter 里的 <code>getstatic</code> 触发类初始化。文件名改了，类名跟着改——所以一个顶层 val 读文件失败，报错里的类名往往和你写的代码对不上号，只对得上文件名。</p>
+<h2>lazy 为什么能重试：_value 只在 invoke 返回之后才写</h2>
+<h3>SynchronizedLazyImpl.getValue 的两个判断</h3>
+<p><code>by lazy</code> 默认的委托实现是 <code>kotlin.SynchronizedLazyImpl</code>，从 <code>probe.jar</code> 里解出它的字节码：</p>
+<pre><code class="language-bash">javap -p -c -classpath probe.jar kotlin.SynchronizedLazyImpl | sed -n '/public T getValue/,/Exception table/p'
+</code></pre>
+<pre><code class="language-text">  public T getValue();
+    Code:
+       0: aload_0
+       1: getfield      #38                 // Field _value:Ljava/lang/Object;
+       4: astore_1
+       5: aload_1
+       6: getstatic     #34                 // Field kotlin/UNINITIALIZED_VALUE.INSTANCE:Lkotlin/UNINITIALIZED_VALUE;
+       9: if_acmpeq     14
+      12: aload_1
+      13: areturn
+      14: aload_0
+      15: getfield      #41                 // Field lock:Ljava/lang/Object;
+      18: astore_2
+      19: aload_2
+      20: monitorenter
+      ...
+      24: aload_0
+      25: getfield      #38                 // Field _value:Ljava/lang/Object;
+      32: getstatic     #34                 // Field kotlin/UNINITIALIZED_VALUE.INSTANCE:...
+      35: if_acmpeq     43
+      ...
+      43: aload_0
+      44: getfield      #28                 // Field initializer:Lkotlin/jvm/functions/Function0;
+      51: invokeinterface #58,  1           // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+      56: astore        5
+      58: aload_0
+      59: aload         5
+      61: putfield      #38                 // Field _value:Ljava/lang/Object;
+      64: aload_0
+      65: aconst_null
+      66: putfield      #28                 // Field initializer:Lkotlin/jvm/functions/Function0;
+      69: aload         5
+      71: nop
+      72: astore_3
+      73: aload_2
+      74: monitorexit
+    Exception table:
+       from    to  target type
+          21    73    79   any
+</code></pre>
+<p>（节选，略去局部变量表与若干 <code>nop</code>/<code>istore</code>。）逻辑很短：先无锁读 <code>_value</code>，不是 <code>UNINITIALIZED_VALUE</code> 就返回；是的话拿 <code>lock</code> 加锁，再读一次 <code>_value</code>，还是未初始化就调 <code>initializer.invoke()</code>，返回值写进 <code>_value</code>，同时把 <code>initializer</code> 置 <code>null</code>。</p>
+<h3>抛异常时 _value 仍是 UNINITIALIZED_VALUE</h3>
+<p>从偏移 51 的 <code>invoke</code> 到偏移 61 的 <code>putfield _value</code>，中间没有 <code>try/catch</code> 兜住：<code>invoke</code> 抛了，控制流走异常表（<code>21..73 -&gt; 79: any</code>），<code>monitorexit</code> 之后 <code>athrow</code> 原样抛出。此时 <code>_value</code> 没被赋值，仍是 <code>UNINITIALIZED_VALUE</code>；<code>initializer</code> 也没被置 <code>null</code>（偏移 66 那条同样没执行）。</p>
+<p>下一次 <code>getValue()</code> 从偏移 0 重新走：第一个判断不成立，加锁后再判断还不成立，于是又 <code>invoke</code> 一次。第四格里三次访问三次重跑 lambda，原因就在这里——重试不是额外的容错代码，是「值没写成」的自然结果。</p>
+<h3>代价：每次重试都重放副作用</h3>
+<p>如果 lambda 里做的事有副作用（打一行日志、建一次连接、写一次缓存），失败一次之后，每次访问这个属性就重放一次。想「失败只发生一次」的话，<code>lazy</code> 不是答案：它在「失败可重试」与「副作用只做一次」之间选了前者，两件事只能取一件。</p>
+<h2>后果一：catch (e: Exception) 抓不住它</h2>
+<pre><code class="language-text">Boom 3rd -&gt; NOT caught by catch(Exception); escaped as NoClassDefFoundError
+Slow 1st -&gt; NOT caught by catch(Exception); escaped as ExceptionInInitializerError
+</code></pre>
+<p>两个异常都在 <code>Error</code> 这一支：<code>ExceptionInInitializerError extends LinkageError extends Error</code>，<code>NoClassDefFoundError extends LinkageError extends Error</code>。<code>catch (e: Exception)</code> 只接 <code>Exception</code> 分支，两种都漏。</p>
+<pre><code class="language-kotlin">try {
+    Boom.x
+} catch (e: Exception) {          // 抓不到 ExceptionInInitializerError，也抓不到 NoClassDefFoundError
+    log.error(&quot;boom failed&quot;, e)
+} catch (e: Throwable) {          // 这两种才会进到这里
+    log.error(&quot;class init failed&quot;, e)
+}
+</code></pre>
+<p>这个坑在应用层很隐蔽：<code>catch (e: Exception)</code> 和 <code>try/except</code> 式的兜底写法遍地都是，而 <code>Error</code> 会一路冒泡到线程顶层——Android 上直接崩溃，服务端是那条线程终止、任务没有结果。想兜住类初始化失败，catch 的必须是 <code>Throwable</code>；如果用的是 <code>runCatching</code>，它抓的本来就是 <code>Throwable</code>，但会把 <code>CancellationException</code> 一并吞掉，协程里同样不能无脑用。</p>
+<h2>后果二：同一个类加载器里，废掉就是永久</h2>
+<p>erroneous 标记存在 <code>Class</code> 对象上，跟着类加载器走。同一个类加载器里没有任何 API 能把它改回「未初始化」。要恢复只有两条路：换一个类加载器重新加载这个类，或者重启 JVM 进程。对应到日常场景：</p>
+<ul>
+<li><strong>测试</strong>：同一个测试 JVM 里，第一次失败之后，后续用例只要还碰那个 object，拿到的都是 <code>NoClassDefFoundError</code>，而且不是第一次那个原因。表现为「单跑第一遍报 A、再跑报 B」，根因在类初始化状态，不在被测逻辑。</li>
+<li><strong>常驻进程</strong>：构建工具的守护进程、测试 worker、应用服务器里被复用类加载器的部分，第一次失败之后就一直带着这个废类。排查时如果看到「改了代码还是同一个错」，先确认进程有没有重启。</li>
+<li><strong>热重载</strong>：只有在换了类加载器、重新加载这个类时才会重置；如果热重载复用原类加载器，只重定义字节码，标记还在，改完照报同一个错。</li>
+</ul>
+<p>顺带一个推论：类初始化是懒的（下一节），所以一个坏的 object 可以很久都不发作；启动时的冒烟测试就算跑过，也未必碰得到它。</p>
+<h2>修法：别把会失败的事放进 <clinit></h2>
+<p>判据很简单：这段代码会不会因为外部状态（文件、配置、网络、环境变量）失败？会，就别放在 <code>object</code> 的 <code>init</code>、<code>companion object</code> 的 <code>init</code>、顶层 <code>val</code> 初始化、Java 的 <code>static {}</code> 里。四条具体做法，前两条优先。</p>
+<h3>一：挪到 by lazy，明确接受「会重试」</h3>
+<pre><code class="language-kotlin">object Config {
+    val parsed: ParsedConfig by lazy { loadConfig(Path(&quot;config/app.toml&quot;)) }
+}
+</code></pre>
+<p>代价是上一节说的副作用重放；适合读配置、解析文件、建连接这类幂等、失败后重试有意义的事。<code>lazy</code> 默认同步（<code>SynchronizedLazyImpl</code>），多线程首次访问会在它自己的 <code>lock</code> 上排队，与类初始化锁是两把锁，互不干扰。</p>
+<h3>二：显式 init()，把失败交给调用方</h3>
+<pre><code class="language-kotlin">object Registry {
+    private var ready = false
+    private var table: Map&lt;String, Handler&gt; = emptyMap()
+
+    fun init(source: Path) {              // 由最外层调用一次，异常直接冒泡给启动流程
+        table = parse(source)
+        ready = true
+    }
+
+    fun lookup(key: String): Handler? {
+        check(ready) { &quot;Registry.init() has not been called&quot; }
+        return table[key]
+    }
+}
+</code></pre>
+<p>失败发生在普通方法调用里：异常类型、message、重试、降级都在调用方手里，<code>&lt;clinit&gt;</code> 干净、无害、不抛异常，类也不会被标成 erroneous。代价是要管「有没有调用过 init」，<code>ready</code> 检查和 <code>check</code> 就是为此存在的。</p>
+<h3>三：必须在 init 里失败，就把上下文塞进异常</h3>
+<pre><code class="language-kotlin">object Settings {
+    init {
+        try {
+            val mode = System.getenv(&quot;APP_MODE&quot;)
+            require(!mode.isNullOrBlank()) { &quot;APP_MODE is blank&quot; }
+            // ... 解析、建连接
+        } catch (e: Exception) {
+            throw IllegalStateException(&quot;Settings init failed: APP_MODE=${System.getenv(&quot;APP_MODE&quot;)}&quot;, e)
+        }
+    }
+}
+</code></pre>
+<p>理由只有一条：第二次访问只剩 <code>NoClassDefFoundError: Could not initialize class ...</code>，原始信息得从 <code>cause</code> 链里翻（还要靠 HotSpot 把第一次那份存下来）；日志只打 message 时，端上就只剩类名。把缺了什么、从哪读的写进 message，第一次那条 <code>ExceptionInInitializerError</code> 的 cause 才够定位。能挪出 <code>&lt;clinit&gt;</code> 就优先走前两条。</p>
+<h3>四：给初始化失败写一个单独的测试</h3>
+<pre><code class="language-kotlin">object Bad {
+    init { throw IllegalStateException(&quot;bad config: APP_MODE missing&quot;) }
+    val ok = 1
+}
+
+class BadInitTest {
+    @Test fun `init failure is wrapped once then poisons the class`() {
+        val first = assertThrows&lt;ExceptionInInitializerError&gt; { Bad.ok }
+        assertTrue(first.cause is IllegalStateException)
+        val second = assertThrows&lt;NoClassDefFoundError&gt; { Bad.ok }
+        assertTrue(second.message!!.startsWith(&quot;Could not initialize class&quot;))
+    }
+}
+</code></pre>
+<p>（示意，未在本机运行。）这类测试有个前提：它要求「同一 JVM 内不重试」，所以会把同进程里其它用到 <code>Bad</code> 的用例一起弄脏。要么放在独立 fork 的测试进程（Gradle 的 <code>forkEvery</code> 或单独的 test task），要么用一个一次性的类加载器加载 <code>Bad</code>，跑完丢掉。</p>
+<h3>不要做：在 init 里 catch 之后吞掉</h3>
+<pre><code class="language-kotlin">object Cache {
+    private var map: MutableMap&lt;String, String&gt; = mutableMapOf()
+    init {
+        try { map = loadFromDisk() } catch (e: Exception) {
+            // 吞掉，用空 map 继续
+        }
+    }
+}
+</code></pre>
+<p>这样类不会被标 erroneous，但半初始化的单例上线后问题更难查：空缓存、默认值被当成真实配置、容量变成 0 之后处处 throttling。宁可初始化失败，也别假装成功。</p>
+<h2>边界：三条容易说过头的话</h2>
+<h3>Error 子类不被包装，但类照样会废</h3>
+<pre><code class="language-text">error-subclass 1st -&gt; MyError | msg=error subclass in init
+    chain: &lt;- p.MyError: error subclass in init
+error-subclass 2nd -&gt; NoClassDefFoundError | msg=Could not initialize class p.ErrBoom
+    chain: &lt;- java.lang.NoClassDefFoundError: Could not initialize class p.ErrBoom &lt;- java.lang.ExceptionInInitializerError: Exception p.MyError: error subclass in init [in thread &quot;main&quot;]
+</code></pre>
+<p>第一次抛的是自定义 <code>MyError</code>（<code>Error</code> 的子类）本身，没有被包成 <code>ExceptionInInitializerError</code>——与 JLS 那句「不是 Error 才包」对得上；但紧随其后的「label as erroneous」是无条件执行的，所以第二次照样 <code>NoClassDefFoundError</code>。另外注意第二次的 cause：<code>ExceptionInInitializerError: Exception p.MyError: ...</code>——第一次并没有抛包装器，HotSpot 保存下来的却还是包了一层的 <code>ExceptionInInitializerError</code>。</p>
+<h3>object 的初始化是「首次主动使用」才触发</h3>
+<p>Kotlin 官方文档 Object declarations 一节写得很明确：object expressions 立即初始化，object declarations 则是「initialized lazily, when accessed for the first time」，companion object 是「initialized when the corresponding class is loaded (resolved) that matches the semantics of a Java static initializer」。</p>
+<p>落到观测上：<code>object</code> 的 <code>&lt;clinit&gt;</code> 在应用启动时不会统一跑，只有第一次有人读到这个名字才会触发——<code>Boom.x</code> 编译出来是 <code>getstatic Boom.INSTANCE</code> 加一次 getter 调用，<code>getstatic</code> 本身就算一次主动使用。所以一个坏的 <code>object</code> 可以一直潜伏到某个少走的分支；没人访问，进程就没事。<code>companion object</code> 的 <code>init</code> 挂在外层类上，所以外层类第一次被初始化时就炸——实例化外层类、读它的静态成员、反射调它的方法都算。</p>
+<h3>这不是 Kotlin 独有：Java 的 static 块一模一样</h3>
+<pre><code class="language-java">public class JavaStatic {
+    public static void main(String[] args) {
+        for (int i = 1; i &lt;= 2; i++) {
+            try { System.out.println(Holder.x); }
+            catch (Throwable t) {
+                System.out.println(&quot;access #&quot; + i + &quot;: &quot; + t.getClass().getName() + &quot;: &quot; + t.getMessage()
+                    + (t.getCause() == null ? &quot;&quot; : &quot; | cause=&quot; + t.getCause().getClass().getName() + &quot;: &quot; + t.getCause().getMessage()));
+            }
+        }
+    }
+}
+class Holder {
+    static {
+        if (System.getenv(&quot;NEVER_SET&quot;) == null) throw new IllegalStateException(&quot;java static failed&quot;);
+    }
+    static int x = 1;
+}
+</code></pre>
+<p><code>java JavaStatic.java</code> 直接跑（JDK 17 的单文件源码模式）：</p>
+<pre><code class="language-text">access #1: java.lang.ExceptionInInitializerError: null | cause=java.lang.IllegalStateException: java static failed
+access #2: java.lang.NoClassDefFoundError: Could not initialize class Holder | cause=java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: java static failed [in thread &quot;main&quot;]
+</code></pre>
+<p>和 Kotlin 的输出逐字对应，只差类名。另外 Java 与 Kotlin 在这里有个小差别：无条件抛出的 <code>static { throw new IllegalStateException(...); }</code> 会被 javac 拒掉（<code>error: initializer must be able to complete normally</code>），所以上面写了 <code>if</code> 包一层；Kotlin 的 <code>init { throw ... }</code> 直接编译通过。</p>
+<h2>怎么确认自己复现了这几格</h2>
+<pre><code class="language-bash">export JAVA_HOME=/path/to/jdk-17
+export PATH=&quot;$JAVA_HOME/bin:/path/to/kotlinc/bin:$PATH&quot;
+kotlinc Probe.kt TopLevel.kt -include-runtime -d probe.jar
+java -jar probe.jar
+javap -p -c -classpath probe.jar p.Boom | sed -n '/static {}/,$p'
+javap -p -c -classpath probe.jar kotlin.SynchronizedLazyImpl | sed -n '/public T getValue/,/Exception table/p'
+</code></pre>
+<p>核对四点，全部对上才算复现：</p>
+<ol>
+<li>第一次访问 <code>object</code> → <code>ExceptionInInitializerError</code>，message 为 <code>null</code>，cause 是原异常。</li>
+<li>第二次访问 → <code>NoClassDefFoundError</code>，message 以 <code>Could not initialize class</code> 开头；companion 报外层类，顶层 val 报 <code>FileKt</code>。</li>
+<li><code>by lazy</code> 连续访问三次 → 三次都是原异常，没有一次变成 <code>Error</code>。</li>
+<li><code>javap -p -c</code> 里，<code>INSTANCE</code> 的 <code>putstatic</code> 在 <code>athrow</code> 之前；<code>SynchronizedLazyImpl.getValue</code> 里 <code>invoke</code> 在 <code>putfield _value</code> 之前，且异常路径不经过那个 <code>putfield</code>。</li>
+</ol>
+<p>四个格子对照下来，结论只有一句：初始化失败被记在类上，不记在这一次调用上。类还是那个类，后面所有人看到的都是「这类废了」，而不是「刚才那次为什么失败」。把会失败的动作移出 <code>&lt;clinit&gt;</code>，是唯一能把「失败原因」留在可重试路径里的做法。</p>
+
+        <!-- Related Static -->
+        <div class="related-posts">
+          <div class="related-posts-title">📌 相关文章</div>
+          <div class="related-posts-list">
+          <a class="related-post-card" href="catching-cancellationexception-breaks-structured-concurrency.html">
+            <div class="related-post-card-title">catch (e: Exception) 吞掉 CancellationException</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>结构化并发</span></div>
+          </a>
+          <a class="related-post-card" href="kotlin-coroutine-exception-handling.html">
+            <div class="related-post-card-title">Kotlin Coroutine 异常处理机制全面解析</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>协程</span><span>异常处理</span></div>
+          </a>
+          <a class="related-post-card" href="kotlin-240-features.html">
+            <div class="related-post-card-title">Kotlin 2.4.0 重磅发布：Context Parameters 稳定、Destructuring 升级、Lombok 插件进入 Alpha</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>编程语言</span><span>JetBrains</span></div>
+          </a>
+          <a class="related-post-card" href="value-class-boxing-escapes.html">
+            <div class="related-post-card-title">value class 省下的那次分配，放进 List 就还回去了</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>value class</span><span>字节码</span></div>
+          </a>
+          <a class="related-post-card" href="extension-functions-are-statically-bound.html">
+            <div class="related-post-card-title">扩展函数不参与多态：你以为的重写，编译期就被定成了重载</div>
+            <div class="related-post-card-tags"><span>Kotlin</span><span>静态分派</span><span>多态</span></div>
+          </a>
+          </div>
+        </div>
+
+        <!-- /Related Static -->
+
+        <!-- Post Copyright & License Card -->
+        <div class="post-copyright-card">
+          <div class="copyright-header">
+            <div class="copyright-badge">
+              <span>原创与知识共享协议</span>
+            </div>
+            <button class="copyright-cite-btn" id="copy-cite-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>复制 Markdown 引用</span>
+            </button>
+          </div>
+          <div class="copyright-list">
+            <div class="copyright-item"><strong>文章标题：</strong>object 初始化失败就废了</div>
+            <div class="copyright-item"><strong>文章作者：</strong>张小猛 · loczb</div>
+            <div class="copyright-item"><strong>永久链接：</strong><a href="https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html">https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html</a></div>
+            <div class="copyright-item"><strong>版权声明：</strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 国际许可协议。商业转载请联系作者获得授权，非商业转载请注明出处。</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Related Posts / Navigation -->
+  <section class="section" aria-label="读完之后" style="padding-top: 0;">
+    <div class="container container-narrow">
+      <!-- Post Nav Prev Next -->
+      <nav class="post-nav" aria-label="文章翻页导航">
+        <a href="value-class-boxing-escapes.html" class="post-nav-card post-nav-prev" rel="prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">value class 省下的那次分配，放进 List 就还回去了</span>
+        </a>
+        <div class="post-nav-card post-nav-next disabled" aria-disabled="true">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">已是最新篇博文</span>
+        </div>
+      </nav>
+      <!-- /Post Nav Prev Next -->
+      <hr style="border: none; border-top: 1px solid var(--color-border); margin: var(--space-2xl) 0;">
+
+      <div class="blog-topics" style="margin-bottom: var(--space-xl); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="topic-label">读完之后:</span>
+          <a href="../index.html" class="topic-tag">返回博客列表</a>
+          <a href="../index.html?view=series" class="topic-tag">浏览全部专栏</a>
+        </div>
+        <a href="#main-content" class="topic-tag" style="margin-left: auto;">↑ 回到顶部</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+<!-- PARTIAL:FOOTER -->
+  <footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <p class="footer-signature">写代码，做产品，也认真生活。</p>
+    <div class="footer-social">
+      <a href="https://github.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://twitter.com/zzdbilly" class="footer-social-link" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="/rss.xml" class="footer-social-link" target="_blank" rel="noopener" aria-label="RSS 订阅">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+      </a>
+    </div>
+    <div class="footer-links">
+      <a href="/" class="footer-link">首页</a>
+      <a href="/projects/" class="footer-link">项目</a>
+      <a href="/blog/" class="footer-link">博客</a>
+      <a href="/about/" class="footer-link">关于</a>
+    </div>
+    <p class="footer-copyright">&copy; 2026 张小猛 · loczb · Built with care</p>
+  </div>
+</footer>
+  <!-- /PARTIAL:FOOTER -->
+
+  <script defer src="../../assets/js/main.js"></script>
+  <script defer src="../../assets/js/article.js?v=c9f1a378ea"></script>
+  <script defer src="../../assets/js/share.js"></script>
+  <!-- Back to Top & Reading Progress -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Post Sidebar Info（左侧） -->
+  <div class="post-sidebar-info" id="postSidebar">
+    <div class="post-info-card">
+      <div class="post-info-section">
+        <div class="post-info-label">作者</div>
+        <div class="post-info-author">
+          <div class="post-info-avatar">小</div>
+          <div>
+            <div class="post-info-author-name">张小猛</div>
+            <div class="post-info-author-desc">写代码，做产品</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-info-section">
+        <div class="post-info-label">文章信息</div>
+        <div class="post-info-stat"><span class="post-info-stat-label">发布日期</span><span class="post-info-stat-value">2027-01-01</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">阅读时间</span><span class="post-info-stat-value">11 min read</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">文章字数</span><span class="post-info-stat-value">5805 字</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">章节数</span><span class="post-info-stat-value">11 节 · 29 子节</span></div>
+        <div class="post-info-stat"><span class="post-info-stat-label">代码块</span><span class="post-info-stat-value">32 段</span></div>
+      </div>
+      <div class="post-info-section" id="postSidebarTags">
+        <div class="post-info-label">标签</div>
+        <div class="post-info-links">
+          <a href="../../blog/index.html?tag=Kotlin" class="post-info-link"># Kotlin</a>
+          <a href="../../blog/index.html?tag=JVM" class="post-info-link"># JVM</a>
+          <a href="../../blog/index.html?tag=%E7%B1%BB%E5%88%9D%E5%A7%8B%E5%8C%96" class="post-info-link"># 类初始化</a>
+          <a href="../../blog/index.html?tag=%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86" class="post-info-link"># 异常处理</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post TOC -->
+  <div class="post-toc-container" id="postToc">
+    <nav class="post-toc" aria-label="文章目录">
+      <div class="post-toc-title">目录</div>
+      <ul class="post-toc-list" id="tocList">
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Comment System -->
+  <script src="../../workers/comment-system/comment-widget.js?v=d2bc2e8eb5" defer></script>
+
+  <!-- highlight.js 代码语法高亮（本地完整构建，无外部依赖） -->
+  <script defer src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script>
+    /* 语法高亮改为「可见优先、空闲补齐」：
+       highlight.js 要遍历全篇代码块并生成数百个 span，若在 DOMContentLoaded 里同步跑完，
+       会在关键路径上长时间占住主线程（2026-09-27 实测本页长任务 1548ms、DCL 3651ms；
+       改动后长任务 145ms、DCL 1378ms）。这里 DCL 阶段只登记观察，实际高亮交给
+       IntersectionObserver（近屏 800px 内优先）+ requestIdleCallback（剩余块每片 ≤4 块），
+       首屏代码块的着色时机与视觉基本无变化。 */
+    (function() {
+      function canPaint(b) {
+        return !b.classList.contains('hljs') && !b.closest('.codehilite');
+      }
+      function paint(b) {
+        if (!canPaint(b)) return;
+        try { hljs.highlightElement(b); } catch (e) {}
+      }
+      function init() {
+        var blocks = [].slice.call(document.querySelectorAll('pre code')).filter(canPaint);
+        if (!blocks.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(en) {
+              if (!en.isIntersecting) return;
+              paint(en.target);
+              obs.unobserve(en.target);
+            });
+          }, { rootMargin: '800px 0px' });
+          blocks.forEach(function(b) { io.observe(b); });
+        }
+        var i = 0;
+        var idle = window.requestIdleCallback || window.setTimeout;
+        var step = function() {
+          var quota = 4;
+          while (i < blocks.length && quota-- > 0) paint(blocks[i++]);
+          if (i < blocks.length) idle(step);
+        };
+        idle(step); // 不在 DCL 里同步跑：可见块由 IntersectionObserver 处理，其余走空闲分片
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29e7cff6f37448989538e2165cb79187"}'></script>
+</body>
+</html>
