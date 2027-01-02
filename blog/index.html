@@ -108,7 +108,7 @@
         <div class="blog-hero-info">
           <div class="status-pill" style="margin-bottom: 0.5rem;">
             <span class="pulse-dot"></span>
-            <span><!-- POSTS_COUNT -->174<!-- /POSTS_COUNT --> 篇深度文章 · 持续迭代中</span>
+            <span><!-- POSTS_COUNT -->175<!-- /POSTS_COUNT --> 篇深度文章 · 持续迭代中</span>
           </div>
           <h1 class="blog-hero-title">技术<span class="gradient-text">博客</span></h1>
           <p class="blog-hero-subtitle">Android、Kotlin、前端、后端、数据库、安全、AI 与工程思考</p>
@@ -162,7 +162,7 @@
           <button class="view-toggle-btn active" data-view="list" role="tab" aria-selected="true" aria-controls="blog-list">
             <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
             <span class="tab-text">全部文章</span>
-            <span class="tab-badge"><!-- POSTS_COUNT -->174<!-- /POSTS_COUNT --></span>
+            <span class="tab-badge"><!-- POSTS_COUNT -->175<!-- /POSTS_COUNT --></span>
           </button>
           <button class="view-toggle-btn" data-view="series" role="tab" aria-selected="false" aria-controls="series-view">
             <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>
@@ -178,6 +178,28 @@
       </div>
       <div class="blog-list-container" id="blog-list">
         <!-- Post List -->
+        <article class="blog-list-item spotlight-card animate-on-scroll" data-category="DevOps" data-tags="Kubernetes,PodDisruptionBudget,集群运维" data-page="1">
+          <div>
+            <div class="blog-list-header">
+              <div class="blog-list-meta">
+                <span class="blog-date">2027-01-02</span>
+                <span>·</span>
+                <span class="blog-read-time">13 min</span>
+              </div>
+              <span class="blog-list-tag">DevOps</span>
+            </div>
+            <h3 class="blog-list-title">
+              <a href="posts/pdb-eviction-not-scale.html">PDB 只拦驱逐，不拦缩容</a>
+            </h3>
+            <p class="blog-list-excerpt">PodDisruptionBudget 只约束经由 Eviction API 的驱逐；kubectl scale、kubectl delete pod、滚动更新都绕开它。用一把「走不走 Eviction API」的尺子量完九个常见动作，再谈怎么防缩容。</p>
+          </div>
+          <div class="blog-list-footer">
+            <div class="blog-list-tags">
+              <span class="tag-pill">#Kubernetes</span> <span class="tag-pill">#PodDisruptionBudget</span> <span class="tag-pill">#集群运维</span>
+            </div>
+            <a href="posts/pdb-eviction-not-scale.html" class="blog-read-more" aria-label="阅读全文：PDB 只拦驱逐，不拦缩容"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
+          </div>
+        </article>
         <article class="blog-list-item spotlight-card animate-on-scroll" data-category="Kotlin" data-tags="Kotlin,JVM,类初始化,异常处理" data-page="1">
           <div>
             <div class="blog-list-header">
@@ -374,28 +396,6 @@
               <span class="tag-pill">#作品集</span> <span class="tag-pill">#指标</span> <span class="tag-pill">#性能测量</span>
             </div>
             <a href="posts/fabricated-metrics-in-portfolio.html" class="blog-read-more" aria-label="阅读全文：作品集里编的指标，比没写指标更早穿帮"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
-          </div>
-        </article>
-        <article class="blog-list-item spotlight-card animate-on-scroll" data-category="Kotlin" data-tags="Kotlin,协程,结构化并发,异常处理" data-page="1">
-          <div>
-            <div class="blog-list-header">
-              <div class="blog-list-meta">
-                <span class="blog-date">2026-12-23</span>
-                <span>·</span>
-                <span class="blog-read-time">15 min</span>
-              </div>
-              <span class="blog-list-tag">Kotlin</span>
-            </div>
-            <h3 class="blog-list-title">
-              <a href="posts/catching-cancellationexception-breaks-structured-concurrency.html">catch (e: Exception) 吞掉 CancellationException</a>
-            </h3>
-            <p class="blog-list-excerpt">跟着一次 job.cancel() 从叶子挂起点往上走：业务层、repository、withContext、coroutineScope、async、顶层 scope，看每一层的 catch (e: Exception)、runCatching 与 finally 会把取消异常停在哪里，以及正确的写法。</p>
-          </div>
-          <div class="blog-list-footer">
-            <div class="blog-list-tags">
-              <span class="tag-pill">#Kotlin</span> <span class="tag-pill">#协程</span> <span class="tag-pill">#结构化并发</span>
-            </div>
-            <a href="posts/catching-cancellationexception-breaks-structured-concurrency.html" class="blog-read-more" aria-label="阅读全文：catch (e: Exception) 吞掉 CancellationException"><span>阅读全文</span><span class="read-more-arrow">→</span></a>
           </div>
         </article>
       <!-- /Post List -->

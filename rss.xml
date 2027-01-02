@@ -7,6 +7,14 @@
     <language>zh-CN</language>
     <atom:link href="https://709527.xyz/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>PDB 只拦驱逐，不拦缩容</title>
+      <link>https://709527.xyz/blog/posts/pdb-eviction-not-scale.html</link>
+      <guid isPermaLink="true">https://709527.xyz/blog/posts/pdb-eviction-not-scale.html</guid>
+      <description>PodDisruptionBudget 只约束经由 Eviction API 的驱逐；kubectl scale、kubectl delete pod、滚动更新都绕开它。用一把「走不走 Eviction API」的尺子量完九个常见动作，再谈怎么防缩容。</description>
+      <category>DevOps</category>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>object 初始化失败就废了</title>
       <link>https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html</link>
       <guid isPermaLink="true">https://709527.xyz/blog/posts/object-init-failure-erroneous-class.html</guid>
@@ -157,14 +165,6 @@
       <description>PRAGMA wal_checkpoint(PASSIVE) 返回 busy=0，却一帧都没搬回主库。读者不挡写，只挡写回：三个数里真正该看的是第三个。</description>
       <category>数据库</category>
       <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
-    </item>
-    <item>
-      <title>154 篇的分类分布，是比简历更诚实的能力审计</title>
-      <link>https://709527.xyz/blog/posts/publishing-data-is-an-honest-audit.html</link>
-      <guid isPermaLink="true">https://709527.xyz/blog/posts/publishing-data-is-an-honest-audit.html</guid>
-      <description>篇数度量的是阻力，不是能力；把频次和单位成本乘起来，缺口才显形——审计的产出不是分数，是下一批选题的配额。</description>
-      <category>思考</category>
-      <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
     </item>
   </channel>
 </rss>

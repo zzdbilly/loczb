@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "slug": "pdb-eviction-not-scale",
+      "title": "PDB 只拦驱逐，不拦缩容",
+      "date": "2027-01-02",
+      "dateTime": "2027-01-02 16:42:26",
+      "category": "DevOps",
+      "tags": [
+        "Kubernetes",
+        "PodDisruptionBudget",
+        "集群运维"
+      ],
+      "readTime": 13,
+      "url": "blog/posts/pdb-eviction-not-scale.html"
+    },
+    {
       "slug": "object-init-failure-erroneous-class",
       "title": "object 初始化失败就废了",
       "date": "2027-01-01",
@@ -2681,21 +2695,21 @@
     }
   ],
   "categories": [
+    "DevOps",
     "Kotlin",
     "安全",
     "思考",
     "Android",
     "系统编程",
     "开发",
-    "DevOps",
     "数据库",
     "AI",
     "前端"
   ],
   "stats": {
-    "totalPosts": 174,
-    "totalTags": 430,
-    "latestDate": "2027-01-01",
+    "totalPosts": 175,
+    "totalTags": 433,
+    "latestDate": "2027-01-02",
     "oldestDate": "2026-02-15"
   }
 }

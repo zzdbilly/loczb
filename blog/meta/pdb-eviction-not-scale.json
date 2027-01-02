@@ -1,0 +1,14 @@
+{
+  "slug": "pdb-eviction-not-scale",
+  "title": "PDB 只拦驱逐，不拦缩容",
+  "description": "PodDisruptionBudget 只约束经由 Eviction API 的驱逐；kubectl scale、kubectl delete pod、滚动更新都绕开它。用一把「走不走 Eviction API」的尺子量完九个常见动作，再谈怎么防缩容。",
+  "date": "2027-01-02",
+  "dateTime": "2027-01-02 16:42:26",
+  "category": "DevOps",
+  "tags": [
+    "Kubernetes",
+    "PodDisruptionBudget",
+    "集群运维"
+  ],
+  "readTime": 13
+}

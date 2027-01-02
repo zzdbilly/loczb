@@ -140,7 +140,7 @@
               <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
               </svg>
-              <input type="text" id="home-search-input" placeholder="即时检索 174 篇博文、专栏与项目..." autocomplete="off" aria-label="站内搜索：检索博文、专栏与项目">
+              <input type="text" id="home-search-input" placeholder="即时检索 175 篇博文、专栏与项目..." autocomplete="off" aria-label="站内搜索：检索博文、专栏与项目">
               <kbd class="search-kbd" id="search-kbd-badge">⌘K</kbd>
             </div>
             <div id="home-search-results" class="blog-search-results hero-search-dropdown"></div>
@@ -165,13 +165,13 @@
         <aside class="hero-panel animate-on-scroll" aria-label="站点内容概览">
           <div class="hero-panel-head">
             <span class="hero-panel-title">Archive // 内容分布</span>
-            <span class="hero-panel-meta">更新于 <!-- HERO_LATEST_DATE -->2027-01-01<!-- /HERO_LATEST_DATE --></span>
+            <span class="hero-panel-meta">更新于 <!-- HERO_LATEST_DATE -->2027-01-02<!-- /HERO_LATEST_DATE --></span>
           </div>
           <!-- HERO_STATS_START -->
           <div class="hero-stat-row"><span class="hero-stat-label">思考</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:100%"></span></span><span class="hero-stat-count">46</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">AI</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:46%"></span></span><span class="hero-stat-count">21</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">Android</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:46%"></span></span><span class="hero-stat-count">21</span></div>
-          <div class="hero-stat-row"><span class="hero-stat-label">DevOps</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:30%"></span></span><span class="hero-stat-count">14</span></div>
+          <div class="hero-stat-row"><span class="hero-stat-label">DevOps</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:33%"></span></span><span class="hero-stat-count">15</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">Kotlin</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:30%"></span></span><span class="hero-stat-count">14</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">前端</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:30%"></span></span><span class="hero-stat-count">14</span></div>
           <div class="hero-stat-row"><span class="hero-stat-label">开发</span><span class="hero-stat-bar"><span class="hero-stat-fill" style="width:28%"></span></span><span class="hero-stat-count">13</span></div>
@@ -190,7 +190,7 @@
             </a>
           </div>
           <a class="hero-panel-foot" href="blog/index.html">
-            <span>浏览全部 <!-- POSTS_COUNT -->174<!-- /POSTS_COUNT --> 篇文章</span>
+            <span>浏览全部 <!-- POSTS_COUNT -->175<!-- /POSTS_COUNT --> 篇文章</span>
             <span aria-hidden="true">→</span>
           </a>
         </aside>
@@ -212,26 +212,44 @@
         <article class="blog-card-featured animate-on-scroll" id="home-featured-post" style="display: block;">
           <div class="blog-card-header">
             <div class="blog-card-meta">
+              <span class="blog-date">2027-01-02</span>
+              <span>·</span>
+              <span class="blog-read-time">13 min</span>
+            </div>
+            <span class="blog-list-tag">DevOps</span>
+          </div>
+          <h3 class="blog-card-title">
+            <a href="blog/posts/pdb-eviction-not-scale.html">PDB 只拦驱逐，不拦缩容</a>
+          </h3>
+          <p class="blog-card-excerpt">PodDisruptionBudget 只约束经由 Eviction API 的驱逐；kubectl scale、kubectl delete pod、滚动更新都绕开它。用一把「走不走 Eviction API」的尺子量完九个常见动作，再谈怎么防缩容。...</p>
+          <div class="blog-card-tags">
+            <span class="tech-tag">Kubernetes</span>
+            <span class="tech-tag">PodDisruptionBudget</span>
+            <span class="tech-tag">集群运维</span>
+          </div>
+        </article>
+        
+        <!-- 最新文章列表 -->
+                <div class="blog-list">
+        <article class="blog-mini-card animate-on-scroll" data-category="Kotlin" data-page="1">
+          <div class="blog-mini-card-header">
+            <div class="blog-list-meta">
               <span class="blog-date">2027-01-01</span>
               <span>·</span>
               <span class="blog-read-time">11 min</span>
             </div>
             <span class="blog-list-tag">Kotlin</span>
           </div>
-          <h3 class="blog-card-title">
+          <h3 class="blog-mini-card-title">
             <a href="blog/posts/object-init-failure-erroneous-class.html">object 初始化失败就废了</a>
           </h3>
-          <p class="blog-card-excerpt">object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 &lt;clinit&gt;，以及 lazy 为什么能重试。...</p>
-          <div class="blog-card-tags">
+          <p class="blog-mini-card-excerpt">object 的 init 抛一次异常，同一个类加载器里就不再重试：第一次是 ExceptionInInitializerError，之后只剩 NoClassDefFoundError。JLS 12.4.2 的 erroneous 标记、javap 里的 &lt;clinit&gt;，以及 lazy 为什么能重试。</p>
+          <div class="blog-mini-card-tags">
             <span class="tech-tag">Kotlin</span>
             <span class="tech-tag">JVM</span>
             <span class="tech-tag">类初始化</span>
-            <span class="tech-tag">异常处理</span>
           </div>
         </article>
-        
-        <!-- 最新文章列表 -->
-                <div class="blog-list">
         <article class="blog-mini-card animate-on-scroll" data-category="Kotlin" data-page="1">
           <div class="blog-mini-card-header">
             <div class="blog-list-meta">
@@ -251,31 +269,12 @@
             <span class="tech-tag">字节码</span>
           </div>
         </article>
-        <article class="blog-mini-card animate-on-scroll" data-category="安全" data-page="1">
-          <div class="blog-mini-card-header">
-            <div class="blog-list-meta">
-              <span class="blog-date">2026-12-30</span>
-              <span>·</span>
-              <span class="blog-read-time">13 min</span>
-            </div>
-            <span class="blog-list-tag">安全</span>
-          </div>
-          <h3 class="blog-mini-card-title">
-            <a href="blog/posts/host-cookie-prefix-subdomain.html">不加 __Host- 前缀，子域就能替你写会话 cookie</a>
-          </h3>
-          <p class="blog-mini-card-excerpt">cookie 没有「谁写的」字段，子域发一条 Domain=父域的 Set-Cookie 就能替主域写会话 cookie；浏览器按路径长度和创建时间给同名 cookie 排序，服务器框架取哪条不由你定。__Host- 前缀把「谁能写」写进名字：必须 Secure、Path=/、无 Domain。按 MDN 与 RFC 6265bis 原文拆开两层门、迁移步骤与边界。</p>
-          <div class="blog-mini-card-tags">
-            <span class="tech-tag">Cookie</span>
-            <span class="tech-tag">会话安全</span>
-            <span class="tech-tag">HTTP</span>
-          </div>
-        </article>
         </div>
         <!-- /最新文章列表 --></div>
 
       <div class="blog-view-all" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
         <a href="blog/index.html" class="btn btn-secondary">
-          浏览全部文章 (<!-- POSTS_COUNT -->174<!-- /POSTS_COUNT --> 篇)
+          浏览全部文章 (<!-- POSTS_COUNT -->175<!-- /POSTS_COUNT --> 篇)
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
@@ -319,7 +318,7 @@
               </div>
               <div class="terminal-line">
                 <span class="terminal-prompt">➜</span>
-                <span class="terminal-text"><span class="terminal-highlight">live_pulse</span> — 🟢 <!-- POSTS_COUNT -->174<!-- /POSTS_COUNT --> 篇博文 · 6 大专栏 · Android / 后端 / 数据库 / AI / 工程思考</span>
+                <span class="terminal-text"><span class="terminal-highlight">live_pulse</span> — 🟢 <!-- POSTS_COUNT -->175<!-- /POSTS_COUNT --> 篇博文 · 6 大专栏 · Android / 后端 / 数据库 / AI / 工程思考</span>
               </div>
             </div>
           </div>
@@ -427,7 +426,7 @@
           
           <div class="bento-metrics-grid">
             <div class="bento-metric-item">
-              <div class="bento-metric-num"><!-- POSTS_COUNT -->174<!-- /POSTS_COUNT --></div>
+              <div class="bento-metric-num"><!-- POSTS_COUNT -->175<!-- /POSTS_COUNT --></div>
               <div class="bento-metric-title">篇技术与思考博文</div>
             </div>
             <div class="bento-metric-item">
@@ -439,7 +438,7 @@
               <div class="bento-metric-title">年移动端研发沉淀</div>
             </div>
             <div class="bento-metric-item">
-              <div class="bento-metric-num"><!-- TAGS_COUNT -->430<!-- /TAGS_COUNT -->+</div>
+              <div class="bento-metric-num"><!-- TAGS_COUNT -->433<!-- /TAGS_COUNT -->+</div>
               <div class="bento-metric-title">个细分技术与思考标签</div>
             </div>
           </div>
@@ -487,7 +486,7 @@
             <div class="project-card-badge">代表项目</div>
           </div>
           <h3 class="project-card-title">loczb</h3>
-          <p class="project-card-desc">个人站与技术博客 — <!-- POSTS_COUNT -->174<!-- /POSTS_COUNT --> 篇原创文章，Markdown 源码静态编译、CI 门禁、离线 PWA。</p>
+          <p class="project-card-desc">个人站与技术博客 — <!-- POSTS_COUNT -->175<!-- /POSTS_COUNT --> 篇原创文章，Markdown 源码静态编译、CI 门禁、离线 PWA。</p>
           <div class="project-card-tags">
             <span class="tech-tag">HTML/CSS</span>
             <span class="tech-tag">JavaScript</span>
